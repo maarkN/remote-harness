@@ -33,6 +33,7 @@ import { ModelPickerSheet } from '@/features/providers/ModelPickerSheet'
 import { QueueCard } from '@/features/queue/components/QueueCard'
 import { ScheduleEditorSheet } from '@/features/schedules/ScheduleEditorSheet'
 import { useSchedulesStore } from '@/features/schedules/store'
+import { openFind, useFindStore } from '@/features/search/find-store'
 import { StatusBar } from '@/features/session-status/StatusBar'
 import { sessionAgent } from '@/features/sessions/agent'
 import { CloseSessionSheet } from '@/features/sessions/components/CloseSessionSheet'
@@ -174,6 +175,10 @@ export default function SessionRoute() {
       Keyboard.dismiss()
       if (handsFree) stopHandsFree()
       else startHandsFree(id)
+    },
+    find: () => {
+      // Already open: keeps its query.
+      if (!useFindStore.getState().bars[id]) openFind(id)
     },
     history: () => setHistoryOpen(true),
     toggleFollow: () => void setFollow(!following),

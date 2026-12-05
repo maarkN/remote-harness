@@ -227,6 +227,45 @@ describe('demo daemon', () => {
     expect(ofType('limits.updated').length).toBeGreaterThan(0)
   })
 
+  test('searches the demo conversations like the real daemon, paged by offset', () => {
+    const { send, replyTo } = setup()
+    const prompt = IDLE.entries.find((e) => e.kind === 'user')
+    const word = prompt && 'text' in prompt ? /[\p{L}]{4,}/u.exec(prompt.text)?.[0] : undefined
+    expect(word).toBeDefined()
+    const all = replyTo(send({ type: 'transcript.search', query: (word ?? '').toUpperCase(), limit: 50 }))
+    expect(ServerMessageSchema.safeParse(all).success).toBe(true)
+    const hits = all.hits as {
+      sessionId: string
+      snippet: string
+      ranges: { start: number; end: number }[]
+    }[]
+    const own = hits.find((hit) => hit.sessionId === IDLE.id)
+    expect(own?.ranges.length).toBeGreaterThan(0)
+    const [range] = own?.ranges ?? []
+    expect(range && own?.snippet.slice(range.start, range.end).toLowerCase()).toBe(word?.toLowerCase())
+    const one = replyTo(send({ type: 'transcript.search', query: word ?? '', sessionId: IDLE.id, limit: 1 }))
+    expect((one.hits as unknown[]).length).toBe(1)
+    if (one.nextCursor !== null) {
+      const next = replyTo(
+        send({
+          type: 'transcript.search',
+          query: word ?? '',
+          sessionId: IDLE.id,
+          limit: 1,
+          cursor: String(one.nextCursor),
+        }),
+      )
+      expect(next.hits).not.toEqual(one.hits)
+    }
+    expect(replyTo(send({ type: 'transcript.search', query: '...', limit: 5 }))).toMatchObject({ hits: [] })
+    expect(
+      replyTo(send({ type: 'transcript.search', query: 'x', sessionId: 'missing', limit: 5 })),
+    ).toMatchObject({
+      type: 'error',
+      code: 'not_found',
+    })
+  })
+
   test('what it does not simulate fails with the localized message', () => {
     const { send, replyTo } = setup()
     const id = send({ type: 'session.start', profileId: 'personal', cwd: '~/code/blog' })

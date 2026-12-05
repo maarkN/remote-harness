@@ -10,6 +10,7 @@ export type SessionMenuAction =
   | 'toggleHandsFree'
   | 'templates'
   | 'schedule'
+  | 'find'
   | 'history'
   | 'toggleFollow'
   | 'toggleLiveFollow'
@@ -30,6 +31,7 @@ export type SubagentCounts = { count: number; running: number }
  * "Hands-free" appears when the binary can speak (`handsFree` is its state), labeled by the action.
  * "Prompt templates…" opens the templates picker, which types into the composer, so it needs a pane too.
  * "Schedule a prompt…" appears when the daemon keeps schedules (`schedules`), with the session as the target.
+ * "Find in conversation" opens the find bar; like the history, it only reads, so it stays enabled.
  */
 export function sessionMenu(
   {
@@ -102,6 +104,7 @@ export function sessionMenu(
       ...(schedules
         ? [{ key: 'schedule' as const, label: t('sessionMenu.schedule'), disabled: !controllable }]
         : []),
+      { key: 'find', label: t('sessionMenu.find'), disabled: false },
       { key: 'history', label: t('sessionMenu.history'), disabled: false },
       { key: 'changes', label: t('sessionMenu.changes'), disabled: false },
       {

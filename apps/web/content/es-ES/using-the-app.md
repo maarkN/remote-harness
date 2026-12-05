@@ -8,13 +8,15 @@ applies: 0.7+
 
 La pantalla de inicio lista las sesiones de todos los perfiles del ordenador emparejado, de la actividad más reciente a la más antigua (el chip de orden cambia a agrupar por estado). Cada fila muestra la insignia del agente, el título, la carpeta y la rama, el estado (`en marcha`, `esperando`, `parada`, `terminada`) y la etiqueta del perfil; los chips filtran por perfil. Una franja **Esperándote** arriba reúne las peticiones de permiso, con Permitir, Siempre y Denegar ahí mismo. Desliza una fila para las acciones rápidas (cerrar o reanudar, silenciar, fijar); mantén pulsado o abre el menú de la fila para el resto (copiar la ruta, ocultar una sesión terminada, limpiar su worktree). Las sesiones que comparten un checkout de git con otra sesión en vivo quedan marcadas, porque pueden pisarse los archivos.
 
+La búsqueda filtra las sesiones por título y carpeta y también busca dentro de las conversaciones: una sección **En las conversaciones** debajo de las sesiones lista los prompts, respuestas y salidas de herramientas que contienen todas las palabras escritas, resaltadas. Los resultados guardados en este dispositivo aparecen al instante, incluso sin conexión; los del ordenador llegan después. Toca uno para abrir la sesión justo en ese punto.
+
 La línea bajo el título muestra el ordenador y cuántas sesiones tiene; toca el nombre para cambiar a otro ordenador emparejado o añadir uno. "por relay" ahí significa que la app lo alcanza a través del relay de conexión: en casa pasa sola al camino directo, sin perder la conversación. Las notificaciones siguen llegando de todos los ordenadores emparejados, y tocar una la abre en su ordenador. El botón `+` abre una sesión nueva.
 
 ## Conversación
 
 Abre una sesión para leer la conversación según ocurre: prompts, el texto del agente en Markdown, el razonamiento, las llamadas a herramientas con sus resultados, diffs e imágenes, paginados hasta el principio. Bajo la cabecera, la primera línea de contexto muestra la insignia del agente, el perfil, la carpeta (tócala para los detalles de la sesión), el estado y el modo de permisos; la segunda muestra el modelo (con el nivel de esfuerzo), el proveedor cuando el perfil tiene uno, la rama, el uso de la ventana de contexto y los límites de uso de la cuenta. Tócala para ver los números.
 
-**Historial de la conversación** (en el menú) lista tus prompts del más reciente al más antiguo y salta a uno. **Seguir la salida** mantiene la vista al final mientras el agente trabaja; desplázate hacia arriba para pausarlo.
+**Historial de la conversación** (en el menú) lista tus prompts del más reciente al más antiguo y salta a uno. **Buscar en la conversación** abre una barra de búsqueda con el número de resultados y flechas arriba y abajo que van al resultado anterior (más antiguo) y al siguiente (más reciente), cargando páginas antiguas cuando hace falta. **Seguir la salida** mantiene la vista al final mientras el agente trabaja; desplázate hacia arriba para pausarlo.
 
 ## Enviar prompts
 

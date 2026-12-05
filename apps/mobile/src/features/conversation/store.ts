@@ -258,32 +258,110 @@ export function subscribeTranscript(client: DaemonClient, sessionId: string, age
   }
 }
 
-/** Loads the page before the oldest loaded entry: from the history cache when it has it, else the daemon. */
-export async function loadOlder(client: DaemonClient, sessionId: string, agentId?: string): Promise<void> {
+/** Entries of an older page loaded on scroll. */
+const OLDER_PAGE = 50
+/** Entries of an older page loaded to reach a search match (the most `session.history` sends). */
+const JUMP_PAGE = 200
+/** Older pages loaded at most to reach one entry. */
+const MAX_JUMP_PAGES = 100
+
+/** The older page being loaded, per stream: a second caller waits for it instead of returning at once. */
+const loadingOlder = new Map<string, Promise<void>>()
+
+/**
+ * Loads the page before the oldest loaded entry: from the history cache when it has it, else the
+ * daemon. While a page is loading, returns that load.
+ */
+export function loadOlder(
+  client: DaemonClient,
+  sessionId: string,
+  agentId?: string,
+  limit: number = OLDER_PAGE,
+): Promise<void> {
   const key = streamKey(sessionId, agentId)
+  const running = loadingOlder.get(key)
+  if (running) return running
   const state = useTranscriptStore.getState().streams[key] ?? EMPTY
-  if (state.loadingOlder || !state.hasMore) return
+  if (!state.hasMore) return Promise.resolve()
   const oldest = state.entries[0]?.cursor
-  if (oldest === undefined) return
+  if (oldest === undefined) return Promise.resolve()
   useTranscriptStore.getState().update(key, () => ({ loadingOlder: true }))
-  try {
-    const target = await historyTarget().catch(() => null)
-    const cached = target ? await target.db.older(target.computer, key, oldest, 50).catch(() => null) : null
-    if (cached) {
-      applyEntries(key, cached.entries, { hasMore: cached.hasMore })
-      return
-    }
-    const reply = await client.request({
-      type: 'session.history',
-      sessionId,
-      agentId,
-      before: oldest,
-      limit: 50,
-    })
-    if (reply.type !== 'transcript.page') return
-    applyEntries(key, reply.entries, { hasMore: reply.hasMore })
-    persist(target, key, { kind: 'older', before: oldest, entries: reply.entries, hasMore: reply.hasMore })
-  } finally {
+  const load = fetchOlder(client, sessionId, agentId, key, oldest, limit).finally(() => {
+    loadingOlder.delete(key)
     useTranscriptStore.getState().update(key, () => ({ loadingOlder: false }))
+  })
+  loadingOlder.set(key, load)
+  return load
+}
+
+async function fetchOlder(
+  client: DaemonClient,
+  sessionId: string,
+  agentId: string | undefined,
+  key: string,
+  oldest: number,
+  limit: number,
+): Promise<void> {
+  const target = await historyTarget().catch(() => null)
+  const cached = target ? await target.db.older(target.computer, key, oldest, limit).catch(() => null) : null
+  if (cached) {
+    applyEntries(key, cached.entries, { hasMore: cached.hasMore })
+    return
   }
+  const reply = await client.request({ type: 'session.history', sessionId, agentId, before: oldest, limit })
+  if (reply.type !== 'transcript.page') return
+  applyEntries(key, reply.entries, { hasMore: reply.hasMore })
+  persist(target, key, { kind: 'older', before: oldest, entries: reply.entries, hasMore: reply.hasMore })
+}
+
+/** How long a jump waits for a conversation's first page (from the cache or the daemon). */
+const READY_TIMEOUT_MS = 10_000
+
+/**
+ * Resolves once the stream has its first page (`loaded`, or entries), or with false after
+ * `timeoutMs`: a conversation opened on a search hit has nothing to scroll to before that.
+ */
+export function streamReady(key: string, timeoutMs = READY_TIMEOUT_MS): Promise<boolean> {
+  const ready = (state: StreamState | undefined) => !!state && (state.loaded || state.entries.length > 0)
+  if (ready(useTranscriptStore.getState().streams[key])) return Promise.resolve(true)
+  return new Promise((resolve) => {
+    const done = (value: boolean) => {
+      clearTimeout(timer)
+      unsubscribe()
+      resolve(value)
+    }
+    const timer = setTimeout(() => done(false), timeoutMs)
+    const unsubscribe = useTranscriptStore.subscribe((state) => {
+      if (ready(state.streams[key])) done(true)
+    })
+  })
+}
+
+/**
+ * Loads older pages of a conversation until the entry at line `cursor` is loaded (a search match
+ * to show), after its first page arrived. False when the transcript starts after it, a page
+ * brought nothing, or a load failed.
+ */
+export async function loadUntil(
+  client: DaemonClient,
+  sessionId: string,
+  cursor: number,
+  agentId?: string,
+): Promise<boolean> {
+  const key = streamKey(sessionId, agentId)
+  if (!(await streamReady(key))) return false
+  for (let page = 0; page <= MAX_JUMP_PAGES; page++) {
+    const state = useTranscriptStore.getState().streams[key] ?? EMPTY
+    const oldest = state.entries[0]?.cursor
+    if (oldest === undefined) return false
+    if (oldest <= cursor) return true
+    if (!state.hasMore || page === MAX_JUMP_PAGES) return false
+    const loaded = await loadOlder(client, sessionId, agentId, JUMP_PAGE).then(
+      () => true,
+      () => false,
+    )
+    const after = useTranscriptStore.getState().streams[key]?.entries[0]?.cursor
+    if (!loaded || after === undefined || after >= oldest) return false
+  }
+  return false
 }

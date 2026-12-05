@@ -6,13 +6,18 @@ import {
   KeySchema,
   lastActivityOf,
   type MuteState,
+  matchRanges,
   type PermissionRequestInfo,
   PROTOCOL_VERSION,
+  queryTerms,
   type RuleFile,
   SelectableModeSchema,
   type ServerMessage,
   type Session,
+  searchText,
+  snippetAround,
   type TranscriptEntry,
+  type TranscriptSearchHit,
 } from '@remote-harness/protocol'
 import {
   DEMO_HOST_NAME,
@@ -429,9 +434,8 @@ export class DemoDaemon {
         throw new DemoError('commands_disabled', this.options.labels.unavailable)
       case 'transcript.image':
         throw new DemoError('not_found', 'image not found')
-      // The demo's conversations are not searched yet (#372, app half): every search is empty.
       case 'transcript.search':
-        return { type: 'transcript.searchResult', hits: [], nextCursor: null, scanned: this.sessions.size }
+        return this.search(message)
       // Not simulated: starting or resuming sessions, attachments, the queue, shell commands, commit
       // and push, follows, rules edits, adding or removing devices, updating the daemon.
       case 'attachment.upload':
@@ -489,6 +493,43 @@ export class DemoDaemon {
     const state = this.session(sessionId)
     if (!state.wire.controllable) throw new DemoError('not_controllable', 'session without a terminal')
     return state
+  }
+
+  /**
+   * `transcript.search` over the demo conversations with the real daemon's matching: newest session
+   * and newest entry first. All of them are read at once, so the cursor is the offset of the next page.
+   */
+  private search(message: ClientMessageOf<'transcript.search'>): Reply {
+    const states = message.sessionId
+      ? [this.session(message.sessionId)]
+      : [...this.sessions.values()].sort((a, b) => b.wire.updatedAt.localeCompare(a.wire.updatedAt))
+    const terms = queryTerms(message.query)
+    const hits: TranscriptSearchHit[] = []
+    for (const state of terms.length > 0 ? states : []) {
+      const newest = [...state.entries].sort((a, b) => b.cursor - a.cursor || b.index - a.index)
+      for (const entry of newest) {
+        const text = searchText(entry)
+        const ranges = matchRanges(text, terms)
+        if (ranges.length === 0) continue
+        hits.push({
+          sessionId: state.wire.id,
+          key: entry.key,
+          cursor: entry.cursor,
+          index: entry.index,
+          kind: entry.kind,
+          timestamp: entry.timestamp,
+          ...snippetAround(text, ranges),
+        })
+      }
+    }
+    const offset = Math.max(0, Number.parseInt(message.cursor ?? '0', 10) || 0)
+    const end = offset + message.limit
+    return {
+      type: 'transcript.searchResult',
+      hits: hits.slice(offset, end),
+      nextCursor: end < hits.length ? String(end) : null,
+      scanned: states.length,
+    }
   }
 
   private streamKey(sessionId: string, agentId?: string): string {
