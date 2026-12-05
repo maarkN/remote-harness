@@ -40,6 +40,15 @@ import { useLiveStatusSettings } from '../live-status/settings-store'
 import { followSession, unfollowSession } from '../live-status/use-live-follow'
 import { setMuted, useMuteStore } from '../mute/store'
 import { WaitingStrip } from '../permissions/components/WaitingStrip'
+import {
+  ConversationHitRow,
+  ConversationHitsHeader,
+  ConversationHitsMore,
+} from '../search/components/ConversationHits'
+import { type SearchHit, visibleHits } from '../search/hits'
+import { openConversationHit } from '../search/open-hit'
+import { isSearchRow, type SearchListRow, searchListRows } from '../search/rows'
+import { useConversationSearch } from '../search/use-conversation-search'
 import { SubagentsSheet } from '../subagents/SubagentsSheet'
 import { sessionActions } from './actions'
 import { sharedCheckoutCounts } from './checkout'
@@ -65,6 +74,9 @@ import { unreachableView } from './unreachable'
 
 const AnimatedFlashList = Animated.createAnimatedComponent(FlashList) as unknown as typeof FlashList
 
+/** A row of the list: a session, or a row of the In conversations section below the sessions. */
+type ListRow = Session | SearchListRow
+
 /** Natural heights before the real ones are measured (`onLayout`); avoids a flash on first mount. */
 const HEADER_HEIGHT_FALLBACK = 176
 const COMPACT_BAR_HEIGHT_FALLBACK = 56
@@ -83,6 +95,8 @@ type Props = {
 
 /** The search applies once typing pauses this long, so a long list is not filtered on every key. */
 const SEARCH_DEBOUNCE_MS = 150
+/** Searching inside conversations waits a little longer: it reads the cache and asks the computer. */
+const CONVERSATION_SEARCH_DEBOUNCE_MS = 350
 const NO_PENDING: Record<string, number> = {}
 
 export function SessionsScreen({
@@ -123,7 +137,7 @@ export function SessionsScreen({
   const subagentsOf = useSessionsStore((s) =>
     subagentsFor ? s.sessions[subagentsFor]?.subagents : undefined,
   )
-  const listRef = useRef<FlashListRef<Session>>(null)
+  const listRef = useRef<FlashListRef<ListRow>>(null)
 
   // A new filter is a new list: start from the top.
   const changeFilter = (patch: Partial<SessionFilter>) => {
@@ -230,6 +244,26 @@ export function SessionsScreen({
   const profilesById = useMemo(() => new Map(profiles.map((p) => [p.id, p])), [profiles])
   const sharedCheckout = useMemo(() => sharedCheckoutCounts(Object.values(sessions)), [sessions])
   const sessionIds = useMemo(() => items.map((session) => session.id), [items])
+
+  // Search inside conversations (#372): its section follows the sessions that match the query.
+  const conversationQuery = useDebounced(filter.query, CONVERSATION_SEARCH_DEBOUNCE_MS)
+  const conversationSearch = useConversationSearch(conversationQuery)
+  const { hits, cacheLoading, daemonLoading, hasMore, deviceOnly } = conversationSearch
+  const searchRows = useMemo(
+    () =>
+      searchListRows(
+        { cacheLoading, daemonLoading, hasMore, deviceOnly },
+        visibleHits(hits, sessions, filter),
+        (sessionId) => sessions[sessionId]?.title ?? '',
+      ),
+    [hits, cacheLoading, daemonLoading, hasMore, deviceOnly, sessions, filter],
+  )
+  const rows = useMemo<ListRow[]>(
+    () => (searchRows.length > 0 ? [...items, ...searchRows] : items),
+    [items, searchRows],
+  )
+  const openHit = useStableCallback((hit: SearchHit) => openConversationHit(hit, conversationQuery))
+  const moreHits = useStableCallback(() => conversationSearch.more())
   const sessionIdsRef = useRef(sessionIds)
   const keyboardCursorRef = useRef(keyboardCursor)
   useLayoutEffect(() => {
@@ -322,7 +356,18 @@ export function SessionsScreen({
   // Rows re-render only when their own props change (`SessionListItem` is memoized); the list as a
   // whole re-renders its visible rows when one of these inputs changes.
   const renderItem = useCallback(
-    ({ item: session }: { item: Session }) => {
+    ({ item }: { item: ListRow }) => {
+      if (isSearchRow(item)) {
+        switch (item.rowType) {
+          case 'hitsHeader':
+            return <ConversationHitsHeader searching={item.searching} deviceOnly={item.deviceOnly} />
+          case 'hit':
+            return <ConversationHitRow hit={item.hit} title={item.title} onOpen={openHit} />
+          case 'hitsMore':
+            return <ConversationHitsMore loading={item.loading} onMore={moreHits} />
+        }
+      }
+      const session = item
       const following =
         followSupported && liveEnabled && session.state !== 'ended' && followed.includes(session.id)
       return (
@@ -346,6 +391,8 @@ export function SessionsScreen({
       act,
       openActions,
       openSubagents,
+      openHit,
+      moreHits,
       followSupported,
       liveEnabled,
       followed,
@@ -450,14 +497,15 @@ export function SessionsScreen({
       {unreachableState === 'compact' && lastFetchedAt ? (
         <UnreachableNotice lastFetchedAt={lastFetchedAt} />
       ) : null}
-      <AnimatedFlashList<Session>
+      <AnimatedFlashList<ListRow>
         ref={listRef}
-        data={items}
+        data={rows}
         extraData={extraData}
         // On by default in FlashList 2: when a filter brings other sessions back, it kept the list
         // anchored to the last rows, with the rest above the viewport.
         maintainVisibleContentPosition={{ disabled: true }}
-        keyExtractor={(session) => session.id}
+        keyExtractor={(row) => (isSearchRow(row) ? row.key : row.id)}
+        getItemType={(row) => (isSearchRow(row) ? row.rowType : 'session')}
         onScrollBeginDrag={closeOpenRow}
         onScroll={scrollHandler}
         scrollEventThrottle={16}

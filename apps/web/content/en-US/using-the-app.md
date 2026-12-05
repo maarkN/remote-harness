@@ -8,13 +8,15 @@ applies: 0.7+
 
 The home screen lists the sessions of every profile on the paired computer, newest activity first (the sort chip switches to grouping by state). Each row shows the agent badge, the title, the folder and branch, the state (`running`, `waiting`, `idle`, `ended`) and the profile tag; chips filter by profile. A **Waiting for you** strip on top collects the permission requests, with Allow, Always and Deny right there. Swipe a row for the quick actions (close or resume, mute, pin); long-press or tap the row's menu for the rest (copy the path, hide an ended session, clean up its worktree). Sessions that share a git checkout with another live session are marked, since they can step on each other's files.
 
+The search box filters sessions by title and folder, and also searches inside the conversations: an **In conversations** section below the sessions lists the prompts, replies and tool output that contain every word you typed, with the words highlighted. Results saved on this device show at once, even offline; the computer's results follow. Tap one to open the session right at that entry.
+
 The line under the title names the computer and how many sessions it has; tap the name to switch to another paired computer or add one. "via relay" there means the app reaches it through the connection relay: at home it moves to the direct path by itself, without losing the conversation. Notifications keep arriving from every paired computer, and tapping one opens it on its computer. The `+` button starts a new session.
 
 ## Conversation
 
 Open a session to read the conversation as it happens: prompts, the agent's text in Markdown, thinking, tool calls with their results, diffs and images, paginated back to the start. Under the header, the first context line shows the agent badge, the profile, the folder (tap it for the session details), the state and the permission mode; the second line shows the model (with the effort level), the provider when the profile has one, the branch, the context window usage and the account's usage limits. Tap it for the numbers.
 
-**Conversation history** (in the menu) lists your prompts newest first and jumps to one. **Follow output** keeps the view at the bottom while the agent works; scroll up to pause it.
+**Conversation history** (in the menu) lists your prompts newest first and jumps to one. **Find in conversation** opens a find bar with the number of matches and up and down arrows that move to the previous (older) and next (newer) match, loading older pages when needed. **Follow output** keeps the view at the bottom while the agent works; scroll up to pause it.
 
 ## Sending prompts
 

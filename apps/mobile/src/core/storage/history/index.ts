@@ -1,7 +1,7 @@
 import type { HistoryDb } from './history-db'
 import { openHistoryDb } from './open'
 
-export type { CachedPage, HistoryEvent } from './history-db'
+export type { CachedHit, CachedPage, HistoryEvent } from './history-db'
 export { HistoryDb } from './history-db'
 
 let opening: Promise<HistoryDb | null> | null = null

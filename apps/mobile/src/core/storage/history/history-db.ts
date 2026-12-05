@@ -35,14 +35,21 @@ function parseEntries(rows: readonly EntryRow[]): TranscriptEntry[] {
   return entries
 }
 
-/** Each word as an FTS5 phrase, so user text never reads as query syntax. */
+/** A word: a run of letters and digits, as the `unicode61` tokenizer and `queryTerms` see it. */
+const WORD = /[\p{L}\p{N}]+/gu
+
+/**
+ * Each word of `text` as an FTS5 phrase, every one required: punctuation and quotes never read as
+ * query syntax, and "foo-bar" asks for "foo" and "bar" like the daemon's search.
+ */
 export function ftsQuery(text: string): string {
-  return text
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((word) => `"${word.replaceAll('"', '""')}"`)
-    .join(' ')
+  return Array.from(text.matchAll(WORD), (match) => `"${match[0]}"`).join(' ')
 }
+
+/** A cached entry matching a search: its stream (the session id for a main conversation) and its indexed text. */
+export type CachedHit = { stream: string; entry: TranscriptEntry; text: string }
+
+type HitRow = { stream: string; json: string; text: string }
 
 /**
  * The history cache's queries (ADR 0004): one database for every computer, rows keyed by daemon ID.
@@ -289,18 +296,32 @@ export class HistoryDb {
     })
   }
 
-  /** Entries of a computer matching every word of `text`, best match first. */
-  search(computer: string, text: string, limit = 50): Promise<{ stream: string; key: string }[]> {
+  /**
+   * Entries of a computer matching every word of `text`, best match first: of one stream, or of every
+   * main conversation (subagent streams, `<session>#<agent>`, are left out, as in the daemon's search).
+   */
+  search(
+    computer: string,
+    text: string,
+    { stream, limit = 50 }: { stream?: string; limit?: number } = {},
+  ): Promise<CachedHit[]> {
     const query = ftsQuery(text)
     if (!query) return Promise.resolve([])
-    return this.serial(() =>
-      this.db.getAllAsync<{ stream: string; key: string }>(
-        `SELECT e.stream AS stream, e.key AS key FROM entries_fts
+    const where = stream === undefined ? "instr(e.stream, '#') = 0" : 'e.stream = ?'
+    const params: SqlValue[] =
+      stream === undefined ? [query, computer, limit] : [query, computer, stream, limit]
+    return this.serial(async () => {
+      const rows = await this.db.getAllAsync<HitRow>(
+        `SELECT e.stream AS stream, e.json AS json, e.text AS text FROM entries_fts
          JOIN entries e ON e.rowid = entries_fts.rowid
-         WHERE entries_fts MATCH ? AND e.computer = ? ORDER BY rank LIMIT ?`,
-        [query, computer, limit],
-      ),
-    )
+         WHERE entries_fts MATCH ? AND e.computer = ? AND ${where} ORDER BY rank LIMIT ?`,
+        params,
+      )
+      return rows.flatMap((row) => {
+        const [entry] = parseEntries([row])
+        return entry ? [{ stream: row.stream, entry, text: row.text }] : []
+      })
+    })
   }
 
   close(): Promise<void> {

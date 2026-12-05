@@ -114,11 +114,38 @@ describe('HistoryDb', () => {
       hasMore: false,
     })
     await history.apply(B, S, { kind: 'initial', entries: [entry(0, 'pool elsewhere')], hasMore: false })
-    expect(await history.search(A, 'pool')).toEqual([{ stream: S, key: 'u0:0' }])
+    expect(await history.search(A, 'pool')).toEqual([
+      { stream: S, entry: entry(0, 'The connection pool allows 5'), text: 'The connection pool allows 5' },
+    ])
     await history.apply(A, S, { kind: 'live', previous: 1, entries: [entry(0, 'The limiter')] })
     expect(await history.search(A, 'pool')).toEqual([])
     expect(await history.search(A, 'limiter')).toHaveLength(1)
     expect(await history.search(A, '"unbalanced')).toEqual([])
+    expect(await history.search(A, '  ...  ')).toEqual([])
+  })
+
+  test('searches main conversations, or one stream, with every word of the query', async () => {
+    await history.apply(A, S, {
+      kind: 'initial',
+      entries: [entry(0, 'connection pool'), entry(1, 'pool only')],
+      hasMore: false,
+    })
+    await history.apply(A, `${S}#agent-1`, {
+      kind: 'initial',
+      entries: [entry(0, 'pool too')],
+      hasMore: false,
+    })
+    await history.apply(A, 'session-2', { kind: 'initial', entries: [entry(0, 'a pool')], hasMore: false })
+    const streams = async (text: string, stream?: string) =>
+      (await history.search(A, text, stream === undefined ? {} : { stream })).map(
+        (hit) => `${hit.stream}/${hit.entry.key}`,
+      )
+    expect((await streams('pool')).sort()).toEqual(['session-1/u0:0', 'session-1/u1:0', 'session-2/u0:0'])
+    expect(await streams('pool', 'session-2')).toEqual(['session-2/u0:0'])
+    expect(await streams('pool', `${S}#agent-1`)).toEqual([`${S}#agent-1/u0:0`])
+    // Punctuation splits words, each required anywhere in the entry.
+    expect(await streams('pool-connection!')).toEqual(['session-1/u0:0'])
+    expect(await history.search(A, 'pool', { limit: 1 })).toHaveLength(1)
   })
 
   test('evicts the least recently opened streams that are not on screen', async () => {
@@ -151,7 +178,8 @@ describe('HistoryDb', () => {
   })
 })
 
-test('ftsQuery quotes every word', () => {
-  expect(ftsQuery(' pool  "size" ')).toBe('"pool" """size"""')
+test('ftsQuery quotes every word and drops punctuation', () => {
+  expect(ftsQuery(' pool  "size" ')).toBe('"pool" "size"')
+  expect(ftsQuery('foo-bar café')).toBe('"foo" "bar" "café"')
   expect(ftsQuery('   ')).toBe('')
 })

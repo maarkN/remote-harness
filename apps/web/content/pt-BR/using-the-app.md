@@ -8,13 +8,15 @@ applies: 0.7+
 
 A tela inicial lista as sessões de todos os perfis do computador pareado, da atividade mais recente para a mais antiga (o chip de ordenação troca para agrupamento por estado). Cada linha mostra o selo do agente, o título, a pasta e a branch, o estado (`rodando`, `esperando`, `parada`, `encerrada`) e a etiqueta do perfil; os chips filtram por perfil. Uma faixa **Esperando você** no topo reúne os pedidos de permissão, com Permitir, Sempre e Negar ali mesmo. Deslize uma linha para as ações rápidas (encerrar ou retomar, silenciar, fixar); segure ou toque no menu da linha para o resto (copiar o caminho, ocultar uma sessão encerrada, limpar o worktree dela). Sessões que dividem um checkout git com outra sessão ao vivo ficam marcadas, porque podem atropelar os arquivos uma da outra.
 
+A busca filtra as sessões por título e pasta e também procura dentro das conversas: uma seção **Nas conversas** abaixo das sessões lista os prompts, respostas e saídas de ferramenta que têm todas as palavras digitadas, com elas destacadas. Os resultados salvos neste aparelho aparecem na hora, mesmo offline; os do computador chegam em seguida. Toque num para abrir a sessão direto naquele trecho.
+
 A linha sob o título mostra o computador e quantas sessões ele tem; toque no nome para trocar para outro computador pareado ou adicionar um. "via relay" ali quer dizer que o app o alcança pelo relay de conexão: em casa ele passa sozinho para o caminho direto, sem perder a conversa. As notificações continuam chegando de todos os computadores pareados, e tocar numa abre no computador dela. O botão `+` abre uma sessão nova.
 
 ## Conversa
 
 Abra uma sessão para ler a conversa enquanto acontece: prompts, o texto do agente em Markdown, o raciocínio, as chamadas de ferramenta com seus resultados, diffs e imagens, paginados até o começo. Sob o cabeçalho, a primeira linha de contexto mostra o selo do agente, o perfil, a pasta (toque para os detalhes da sessão), o estado e o modo de permissão; a segunda mostra o modelo (com o nível de esforço), o provedor quando o perfil tem um, a branch, o uso da janela de contexto e os limites de uso da conta. Toque nela para ver os números.
 
-**Histórico da conversa** (no menu) lista os seus prompts do mais recente para o mais antigo e salta para um deles. **Seguir a saída** mantém a tela no fim enquanto o agente trabalha; role para cima para pausar.
+**Histórico da conversa** (no menu) lista os seus prompts do mais recente para o mais antigo e salta para um deles. **Buscar na conversa** abre uma barra de busca com o número de resultados e setas para cima e para baixo que vão ao resultado anterior (mais antigo) e ao próximo (mais novo), carregando páginas antigas quando preciso. **Seguir a saída** mantém a tela no fim enquanto o agente trabalha; role para cima para pausar.
 
 ## Enviando prompts
 
