@@ -2,10 +2,11 @@ import type { Schedule } from '@remote-harness/protocol'
 import { Plus } from 'lucide-react-native'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Pressable, ScrollView, Switch, View } from 'react-native'
+import { Pressable, ScrollView, Switch, View } from 'react-native'
 import { useShallow } from 'zustand/react/shallow'
 import { selectProfiles, useConnectionStore, useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
+import { showFailure } from '@/core/feedback/status-store'
 import { makeStyles, space, useTheme } from '@/core/theme'
 import { Button, Card, EmptyState, Screen, Text } from '@/ui'
 import { useSessionsStore } from '../sessions/store'
@@ -38,7 +39,7 @@ export function SchedulesScreen() {
   const [busy, setBusy] = useState<string | null>(null)
   const sessions = Object.fromEntries(Object.entries(titles).map(([id, title]) => [id, { title }]))
 
-  const fail = (e: unknown) => Alert.alert(t('schedules.failed'), errorMessage(e, t))
+  const fail = (e: unknown) => showFailure(t('schedules.failed'), errorMessage(e, t))
   const toggle = (schedule: Schedule, enabled: boolean) => {
     if (!client) return
     const { title, prompt, target, when } = schedule

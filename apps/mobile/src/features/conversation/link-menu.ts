@@ -4,7 +4,7 @@ import { ActionSheetIOS, Linking, Platform, Share } from 'react-native'
 import { create } from 'zustand'
 import type { TFunction } from '@/core/i18n'
 import { useTheme } from '@/core/theme'
-import { copyText } from './copy-text'
+import { copyText } from '@/ui/copy-text'
 import { classifyLink, type LinkAction, type LinkTarget, linkActions } from './links'
 
 /** Link whose menu is open on Android (iOS uses the native action sheet). */

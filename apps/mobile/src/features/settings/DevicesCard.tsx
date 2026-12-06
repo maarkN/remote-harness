@@ -1,6 +1,5 @@
 import { formatConfirmationCode, type PairedDeviceInfo } from '@remote-harness/protocol'
-import * as Clipboard from 'expo-clipboard'
-import { Pencil, Smartphone, Tablet } from 'lucide-react-native'
+import { Check, Copy, Pencil, Smartphone, Tablet } from 'lucide-react-native'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native'
@@ -8,7 +7,7 @@ import { useConnectionStore, useDaemonClient, useDaemonEvent } from '@/core/conn
 import { errorMessage } from '@/core/connection/error-message'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { relativeTime } from '@/core/utils/time'
-import { Badge, Button, Card, Heading, Sheet, Text } from '@/ui'
+import { Badge, Button, Card, copyText, Heading, LoadingRow, Sheet, Text, useCopied } from '@/ui'
 import { cleanDeviceName } from '../pairing/device-name'
 import { QrCode } from './QrCode'
 
@@ -78,7 +77,7 @@ export function DevicesCard() {
     <Card>
       <View style={layout.gap}>
         <Heading>{t('devices.title')}</Heading>
-        {devices === null && status === 'open' ? <Text color="textMuted">{t('devices.loading')}</Text> : null}
+        {devices === null && status === 'open' ? <LoadingRow label={t('devices.loading')} /> : null}
         {status !== 'open' ? <Text color="textMuted">{t('devices.offline')}</Text> : null}
         {(devices ?? []).map((device) => {
           const Icon = device.name.toLowerCase().includes('ipad') ? Tablet : Smartphone
@@ -207,6 +206,7 @@ function AddDeviceSheet(props: { code: Code | null; onClose: () => void; onPaire
   const { code, onClose, onPaired } = props
   const { t } = useTranslation()
   const { colors } = useTheme()
+  const { copied, flash } = useCopied()
   const styles = useStyles()
   // Kept with the code it is about, so a new code starts from its QR again.
   const [latest, setLatest] = useState<{ id: string; progress: Progress } | null>(null)
@@ -235,9 +235,21 @@ function AddDeviceSheet(props: { code: Code | null; onClose: () => void; onPaire
       footer={
         <View style={layout.actions}>
           <Button
-            label={t('devices.copyLink')}
+            label={copied ? t('common.copied') : t('devices.copyLink')}
             variant="ghost"
-            onPress={() => code && void Clipboard.setStringAsync(code.url)}
+            icon={
+              copied ? (
+                <Check size={16} color={colors.success} />
+              ) : (
+                <Copy size={16} color={colors.textMuted} />
+              )
+            }
+            onPress={() => {
+              if (!code) return
+              void copyText(code.url, t('common.copied')).then((ok) => {
+                if (ok) flash()
+              })
+            }}
           />
         </View>
       }

@@ -5,7 +5,7 @@ import { confirmIdentity } from '@/core/auth/confirm-identity'
 import { selectProfiles, useConnectionStore } from '@/core/connection'
 import { makeStyles, space, useTheme } from '@/core/theme'
 import { relativeTime, shortPath } from '@/core/utils/time'
-import { Badge, Button, Card, Screen, Text } from '@/ui'
+import { Badge, Button, Card, LoadingRow, Screen, Text } from '@/ui'
 import { ruleFileTitle, sortRuleFiles } from './rules'
 import { useRules } from './use-rules'
 
@@ -59,9 +59,7 @@ export function RulesScreen() {
           {t('permissionRules.intro')}
         </Text>
         {!supported ? <Text color="textMuted">{t('permissionRules.unsupported')}</Text> : null}
-        {supported && files === null && !error ? (
-          <Text color="textMuted">{t('permissionRules.loading')}</Text>
-        ) : null}
+        {supported && files === null && !error ? <LoadingRow label={t('permissionRules.loading')} /> : null}
         {files?.length === 0 ? <Text color="textMuted">{t('permissionRules.empty')}</Text> : null}
         {error ? <Text color="danger">{error}</Text> : null}
         {sorted.map((file) => (

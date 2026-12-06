@@ -6,7 +6,7 @@ import {
 } from '@remote-harness/protocol'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Switch, TextInput, View } from 'react-native'
+import { AccessibilityInfo, Alert, Switch, TextInput, View } from 'react-native'
 import { useShallow } from 'zustand/react/shallow'
 import { selectProfiles, useConnectionStore, useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
@@ -88,6 +88,13 @@ export function ScheduleEditorForm({
       : { kind: 'new', profileId: profiles[0]?.id ?? '', cwd: '', worktree: false },
   )
   const [busy, setBusy] = useState(false)
+  // Why saving or deleting failed, under the form where it happened (#655).
+  const [failure, setFailure] = useState<string | null>(null)
+  const fail = (e: unknown) => {
+    const text = `${t('schedules.failed')}: ${errorMessage(e, t)}`
+    setFailure(text)
+    AccessibilityInfo.announceForAccessibility(text)
+  }
   // What the editor opened with: anything else is unsaved (#650).
   const [initial] = useState(() => JSON.stringify({ form, mode, sessionId, draft }))
   const dirty = JSON.stringify({ form, mode, sessionId, draft }) !== initial
@@ -114,12 +121,13 @@ export function ScheduleEditorForm({
   const save = async () => {
     if (!check.ok || !client) return
     setBusy(true)
+    setFailure(null)
     try {
       if (schedule) await updateSchedule(client, schedule.id, check.input)
       else await createSchedule(client, check.input)
       onDone()
     } catch (e) {
-      Alert.alert(t('schedules.failed'), errorMessage(e, t))
+      fail(e)
     } finally {
       setBusy(false)
     }
@@ -133,9 +141,8 @@ export function ScheduleEditorForm({
         text: t('schedules.delete'),
         style: 'destructive',
         onPress: () => {
-          removeSchedule(client, schedule.id)
-            .then(onDone)
-            .catch((e: unknown) => Alert.alert(t('schedules.failed'), errorMessage(e, t)))
+          setFailure(null)
+          removeSchedule(client, schedule.id).then(onDone).catch(fail)
         },
       },
     ])
@@ -355,6 +362,11 @@ export function ScheduleEditorForm({
       {error ? (
         <Text size="xs" color={error === 'promptTooLong' ? 'danger' : 'textMuted'}>
           {t(`schedules.errors.${error}`, { max: SCHEDULE_PROMPT_MAX })}
+        </Text>
+      ) : null}
+      {failure ? (
+        <Text size="sm" color="danger" accessibilityLiveRegion="polite">
+          {failure}
         </Text>
       ) : null}
       {inSheet && !schedule ? null : (

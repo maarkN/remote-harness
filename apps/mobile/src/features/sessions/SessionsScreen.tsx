@@ -1,12 +1,10 @@
 import type { Session } from '@remote-harness/protocol'
 import { FlashList, type FlashListRef } from '@shopify/flash-list'
-import * as Clipboard from 'expo-clipboard'
 import { router } from 'expo-router'
 import { Settings, SlidersHorizontal } from 'lucide-react-native'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  Alert,
   type LayoutChangeEvent,
   RefreshControl,
   ScrollView,
@@ -26,6 +24,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import { selectProfiles, useConnectionStore, useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
+import { showFailure } from '@/core/feedback/status-store'
 import { keys, useKeyCommand } from '@/core/keyboard/key-commands'
 import { useWidthClass } from '@/core/layout'
 import { makeStyles, space, useLargeText, useTheme } from '@/core/theme'
@@ -35,6 +34,7 @@ import { DemoBanner } from '@/features/demo/components/DemoBanner'
 import {
   Button,
   ConnectionBanner,
+  copyText,
   DaemonUpdateBanner,
   EmptyState,
   IconButton,
@@ -347,7 +347,7 @@ export function SessionsScreen({
   const liveEnabled = useLiveStatusSettings((s) => s.enabled)
   const liveFollow = (session: Session) =>
     followSupported && liveEnabled && session.state !== 'ended' ? followed.includes(session.id) : null
-  const fail = (error: unknown) => Alert.alert(t('sessionActions.failed'), errorMessage(error, t))
+  const fail = (error: unknown) => showFailure(t('sessionActions.failed'), errorMessage(error, t))
 
   const act = useStableCallback((session: Session, action: SwipeKey) => {
     setActionsFor(action === 'more' ? session : null)
@@ -378,7 +378,8 @@ export function SessionsScreen({
         setUndoHide({ id: `${session.id}:${Date.now()}`, sessionId: session.id })
         break
       case 'copyPath':
-        void Clipboard.setStringAsync(session.cwd)
+        // A menu or swipe action: nothing on screen to turn into a check, so the status says it (#655).
+        void copyText(session.cwd, t('sessionActions.pathCopied'), { toast: true })
         break
       case 'followLive':
         followSession(session.id).catch(fail)

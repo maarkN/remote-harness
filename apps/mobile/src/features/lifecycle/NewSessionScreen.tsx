@@ -13,7 +13,6 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  Alert,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
@@ -51,7 +50,9 @@ import {
   decorative,
   headerActions,
   headerLeftAction,
+  pressAnchor,
   Screen,
+  showChoices,
   Text,
 } from '@/ui'
 import {
@@ -258,7 +259,8 @@ export function NewSessionScreen() {
     }
   }
 
-  const start = async () => {
+  /** `anchor`: the Start button, for the shared-checkout choice on iPad. */
+  const start = async (anchor?: number) => {
     if (starting.current) return
     starting.current = true
     setBusy(true)
@@ -273,16 +275,19 @@ export function NewSessionScreen() {
       peers: info?.peers.length ?? 0,
     })
     if (plan.action === 'launch') return void launch(plan.worktree)
-    Alert.alert(
-      t('newSession.confirmTitle'),
-      t('newSession.confirmBody'),
-      [
-        { text: t('common.cancel'), style: 'cancel', onPress: finish },
-        { text: t('newSession.confirmWorktree'), onPress: () => void launch(true) },
-        { text: t('newSession.confirmStart'), style: 'destructive', onPress: () => void launch(false) },
+    // A choice that follows the tap on Start: the native action sheet, pointing at it on iPad (#655).
+    showChoices({
+      title: t('newSession.confirmTitle'),
+      message: t('newSession.confirmBody'),
+      choices: [
+        { label: t('newSession.confirmWorktree'), onPress: () => void launch(true) },
+        { label: t('newSession.confirmStart'), destructive: true, onPress: () => void launch(false) },
       ],
-      { cancelable: true, onDismiss: finish },
-    )
+      cancelLabel: t('common.cancel'),
+      onCancel: finish,
+      ...(anchor !== undefined ? { anchor } : {}),
+      theme,
+    })
   }
 
   // Swiping the modal away, Cancel or Esc with something typed asks first (#650); starting does not.
@@ -304,7 +309,7 @@ export function NewSessionScreen() {
               prominent
               disabled={!canStart}
               loading={busy}
-              onPress={() => void start()}
+              onPress={(event) => void start(pressAnchor(event))}
             />,
           ),
         }}

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Linking, Switch, TextInput, View } from 'react-native'
+import { AccessibilityInfo, Alert, Linking, Switch, TextInput, View } from 'react-native'
 import { errorMessage } from '@/core/connection/error-message'
+import { showStatus } from '@/core/feedback/status-store'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { Button, Text } from '@/ui'
 import { ConfirmRow, ConfirmSheet } from './ConfirmSheet'
@@ -42,16 +43,26 @@ export function CommitPanel({
   const [newBranch, setNewBranch] = useState('')
   const [prTitle, setPrTitle] = useState('')
   const [prBody, setPrBody] = useState('')
+  // Why the last action failed, shown inline where it was taken (#655) until the next one.
+  const [error, setError] = useState<string | null>(null)
 
   const blocked = actionBlocked(state, forced)
   const force = state === 'running' && forced
   const branch = changes.branch
   const remote = changes.remote
   const offerBranch = onDefaultBranch(branch, changes.defaultBranch)
-  const failed = (error: unknown) =>
-    Alert.alert(t('changes.failed'), errorMessage(error, t, { session_busy: t('changes.waitAgent') }))
+  const fail = (text: string) => {
+    setError(text)
+    AccessibilityInfo.announceForAccessibility(text)
+  }
+  const failed = (reason: unknown) => fail(errorMessage(reason, t, { session_busy: t('changes.waitAgent') }))
+  const openSheet = (next: Sheet) => {
+    setError(null)
+    setSheet(next)
+  }
 
   const generate = (kind: 'commit' | 'pr') => {
+    setError(null)
     actions.generate(kind, kind === 'commit' ? paths : undefined).then(
       (reply) => {
         if (kind === 'commit') setMessage(reply.body ? `${reply.title}\n\n${reply.body}` : reply.title)
@@ -60,23 +71,23 @@ export function CommitPanel({
           setPrBody(reply.body)
         }
       },
-      (error: unknown) =>
-        Alert.alert(t('changes.failed'), errorMessage(error, t, { not_found: t('changes.cannotGenerate') })),
+      (reason: unknown) => fail(errorMessage(reason, t, { not_found: t('changes.cannotGenerate') })),
     )
   }
 
   const openCommit = () => {
     setNewBranch(branchNameFrom(message))
     setNewBranchOn(offerBranch)
-    setSheet('commit')
+    openSheet('commit')
   }
 
   const openPr = () => {
     if (!prTitle) setPrTitle((message.split('\n')[0] ?? '').trim())
-    setSheet('pr')
+    openSheet('pr')
   }
 
   const commit = () => {
+    setError(null)
     const branchName = offerBranch && newBranchOn ? newBranch.trim() : undefined
     actions
       .commit({ paths, message, ...(branchName ? { newBranch: branchName } : {}), force })
@@ -84,32 +95,40 @@ export function CommitPanel({
         setSheet(null)
         setMessage('')
         onDone()
-        Alert.alert(t('changes.committed', { commit: reply.commit, branch: reply.branch ?? '' }))
+        showStatus({
+          message: t('changes.committed', { commit: reply.commit, branch: reply.branch ?? '' }),
+          tone: 'success',
+        })
       }, failed)
   }
 
   const push = () => {
+    setError(null)
     actions.push(force).then((reply) => {
       setSheet(null)
       onDone()
       const compare = reply.compareUrl
-      if (compare && !changes.gh)
-        Alert.alert(t('changes.pushed', { branch: reply.branch }), undefined, [
-          { text: t('common.close'), style: 'cancel' },
-          { text: t('changes.openCompare'), onPress: () => void Linking.openURL(compare) },
-        ])
-      else Alert.alert(t('changes.pushed', { branch: reply.branch }))
+      showStatus({
+        message: t('changes.pushed', { branch: reply.branch }),
+        tone: 'success',
+        ...(compare && !changes.gh
+          ? { action: { label: t('changes.openLink'), onPress: () => void Linking.openURL(compare) } }
+          : {}),
+      })
     }, failed)
   }
 
   const pr = () => {
+    setError(null)
     actions.pr({ title: prTitle, body: prBody, force }).then((reply) => {
       setSheet(null)
       onDone()
-      Alert.alert(t('changes.prOpened'), reply.url, [
-        { text: t('common.close'), style: 'cancel' },
-        { text: t('changes.openLink'), onPress: () => void Linking.openURL(reply.url) },
-      ])
+      showStatus({
+        message: t('changes.prOpened'),
+        detail: reply.url,
+        tone: 'success',
+        action: { label: t('changes.openLink'), onPress: () => void Linking.openURL(reply.url) },
+      })
     }, failed)
   }
 
@@ -163,16 +182,21 @@ export function CommitPanel({
           variant="secondary"
           compact
           disabled={blocked || !branch || !remote || actions.busy !== null}
-          onPress={() => setSheet('push')}
+          onPress={() => openSheet('push')}
         />
         <Button
           label={changes.gh ? t('changes.openPr') : t('changes.pushCompare')}
           variant="secondary"
           compact
           disabled={blocked || !branch || !remote || actions.busy !== null}
-          onPress={changes.gh ? openPr : () => setSheet('push')}
+          onPress={changes.gh ? openPr : () => openSheet('push')}
         />
       </View>
+      {error && sheet === null ? (
+        <Text size="sm" color="danger" accessibilityLiveRegion="polite">
+          {error}
+        </Text>
+      ) : null}
       {state === 'running' ? (
         <View style={styles.buttons}>
           <Text size="xs" color="warning" style={styles.flex}>
@@ -190,6 +214,7 @@ export function CommitPanel({
         confirmLabel={t('changes.commit', { count: paths.length })}
         confirmDisabled={offerBranch && newBranchOn && !newBranch.trim()}
         busy={actions.busy === 'commit'}
+        error={error}
         onConfirm={commit}
         onClose={() => setSheet(null)}
       >
@@ -240,6 +265,7 @@ export function CommitPanel({
         title={changes.gh ? t('changes.confirmPush') : t('changes.confirmPushCompare')}
         confirmLabel={t('changes.push')}
         busy={actions.busy === 'push'}
+        error={error}
         onConfirm={push}
         onClose={() => setSheet(null)}
       >
@@ -257,6 +283,7 @@ export function CommitPanel({
         confirmLabel={t('changes.openPr')}
         confirmDisabled={!prTitle.trim()}
         busy={actions.busy === 'pr'}
+        error={error}
         onConfirm={pr}
         onClose={() => setSheet(null)}
       >

@@ -20,6 +20,8 @@ const enUS = {
     requestAccess: 'Request Access…',
     continue: 'Continue',
     notNow: 'Not Now',
+    dismiss: 'Dismiss',
+    copied: 'Copied',
   },
   demo: {
     tryTitle: 'Try the demo',
@@ -129,7 +131,7 @@ const enUS = {
     save: 'Save',
     nameInvalid: 'Use 1 to 64 characters.',
     title: 'Devices',
-    loading: 'loading…',
+    loading: 'Loading devices…',
     offline: 'Connect to the computer to see its devices.',
     thisDevice: 'this device',
     lastSeen: 'last seen {{when}}',
@@ -240,7 +242,7 @@ const enUS = {
     interrupted: 'Interrupted',
     emptyFirstPrompt: 'Type your first prompt to start…',
     emptyNoMessages: 'No messages yet',
-    loading: 'loading conversation…',
+    loading: 'Loading conversation…',
     newMessages: '↓ new messages',
     thinking: '✻ thinking…',
     unknownEntry: '· unknown entry (tap to see)',
@@ -319,7 +321,8 @@ const enUS = {
     },
   },
   changes: {
-    loading: 'Loading…',
+    loading: 'Loading changes…',
+    loadingDiff: 'Loading the diff…',
     unsupported: "This computer's daemon is too old for this screen.",
     notGit: 'This session’s folder is not in a git repository.',
     detached: 'detached HEAD',
@@ -370,10 +373,8 @@ const enUS = {
     prBodyPlaceholder: 'Description (Markdown)',
     committed: 'Committed {{commit}} on {{branch}}',
     pushed: 'Pushed {{branch}}',
-    openCompare: 'Open compare page',
     prOpened: 'Pull request opened',
     openLink: 'Open',
-    failed: 'It did not work',
   },
   sessionMenu: {
     runCommand: 'Run command…',
@@ -425,6 +426,7 @@ const enUS = {
     cleanupDetail_one: '{{path}} · {{count}} change',
     cleanupDetail_other: '{{path}} · {{count}} changes',
     copyPath: 'Copy folder path',
+    pathCopied: 'Folder path copied',
     hide: 'Hide from list',
     /** Bar at the bottom of the list after hiding a session; the action brings it back. */
     hidden: 'Session hidden',
@@ -590,7 +592,7 @@ const enUS = {
     hint: 'Your prompts in this session, newest first. Tap one to jump to it.',
     empty: 'No prompts loaded yet.',
     loadEarlier: 'Load earlier',
-    loading: 'loading…',
+    loading: 'Loading earlier prompts…',
     start: 'Start of the conversation',
   },
   /** The step after Name this device when the phone was never asked for notifications (#656). */
@@ -784,7 +786,7 @@ const enUS = {
     intro:
       'Rules let the agent run matching tools without asking. Rules created from a device can be undone; rules written on the computer can only be deleted here.',
     unsupported: "This computer's daemon is too old for this screen.",
-    loading: 'Loading…',
+    loading: 'Loading rules…',
     empty: 'No always-allow rules on this computer.',
     scope: { profile: 'Profile', project: 'Project' },
     fromApp: 'Created from a device · {{when}}',
@@ -802,6 +804,7 @@ const enUS = {
     hint: 'What devices allowed, denied, undid and deleted',
     intro: 'Answers given from devices and rule changes, for the last 30 days. Tool inputs are never kept.',
     empty: 'Nothing in the last 30 days.',
+    loading: 'Loading activity…',
     thisComputer: 'This computer',
     action: {
       allow: 'Allowed',

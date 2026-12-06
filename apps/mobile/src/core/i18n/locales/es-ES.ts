@@ -16,6 +16,8 @@ const esES = {
     requestAccess: 'Solicitar acceso…',
     continue: 'Continuar',
     notNow: 'Ahora no',
+    dismiss: 'Descartar',
+    copied: 'Copiado',
   },
   demo: {
     tryTitle: 'Probar la demo',
@@ -122,7 +124,7 @@ const esES = {
     save: 'Guardar',
     nameInvalid: 'Usa de 1 a 64 caracteres.',
     title: 'Dispositivos',
-    loading: 'cargando…',
+    loading: 'Cargando dispositivos…',
     offline: 'Conéctate al ordenador para ver sus dispositivos.',
     thisDevice: 'este dispositivo',
     lastSeen: 'visto por última vez {{when}}',
@@ -234,7 +236,7 @@ const esES = {
     interrupted: 'Interrumpido',
     emptyFirstPrompt: 'Escribe tu primer prompt para empezar…',
     emptyNoMessages: 'Todavía no hay mensajes',
-    loading: 'cargando conversación…',
+    loading: 'Cargando la conversación…',
     newMessages: '↓ mensajes nuevos',
     thinking: '✻ pensando…',
     unknownEntry: '· entrada desconocida (toca para verla)',
@@ -315,7 +317,8 @@ const esES = {
     },
   },
   changes: {
-    loading: 'Cargando…',
+    loading: 'Cargando los cambios…',
+    loadingDiff: 'Cargando el diff…',
     unsupported: 'El daemon de este ordenador es demasiado antiguo para esta pantalla.',
     notGit: 'La carpeta de esta sesión no está en un repositorio git.',
     detached: 'HEAD separado',
@@ -367,10 +370,8 @@ const esES = {
     prBodyPlaceholder: 'Descripción (Markdown)',
     committed: 'Commit {{commit}} en {{branch}}',
     pushed: 'Push de {{branch}} hecho',
-    openCompare: 'Abrir comparación',
     prOpened: 'Pull request abierto',
     openLink: 'Abrir',
-    failed: 'No ha funcionado',
   },
   sessionMenu: {
     runCommand: 'Ejecutar comando…',
@@ -422,6 +423,7 @@ const esES = {
     cleanupDetail_one: '{{path}} · {{count}} cambio',
     cleanupDetail_other: '{{path}} · {{count}} cambios',
     copyPath: 'Copiar ruta de la carpeta',
+    pathCopied: 'Ruta de la carpeta copiada',
     hide: 'Ocultar de la lista',
     /** Bar at the bottom of the list after hiding a session; the action brings it back. */
     hidden: 'Sesión oculta',
@@ -585,7 +587,7 @@ const esES = {
     hint: 'Tus prompts en esta sesión, del más reciente al más antiguo. Toca uno para ir a él.',
     empty: 'Aún no hay prompts cargados.',
     loadEarlier: 'Cargar anteriores',
-    loading: 'cargando…',
+    loading: 'Cargando prompts anteriores…',
     start: 'Inicio de la conversación',
   },
   notificationsIntro: {
@@ -779,7 +781,7 @@ const esES = {
     intro:
       'Las reglas dejan que el agente use las herramientas que coinciden sin preguntar. Las reglas creadas desde un dispositivo se pueden deshacer; las escritas en el ordenador solo se pueden borrar aquí.',
     unsupported: 'El daemon de este ordenador es demasiado antiguo para esta pantalla.',
-    loading: 'Cargando…',
+    loading: 'Cargando las reglas…',
     empty: 'No hay reglas de "permitir siempre" en este ordenador.',
     scope: { profile: 'Perfil', project: 'Proyecto' },
     fromApp: 'Creada desde un dispositivo · {{when}}',
@@ -798,6 +800,7 @@ const esES = {
     intro:
       'Respuestas dadas desde dispositivos y cambios de reglas de los últimos 30 días. La entrada de las herramientas nunca se guarda.',
     empty: 'Nada en los últimos 30 días.',
+    loading: 'Cargando la actividad…',
     thisComputer: 'Este ordenador',
     action: {
       allow: 'Permitido',

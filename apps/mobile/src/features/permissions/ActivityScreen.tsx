@@ -3,7 +3,7 @@ import { Alert, RefreshControl, ScrollView, View } from 'react-native'
 import { useDaemonClient } from '@/core/connection'
 import { makeStyles, space, useTheme } from '@/core/theme'
 import { relativeTime } from '@/core/utils/time'
-import { Badge, type BadgeTone, Button, Card, Screen, Text } from '@/ui'
+import { Badge, type BadgeTone, Button, Card, LoadingRow, Screen, Text } from '@/ui'
 import { type ApprovalLabel, appRuleIds, approvalLabel, approvalSubject, undoableRuleId } from './rules'
 import { useApprovals, useRules } from './use-rules'
 
@@ -57,7 +57,7 @@ export function ActivityScreen() {
         </Text>
         {!supported ? <Text color="textMuted">{t('permissionRules.unsupported')}</Text> : null}
         {supported && entries === null && !error && client ? (
-          <Text color="textMuted">{t('permissionRules.loading')}</Text>
+          <LoadingRow label={t('approvals.loading')} />
         ) : null}
         {entries?.length === 0 ? <Text color="textMuted">{t('approvals.empty')}</Text> : null}
         {error ? <Text color="danger">{error}</Text> : null}

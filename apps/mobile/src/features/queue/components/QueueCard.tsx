@@ -2,9 +2,10 @@ import type { QueuedMessage } from '@remote-harness/protocol'
 import { ArrowUp, Pencil, X } from 'lucide-react-native'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, TextInput, View } from 'react-native'
+import { TextInput, View } from 'react-native'
 import { useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
+import { showFailure } from '@/core/feedback/status-store'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { Button, IconButton, Sheet, Text } from '@/ui'
 import { selectQueueFor, useQueueStore } from '../store'
@@ -29,7 +30,7 @@ export function QueueCard({ sessionId }: { sessionId: string }) {
     try {
       await action()
     } catch (error) {
-      Alert.alert(t('queue.actionFailed'), errorMessage(error, t))
+      showFailure(t('queue.actionFailed'), errorMessage(error, t))
     } finally {
       setBusy(false)
     }

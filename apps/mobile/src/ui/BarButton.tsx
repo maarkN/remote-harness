@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, StyleSheet } from 'react-native'
+import { ActivityIndicator, type GestureResponderEvent, Pressable, StyleSheet } from 'react-native'
 import { space, useTheme } from '@/core/theme'
 import { Text } from './Text'
 
@@ -15,7 +15,8 @@ export function BarButton({
   loading = false,
 }: {
   label: string
-  onPress: () => void
+  /** The event anchors a follow-up action sheet to the button on iPad (`pressAnchor`). */
+  onPress: (event: GestureResponderEvent) => void
   prominent?: boolean
   disabled?: boolean
   loading?: boolean

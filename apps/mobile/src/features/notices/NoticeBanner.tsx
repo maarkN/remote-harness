@@ -1,12 +1,11 @@
 import { CircleCheck, ClipboardList, MessageCircleQuestionMark, ShieldAlert, X } from 'lucide-react-native'
 import type { ComponentType } from 'react'
-import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, View } from 'react-native'
 import Animated, { FadeInUp, FadeOutUp, ReduceMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
-import { IconButton, Text } from '@/ui'
+import { IconButton, Text, useAutoDismiss } from '@/ui'
 import { openSession } from '../sessions/open-session'
 import type { NoticeKind } from './select'
 import { useNoticesStore } from './store'
@@ -27,8 +26,9 @@ const exiting = FadeOutUp.duration(SLIDE_MS).reduceMotion(ReduceMotion.System)
 
 /**
  * The in-app notice (#472): a banner at the top over the detail pane with what happened in another
- * session and that session's title. Tap opens the session; it leaves after `NOTICE_MS` or with
- * Dismiss. Mounted once in the main layout; `useNotices` decides what it shows.
+ * session and that session's title. Tap opens the session; it leaves after `NOTICE_MS` (never while
+ * a screen reader runs, which also hears it on iOS: #655) or with Dismiss. Mounted once in the main
+ * layout; `useNotices` decides what it shows.
  */
 export function NoticeBanner() {
   const notice = useNoticesStore((s) => s.current)
@@ -38,16 +38,19 @@ export function NoticeBanner() {
   const styles = useStyles()
   const insets = useSafeAreaInsets()
 
-  useEffect(() => {
-    if (!notice) return
-    const timer = setTimeout(() => dismiss(notice.id), NOTICE_MS)
-    return () => clearTimeout(timer)
-  }, [notice, dismiss])
+  const what = notice ? t(`notices.${notice.kind}`) : ''
+  useAutoDismiss(
+    notice?.id ?? null,
+    NOTICE_MS,
+    () => {
+      if (notice) dismiss(notice.id)
+    },
+    notice ? `${what}: ${notice.session}` : undefined,
+  )
 
   if (!notice) return null
   const Icon = ICONS[notice.kind]
   const color = notice.kind === 'finished' ? colors.success : colors.warning
-  const what = t(`notices.${notice.kind}`)
   const open = () => {
     dismiss(notice.id)
     openSession(notice.sessionId)
