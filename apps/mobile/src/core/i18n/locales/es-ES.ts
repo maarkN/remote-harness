@@ -1498,6 +1498,7 @@ const esES = {
       returnSends: 'Return envía',
     },
     documentation: 'Documentación',
+    privacyPolicy: 'Política de privacidad',
     reportProblem: 'Informar de un problema',
   },
   errorReports: {

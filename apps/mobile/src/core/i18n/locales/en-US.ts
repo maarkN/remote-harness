@@ -1506,6 +1506,7 @@ const enUS = {
       returnSends: 'Return sends',
     },
     documentation: 'Documentation',
+    privacyPolicy: 'Privacy Policy',
     reportProblem: 'Report a Problem',
   },
   errorReports: {
