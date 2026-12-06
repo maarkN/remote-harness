@@ -37,9 +37,19 @@ describe('sessionsToStart', () => {
 describe('liveAction', () => {
   test('parses the widget button targets and ignores anything else', () => {
     expect(liveAction(liveActionTarget('allow', 'r1'))).toEqual({ requestId: 'r1', decision: 'allow' })
+    expect(liveAction(liveActionTarget('deny', 'r1'))).toEqual({ requestId: 'r1', decision: 'deny' })
     expect(liveAction('deny:req:with:colons')).toEqual({ requestId: 'req:with:colons', decision: 'deny' })
     expect(liveAction('open')).toBeNull()
-    expect(liveAction('allow:')).toBeNull()
+    expect(liveAction('auth:allow:')).toBeNull()
+  })
+
+  test('Allow asks for the unlock and is refused without it; Deny does not need it', () => {
+    expect(liveActionTarget('allow', 'r1')).toBe('auth:allow:r1')
+    expect(liveActionTarget('deny', 'r1')).toBe('deny:r1')
+    // An Allow that could have run on a locked phone (an older layout) is not answered.
+    expect(liveAction('allow:r1')).toBeNull()
+    expect(liveAction('auth:deny:r1')).toEqual({ requestId: 'r1', decision: 'deny' })
+    expect(liveAction('auth:open')).toBeNull()
   })
 })
 

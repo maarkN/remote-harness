@@ -1,5 +1,6 @@
 import type { AccountLimits, LivePalette, PermissionRequestInfo, Session } from '@remote-harness/protocol'
 import type { TFunction } from '@/core/i18n/create'
+import { liveAction, liveActionTarget } from '@/features/live-status/logic'
 
 /** How many sessions the medium widgets list. */
 export const WIDGET_SESSION_LIMIT = 3
@@ -250,17 +251,16 @@ export function markAnswering(snapshot: WidgetSnapshot, requestId: string): Widg
 /** Prefix of widget button targets that iOS performs in the app's process (see the expo-widgets patch). */
 export const APP_TARGET_PREFIX = 'app:'
 
-/** Target of a widget's Allow / Deny button. */
+/** Target of a widget's Allow / Deny button: the Live Activity's, run in the app (`app:auth:allow:…`). */
 export function widgetTarget(decision: 'allow' | 'deny', requestId: string): string {
-  return `${APP_TARGET_PREFIX}${decision}:${requestId}`
+  return `${APP_TARGET_PREFIX}${liveActionTarget(decision, requestId)}`
 }
 
-/** A widget button's answer, or null when the target is not one. */
+/** A widget button's answer, or null when the target is not one (an Allow without the unlock marker included). */
 export function parseWidgetTarget(target: string): { decision: 'allow' | 'deny'; requestId: string } | null {
   if (!target.startsWith(APP_TARGET_PREFIX)) return null
-  const match = /^(allow|deny):(.+)$/.exec(target.slice(APP_TARGET_PREFIX.length))
-  if (!match?.[1] || !match[2]) return null
-  return { decision: match[1] === 'allow' ? 'allow' : 'deny', requestId: match[2] }
+  const action = liveAction(target.slice(APP_TARGET_PREFIX.length))
+  return action ? { decision: action.decision, requestId: action.requestId } : null
 }
 
 /** "Updated {time}" with the time filled in. */

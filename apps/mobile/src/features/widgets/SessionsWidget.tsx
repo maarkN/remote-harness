@@ -34,7 +34,8 @@ export const SESSIONS_WIDGET_NAME = 'SessionsWidget'
  * the theme colors in the snapshot (the literals below are the dark theme, used before the first
  * snapshot). Small: counts; medium: up to three sessions and Deny / Allow for the oldest pending
  * request; Lock Screen: counts and usage limits, in the system's vibrant rendering. The buttons'
- * `app:` targets make iOS run them in the app's process, which answers them (`push/background.ts`).
+ * `app:` targets make iOS run them in the app's process, which answers them (`push/background.ts`);
+ * Allow's `auth:` asks for Face ID or the passcode first on a locked device (see the expo-widgets patch).
  */
 function SessionsWidgetLayout(props: Partial<WidgetSnapshot>, environment: WidgetEnvironment) {
   'widget'
@@ -225,7 +226,7 @@ function SessionsWidgetLayout(props: Partial<WidgetSnapshot>, environment: Widge
           <Button label={labels.deny} role="destructive" target={`app:deny:${request.requestId}`} />
           <Button
             label={labels.allow}
-            target={`app:allow:${request.requestId}`}
+            target={`app:auth:allow:${request.requestId}`}
             modifiers={[foregroundStyle(success)]}
           />
         </HStack>
