@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native'
+import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native'
+import { noPointer, Pressable } from './Pressable'
 
 /**
  * Backdrop and container of a sheet drawn in a `Modal` (#643). The backdrop that closes it on tap is
@@ -27,7 +28,7 @@ export function SheetFrame({
   return (
     <View style={style}>
       <Pressable
-        style={StyleSheet.absoluteFill}
+        style={[StyleSheet.absoluteFill, noPointer]}
         accessible={false}
         importantForAccessibility="no"
         disabled={!onClose}

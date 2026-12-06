@@ -1,10 +1,10 @@
 import type { SubagentInfo } from '@remote-harness/protocol'
 import { useTranslation } from 'react-i18next'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 import { makeStyles, radius, space } from '@/core/theme'
 import { formatElapsed } from '@/core/utils/time'
 import { useNow } from '@/core/utils/use-now'
-import { Badge, Text } from '@/ui'
+import { Badge, Pressable, Text } from '@/ui'
 import {
   SUBAGENT_TONES,
   sortSubagents,
@@ -51,7 +51,7 @@ export function SubagentRows({
             <View style={styles.text}>
               <Text numberOfLines={1}>{subagentLabel(sub, subagents, t)}</Text>
               {detail ? (
-                <Text size="xs" color={live ? 'accentText' : 'textMuted'} numberOfLines={1}>
+                <Text size="xs" color={live ? 'text' : 'textMuted'} numberOfLines={1}>
                   {detail}
                 </Text>
               ) : null}
@@ -76,7 +76,7 @@ const useStyles = makeStyles((theme) => ({
     borderColor: theme.colors.border,
     backgroundColor: theme.colors.background,
   },
-  live: { borderColor: theme.colors.accent },
+  live: { borderColor: theme.colors.textMuted },
   pressed: { opacity: 0.7 },
   text: { flex: 1, gap: 2 },
 }))

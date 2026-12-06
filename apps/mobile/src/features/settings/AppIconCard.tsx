@@ -1,9 +1,9 @@
 import { Check, ChevronRight } from 'lucide-react-native'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Image, type ImageSourcePropType, Pressable, StyleSheet, View } from 'react-native'
-import { makeStyles, radius, resolveThemeName, space, useTheme, useThemeStore } from '@/core/theme'
-import { Card, Sheet, Text } from '@/ui'
+import { Image, type ImageSourcePropType, StyleSheet, View } from 'react-native'
+import { makeStyles, radius, space, useTheme, useThemeStore } from '@/core/theme'
+import { Card, Pressable, Sheet, Text } from '@/ui'
 import type { AppIconPreference } from './app-icon'
 import { type AppIconRow, appIconPreviewKey, appIconRowLabel, appIconRows } from './app-icon-picker'
 import { setAppIconPreference, useAppIconStore } from './app-icon-store'
@@ -64,9 +64,8 @@ function AppIconOptionRow({ row, onPress }: { row: AppIconRow; onPress: () => vo
   const { colors } = useTheme()
   const styles = useStyles()
   const { t } = useTranslation()
-  const resolvedTheme = useThemeStore((s) => resolveThemeName(s.preference, s.system))
-  const followsSystem = useThemeStore((s) => s.preference === 'system')
-  const preview = PREVIEWS[appIconPreviewKey(row.choice, resolvedTheme, followsSystem)]
+  const family = useThemeStore((s) => s.preference)
+  const preview = PREVIEWS[appIconPreviewKey(row.choice, family)]
   // Match theme follows only the theme picked in Appearance, never the phone's light/dark (#665).
   const hint = row.choice === 'matchTheme' ? t('settings.appIcon.matchThemeHint') : null
   return (

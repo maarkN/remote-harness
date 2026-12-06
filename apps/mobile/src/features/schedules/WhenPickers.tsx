@@ -3,9 +3,9 @@ import { DatePicker, Host } from '@expo/ui/swift-ui'
 import { datePickerStyle, labelsHidden, tint } from '@expo/ui/swift-ui/modifiers'
 import { type ReactElement, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Platform, Pressable } from 'react-native'
+import { Platform } from 'react-native'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
-import { Text } from '@/ui'
+import { Pressable, Text } from '@/ui'
 import { dayOfUtc, pickedDate, pickedTime, pickerValue, utcDay } from './logic'
 
 type FieldProps = {

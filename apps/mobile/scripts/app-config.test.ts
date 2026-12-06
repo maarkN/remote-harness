@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -10,8 +10,11 @@ import {
   androidVersionCode,
   appIntentFiles,
   copyMainActivityFiltersToAliases,
+  IPAD_ORIENTATIONS,
+  IPHONE_ORIENTATIONS,
   iconVariants,
   KEPT_ANDROID_RESOURCES,
+  LIVE_ACTIVITY_IMAGES,
   liveActivityImageSet,
   NOTIFICATION_SERVICE_TARGET,
   notificationServiceEntitlements,
@@ -259,6 +262,22 @@ describe('Live Activity images (#663)', () => {
     })
     expect(JSON.parse(liveActivityImageSet())).not.toHaveProperty('properties')
   })
+
+  it('ships every image the layout names, the waves and state symbols as templates (#667)', () => {
+    const root = fileURLToPath(new URL('..', import.meta.url))
+    for (const image of LIVE_ACTIVITY_IMAGES) expect(existsSync(join(root, image.file))).toBe(true)
+    const templates = LIVE_ACTIVITY_IMAGES.filter((image) => image.template).map((image) => image.asset)
+    for (const asset of ['LiveActivityWaves1', 'LiveActivityWaves2', 'LiveActivityWaves3']) {
+      expect(templates).toContain(asset)
+    }
+    expect(templates).toEqual(expect.arrayContaining(['StateWaiting', 'StateIdle', 'StateEnded']))
+    // The names the layout spells out, and the waves it builds from the step count.
+    const layout = readFileSync(join(root, 'src/features/live-status/SessionActivity.tsx'), 'utf8')
+    const named = [...layout.matchAll(/'((?:State|LiveActivity)[A-Za-z]+)'/g)].map((match) => match[1])
+    expect(named.length).toBeGreaterThan(3)
+    for (const asset of named) expect(LIVE_ACTIVITY_IMAGES.map((image) => image.asset)).toContain(asset)
+    expect(layout).toMatch(/assetName=\{`LiveActivityWaves\$\{waves\}`\}/)
+  })
 })
 
 describe('app icon and launch screen (#665)', () => {
@@ -308,5 +327,24 @@ describe('Home Screen quick actions (#666)', () => {
       expect(locale.NSCameraUsageDescription).toBeTruthy()
     }
     expect(APP_LOCALES['pt-BR']?.QuickActionNewSession).toBe('Nova sessão')
+  })
+})
+
+describe('orientations (#668)', () => {
+  it('turns an iPhone to both landscapes, never upside down', () => {
+    expect(IPHONE_ORIENTATIONS).toEqual([
+      'UIInterfaceOrientationPortrait',
+      'UIInterfaceOrientationLandscapeLeft',
+      'UIInterfaceOrientationLandscapeRight',
+    ])
+  })
+
+  it('keeps the four orientations iPad multitasking requires', () => {
+    expect([...IPAD_ORIENTATIONS].sort()).toEqual([
+      'UIInterfaceOrientationLandscapeLeft',
+      'UIInterfaceOrientationLandscapeRight',
+      'UIInterfaceOrientationPortrait',
+      'UIInterfaceOrientationPortraitUpsideDown',
+    ])
   })
 })

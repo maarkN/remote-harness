@@ -1,9 +1,10 @@
 import { MIN_DAEMON_VERSION } from '@remote-harness/protocol'
 import { useTranslation } from 'react-i18next'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { useConnectionStore } from '@/core/connection'
 import { space, useTheme } from '@/core/theme'
 import { daemonOutdated, useUpdatesStore } from '@/core/updates'
+import { Pressable } from './Pressable'
 import { Text } from './Text'
 
 /** Shown when the computer runs a daemon older than this app needs; dismissed per daemon version. */

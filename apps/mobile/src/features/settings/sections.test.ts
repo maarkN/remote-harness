@@ -8,7 +8,7 @@ const pt = createI18n('pt-BR').t
 const snapshot: SettingsSnapshot = {
   demo: false,
   computer: { name: 'MacBook Pro', status: 'open' },
-  appearance: { theme: 'system', system: 'dark', icon: 'matchTheme' },
+  appearance: { theme: 'remoteHarness', icon: 'matchTheme' },
   profiles: ['claude', 'claude', 'codex'],
   sessions: { openAfterCreate: true, returnSends: false, templates: 3 },
   notifications: { push: true, live: false, muted: 2 },
@@ -37,7 +37,7 @@ describe('settingsSections', () => {
     expect(rows.find((row) => row.key === 'app')?.route).toBe('/settings/app')
     const byKey = summaries(rows)
     expect(byKey.computer).toBe('MacBook Pro · connected')
-    expect(byKey.appearance).toBe('Dark · Match theme')
+    expect(byKey.appearance).toBe('Remote Harness · Match theme')
     expect(byKey.profiles).toBe('3 profiles · Claude Code, Codex')
     expect(byKey.sessions).toBe('Opens after creating · 3 templates')
     expect(byKey.notifications).toBe('Push on · Live status off · 2 muted')

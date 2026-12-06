@@ -38,7 +38,6 @@ import {
   DaemonUpdateBanner,
   EmptyState,
   IconButton,
-  Mark,
   Screen,
   Text,
   UndoBar,
@@ -60,7 +59,6 @@ import { useConversationSearch } from '../search/use-conversation-search'
 import { SubagentsSheet } from '../subagents/SubagentsSheet'
 import { sessionActions } from './actions'
 import { sharedCheckoutCounts } from './checkout'
-import { COMPACT_MARK_SIZE, MARK_GLYPH_SIZE, type MarkTransform, markTransform, slotIn } from './collapse'
 import { CloseSessionSheet } from './components/CloseSessionSheet'
 import { MachineLine } from './components/MachineLine'
 import { NEW_SESSION_FAB_SPACE, NewSessionFab } from './components/NewSessionFab'
@@ -100,7 +98,6 @@ const HEADER_HEIGHT_FALLBACK = 176
 const COMPACT_BAR_HEIGHT_FALLBACK = 56
 /** Scroll delta (px) past which a direction counts as a deliberate up/down, not jitter. */
 const SCROLL_DIRECTION_THRESHOLD = 2
-const NO_TRANSFORM: MarkTransform = { translateX: 0, translateY: 0, scale: 1 }
 
 type Props = {
   pendingBySession?: Record<string, number>
@@ -194,8 +191,8 @@ export function SessionsScreen({
   }
 
   // Collapsing header (compact width only): the title row, machine line, chips and search give way,
-  // on scroll down, to a slim bar with the mark, the search field, a filters button and settings;
-  // scrolling up, or reaching the top, restores it. One mark slides between the two layouts.
+  // on scroll down, to a slim bar with the search field, a filters button and settings; scrolling
+  // up, or reaching the top, restores it. No product mark in either (#667).
   // Large text (#645): the header and the waiting strip scroll with the list instead (they would
   // fill the screen and leave no list to scroll), so the header no longer collapses.
   const widthClass = useWidthClass()
@@ -217,21 +214,6 @@ export function SessionsScreen({
   }
   const onCompactBarLayout = (event: LayoutChangeEvent) => {
     compactBarHeight.value = event.nativeEvent.layout.height
-  }
-  const expandedMark = useSharedValue(NO_TRANSFORM)
-  const compactMark = useSharedValue(NO_TRANSFORM)
-  // Hidden until both slots are measured, so it never flashes at the origin.
-  const markReady = useSharedValue(0)
-  const measuredSlots = useRef({ expanded: false, compact: false })
-  // The title row and the compact bar both sit at the top of the header: their own origin is (0, 0).
-  // In the title row the slot is the first child of the centered title group, measured instead.
-  const onMarkSlot = (which: 'expanded' | 'compact') => (event: LayoutChangeEvent) => {
-    const size = which === 'expanded' ? MARK_GLYPH_SIZE : COMPACT_MARK_SIZE
-    const transform = markTransform(slotIn({ x: 0, y: 0 }, event.nativeEvent.layout, size))
-    if (which === 'expanded') expandedMark.value = transform
-    else compactMark.value = transform
-    measuredSlots.current[which] = true
-    if (measuredSlots.current.expanded && measuredSlots.current.compact) markReady.value = 1
   }
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: shared values are stable.
@@ -271,19 +253,6 @@ export function SessionsScreen({
   const compactBarStyle = useAnimatedStyle(() => ({
     opacity: interpolate(collapsed.value, [0, 1], [0, 1], Extrapolation.CLAMP),
   }))
-  const markStyle = useAnimatedStyle(() => {
-    const from = expandedMark.value
-    const to = compactMark.value
-    const at = (a: number, b: number) => interpolate(collapsed.value, [0, 1], [a, b], Extrapolation.CLAMP)
-    return {
-      opacity: markReady.value,
-      transform: [
-        { translateX: at(from.translateX, to.translateX) },
-        { translateY: at(from.translateY, to.translateY) },
-        { scale: at(from.scale, to.scale) },
-      ],
-    }
-  })
   const settingsButton = (
     <IconButton icon={Settings} label={t('nav.settings')} onPress={() => router.push('/settings')} />
   )
@@ -486,12 +455,10 @@ export function SessionsScreen({
           <View style={styles.titleRow}>
             <View
               style={styles.titleGroup}
-              onLayout={onMarkSlot('expanded')}
               accessible
               accessibilityRole="header"
               accessibilityLabel={t('sessions.title')}
             >
-              {collapsible ? <View style={styles.expandedMarkSlot} /> : <Mark size={MARK_GLYPH_SIZE} />}
               <Text weight="bold" size="lg" numberOfLines={1}>
                 {t('sessions.title')}
               </Text>
@@ -527,7 +494,6 @@ export function SessionsScreen({
           onLayout={onCompactBarLayout}
           pointerEvents={headerCollapsed ? 'auto' : 'none'}
         >
-          <View style={styles.compactMarkSlot} onLayout={onMarkSlot('compact')} />
           <View style={styles.compactSearch}>
             <SessionSearch value={query} onChange={setQuery} focusable={headerCollapsed} />
           </View>
@@ -540,16 +506,6 @@ export function SessionsScreen({
             {isFiltering(filter) ? <View style={styles.filterDot} /> : null}
           </View>
           {settingsButton}
-        </Animated.View>
-      ) : null}
-      {collapsible ? (
-        <Animated.View
-          style={[styles.slidingMark, markStyle]}
-          pointerEvents="none"
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        >
-          <Mark size={MARK_GLYPH_SIZE} />
         </Animated.View>
       ) : null}
     </Animated.View>
@@ -729,9 +685,6 @@ const useStyles = makeStyles((theme) => ({
   titleRow: { minHeight: 44, justifyContent: 'center', alignItems: 'center', paddingHorizontal: space.lg },
   titleGroup: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   titleActions: { position: 'absolute', right: space.sm, top: 0, bottom: 0, justifyContent: 'center' },
-  expandedMarkSlot: { width: MARK_GLYPH_SIZE, height: MARK_GLYPH_SIZE },
-  compactMarkSlot: { width: COMPACT_MARK_SIZE, height: COMPACT_MARK_SIZE },
-  slidingMark: { position: 'absolute', left: 0, top: 0 },
   filterDot: {
     position: 'absolute',
     top: 2,

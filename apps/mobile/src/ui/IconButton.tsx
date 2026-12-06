@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react-native'
-import { useState } from 'react'
-import { type GestureResponderEvent, Pressable, StyleSheet } from 'react-native'
+import { type GestureResponderEvent, StyleSheet } from 'react-native'
 import { type ColorName, radius, useTheme } from '@/core/theme'
+import { Pressable } from './Pressable'
 
 export function IconButton({
   icon: Icon,
@@ -30,7 +30,6 @@ export function IconButton({
   filled?: boolean
 }) {
   const { colors } = useTheme()
-  const [hovered, setHovered] = useState(false)
   return (
     <Pressable
       accessibilityRole="button"
@@ -40,12 +39,9 @@ export function IconButton({
       onPress={onPress}
       onPressIn={onPressIn}
       onPressOut={onPressOut}
-      onHoverIn={() => setHovered(true)}
-      onHoverOut={() => setHovered(false)}
       style={({ pressed }) => [
         styles.base,
         filled && { backgroundColor: colors.accent },
-        hovered && !disabled && !filled && { backgroundColor: colors.surfaceRaised },
         { opacity: disabled ? 0.4 : pressed ? 0.6 : 1 },
       ]}
     >

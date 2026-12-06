@@ -66,15 +66,21 @@ const ARCS = [
 ]
 
 /**
- * The mark drawn in its 256 box: the block with the prompt cut out of it, then the arcs. `id` keeps
- * the cutout masks apart when one document draws the mark more than once.
+ * The mark drawn in its 256 box: the block with the prompt cut out of it, then the arcs (the first
+ * `waves` of them, from the inside out: the Dynamic Island's working mark, #667). `id` keeps the
+ * cutout masks apart when one document draws the mark more than once.
  */
-function mark(weight: Weight, color: string, id: string = weight): string {
+function mark(weight: Weight, color: string, id: string = weight, waves = ARCS.length): string {
   const m = MARK[weight]
   const maskId = `cursor-${id}`
   const mask = `<mask id="${maskId}"><rect width="256" height="256" fill="#fff"/><path d="${CUTOUT}" fill="none" stroke="#000" stroke-width="${m.cutout}" stroke-linecap="round" stroke-linejoin="round"/></mask>`
   const block = `<rect x="26" y="60" width="76" height="136" rx="15" fill="${color}" mask="url(#${maskId})"/>`
-  const arcs = `<g fill="none" stroke="${color}" stroke-width="${m.arcs}" stroke-linecap="round">${ARCS.map((d) => `<path d="${d}"/>`).join('')}</g>`
+  const arcs = `<g fill="none" stroke="${color}" stroke-width="${m.arcs}" stroke-linecap="round">${ARCS.slice(
+    0,
+    waves,
+  )
+    .map((d) => `<path d="${d}"/>`)
+    .join('')}</g>`
   return `<defs>${mask}</defs>${block}${arcs}`
 }
 
@@ -407,4 +413,40 @@ function agentGlyphSvg(color: string, icon: (fill: string) => string): string {
 // 144 px like the Live Activity mark; app.config.ts copies them into the widget's asset catalog.
 for (const [id, badge] of Object.entries(AGENT_BADGES)) {
   await render(agentGlyphSvg(badge.color, badge.icon), join(assets, 'live-activity', `agent-${id}.png`), 144)
+}
+
+// The Dynamic Island's working mark with one, two and three waves (#667): template images on the same
+// 256 box, so the mark never moves between them, picked by the turn's steps (`liveWaves`).
+for (const waves of [1, 2, 3]) {
+  await render(
+    svg(256, 256, mark('bold', WHITE, 'bold', waves)),
+    join(assets, 'live-activity', `waves-${waves}.png`),
+    144,
+  )
+}
+
+/**
+ * A state symbol SF Symbols lacks (#667), drawn like a lucide icon in its 24 box at the size of the
+ * other Live Activity images: white strokes on transparent, a template image the layout tints.
+ */
+function stateSymbolSvg(body: string): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 24 24" fill="none" stroke="${WHITE}" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`
+}
+
+const STATE_SYMBOLS: Record<'waiting' | 'idle' | 'ended', string> = {
+  // An hourglass cut around a filled clock, whose hands are cut out of it (`HourglassClock`).
+  waiting: [
+    '<mask id="glass" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="white"/><circle cx="17.5" cy="17.5" r="6.8" fill="black"/></mask>',
+    '<mask id="hands" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="white"/><path d="M17.5 14.9v2.9h2.2" stroke="black" stroke-width="1.7"/></mask>',
+    '<g mask="url(#glass)"><path d="M4 2.5h13"/><path d="M4 21.5h13"/><path d="M6 2.5v3.6a2 2 0 0 0 .6 1.4l3.9 4-3.9 4a2 2 0 0 0-.6 1.4v4.6"/><path d="M15 2.5v3.6a2 2 0 0 1-.6 1.4l-3.9 4 3.9 4a2 2 0 0 1 .6 1.4v4.6"/></g>',
+    `<circle cx="17.5" cy="17.5" r="5.2" fill="${WHITE}" stroke="none" mask="url(#hands)"/>`,
+  ].join(''),
+  // lucide's check-check: a turn that finished.
+  idle: '<path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/>',
+  // lucide's folder-check: a session that ended, its work kept.
+  ended:
+    '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="m9 13 2 2 4-4"/>',
+}
+for (const [state, body] of Object.entries(STATE_SYMBOLS)) {
+  await render(stateSymbolSvg(body), join(assets, 'live-activity', `state-${state}.png`))
 }

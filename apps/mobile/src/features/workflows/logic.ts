@@ -19,8 +19,8 @@ export function workflowStatus(launched: boolean, notificationStatus: string | u
 
 /** Badge tone per status (theme tokens), the subagent tones with `starting` as running. */
 export const WORKFLOW_TONES = {
-  starting: 'accent',
-  running: 'accent',
+  starting: 'muted',
+  running: 'muted',
   done: 'success',
   failed: 'danger',
   stopped: 'warning',

@@ -6,7 +6,6 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   useWindowDimensions,
   View,
@@ -18,7 +17,7 @@ import { keyboardBehavior, keyboardOffset } from '@/core/platform/platform'
 import { makeStyles, maxContentWidth, radius, space, useLargeText, useTheme } from '@/core/theme'
 import { useStableCallback } from '@/core/utils/use-stable-callback'
 import { DemoBanner } from '@/features/demo/components/DemoBanner'
-import { ConnectionBanner, LoadingRow, Screen, Text } from '@/ui'
+import { ConnectionBanner, LoadingRow, Pressable, Screen, Text } from '@/ui'
 import { TranscriptImagesContext } from '../images/use-transcript-image'
 import { useConversationBench } from '../performance/use-conversation-bench'
 import { FindBar } from '../search/components/FindBar'

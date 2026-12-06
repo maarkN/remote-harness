@@ -1,7 +1,7 @@
 import type { PermissionRequestInfo } from '@remote-harness/protocol'
 import { useLayoutEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AccessibilityInfo, Pressable, View } from 'react-native'
+import { AccessibilityInfo, View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
   type LayoutAnimation,
@@ -21,7 +21,7 @@ import { useNow } from '@/core/utils/use-now'
 import { sessionAgent } from '@/features/sessions/agent'
 import { openSession } from '@/features/sessions/open-session'
 import { useSessionsStore } from '@/features/sessions/store'
-import { AgentBadge, Button, ProfileTag, Text } from '@/ui'
+import { AgentBadge, Button, Pressable, ProfileTag, Text } from '@/ui'
 import { describePermission } from '../describe'
 import { usePermissionsStore } from '../store'
 import {
@@ -164,7 +164,7 @@ function Deck({ strip }: { strip: StripModel }) {
           onPress={() => move(1)}
           style={({ pressed }) => [styles.counter, pressed && styles.pressed]}
         >
-          <Text size="xs" weight="bold" color="warning">
+          <Text size="xs" weight="bold" color="accentText">
             {index + 1}/{total} ›
           </Text>
         </Pressable>
@@ -197,7 +197,7 @@ function Deck({ strip }: { strip: StripModel }) {
               <Text
                 size="xs"
                 weight="bold"
-                color="warning"
+                color="accentText"
                 style={stacked ? styles.headerTextStacked : styles.headerText}
                 accessibilityLabel={
                   deck ? t('permissions.strip.title') : `${t('permissions.strip.title')}, ${strip.sessions}`
@@ -318,7 +318,7 @@ const useStyles = makeStyles((theme) => ({
     gap: space.sm,
     borderRadius: radius.lg + 2,
     borderWidth: 1,
-    borderColor: theme.colors.warning,
+    borderColor: theme.colors.accent,
     backgroundColor: theme.colors.surface,
   },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
@@ -331,8 +331,8 @@ const useStyles = makeStyles((theme) => ({
     paddingVertical: 2,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: theme.colors.warning,
-    backgroundColor: theme.colors.warningSoft,
+    borderColor: theme.colors.accent,
+    backgroundColor: theme.colors.accentSoft,
   },
   pressed: { opacity: 0.6 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
@@ -346,7 +346,7 @@ const useStyles = makeStyles((theme) => ({
     height: 5,
     borderWidth: 1,
     borderTopWidth: 0,
-    borderColor: theme.colors.warning,
+    borderColor: theme.colors.accent,
     borderBottomLeftRadius: radius.md,
     borderBottomRightRadius: radius.md,
     backgroundColor: theme.colors.surface,

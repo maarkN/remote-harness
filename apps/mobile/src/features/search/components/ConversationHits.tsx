@@ -1,9 +1,9 @@
 import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ActivityIndicator, Pressable, View } from 'react-native'
+import { ActivityIndicator, View } from 'react-native'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
 import { relativeTime } from '@/core/utils/time'
-import { Button, Text } from '@/ui'
+import { Button, Pressable, Text } from '@/ui'
 import { type SearchHit, snippetRuns } from '../hits'
 import type { ListSearchState } from '../list-search'
 

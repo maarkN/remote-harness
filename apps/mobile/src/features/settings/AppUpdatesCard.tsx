@@ -1,7 +1,7 @@
 import Constants from 'expo-constants'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native'
+import { Alert, Linking, StyleSheet, View } from 'react-native'
 import { showStatus } from '@/core/feedback/status-store'
 import { space } from '@/core/theme'
 import {
@@ -15,7 +15,7 @@ import {
   updatesEnabled,
   useUpdatesStore,
 } from '@/core/updates'
-import { Button, Card, Heading, Text } from '@/ui'
+import { Button, Card, Heading, Pressable, Text } from '@/ui'
 import { setDeveloperMode, useDeveloperDetails, useDeveloperMode } from './developer-store'
 import { countTap, type TapCount } from './developer-unlock'
 

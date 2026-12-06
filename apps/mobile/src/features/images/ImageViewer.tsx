@@ -8,7 +8,6 @@ import {
   type LayoutChangeEvent,
   Modal,
   PixelRatio,
-  Pressable,
   ScrollView,
   View,
 } from 'react-native'
@@ -18,7 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { scheduleOnRN } from 'react-native-worklets'
 import { keys, useKeyCommand } from '@/core/keyboard/key-commands'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
-import { IconButton, Text } from '@/ui'
+import { IconButton, Pressable, Text } from '@/ui'
 import { fitImage, type Size } from './fit'
 import { nextIndex, previousIndex, swipeTarget } from './gallery'
 import { useTranscriptImage } from './use-transcript-image'
@@ -199,7 +198,14 @@ export function ImageViewer({
           <IconButton icon={X} label={t('images.close')} color="text" size={24} onPress={onClose} />
         </View>
         {count > 1 ? (
-          <View style={[styles.bar, { paddingBottom: bottom }]} pointerEvents="box-none">
+          <View
+            // The sides too: an iPhone in landscape (#668).
+            style={[
+              styles.bar,
+              { paddingBottom: bottom, paddingLeft: insets.left, paddingRight: insets.right },
+            ]}
+            pointerEvents="box-none"
+          >
             <View style={styles.nav}>
               <IconButton
                 icon={ChevronLeft}

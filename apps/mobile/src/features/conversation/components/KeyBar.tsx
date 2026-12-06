@@ -1,9 +1,9 @@
 import type { Key } from '@remote-harness/protocol'
 import * as Haptics from 'expo-haptics'
 import { useTranslation } from 'react-i18next'
-import { Alert, Pressable, ScrollView, View } from 'react-native'
+import { Alert, ScrollView, View } from 'react-native'
 import { makeStyles, radius, space } from '@/core/theme'
-import { Text } from '@/ui'
+import { Pressable, Text } from '@/ui'
 import { keyAccessibilityName } from '../key-names'
 
 /** `confirm` asks before sending (texts in the catalogs). */

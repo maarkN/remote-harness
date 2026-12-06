@@ -2,9 +2,9 @@ import * as Haptics from 'expo-haptics'
 import { Mic, Repeat2, X } from 'lucide-react-native'
 import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
-import { Text } from '@/ui'
+import { Pressable, Text } from '@/ui'
 import type { Phase } from './engine'
 
 type Props = {

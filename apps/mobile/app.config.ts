@@ -264,6 +264,10 @@ const withExpoModulesCoreSwift5: ConfigPlugin = (config) =>
 const withSceneLifecycle: ConfigPlugin = (config) => {
   const withScenes = withInfoPlist(config, (plist) => {
     plist.modResults.UIApplicationSceneManifest = {
+      // One window on iPad (#668): this delegate mounts the one React Native root. A second window
+      // needs a second runtime (twice the memory, a second Noise session under the same device keys)
+      // or a second surface sharing one Expo Router state and one set of stores, so both windows
+      // would navigate together. Split View, Slide Over and Stage Manager still resize this window.
       UIApplicationSupportsMultipleScenes: false,
       UISceneConfigurations: {
         UIWindowSceneSessionRoleApplication: [
@@ -292,12 +296,6 @@ const withSceneLifecycle: ConfigPlugin = (config) => {
   })
 }
 
-/**
- * On iPad only, allow landscape alongside portrait (`orientation` above only ever writes the
- * unsuffixed `UISupportedInterfaceOrientations`, never the `~ipad` key — checked in
- * `@expo/config-plugins`'s `ios/Orientation.ts` and `ios/DeviceFamily.ts` — so this plugin can only
- * add a key, never race with it regardless of plugin order).
- */
 /**
  * Hands-free with the screen locked (#446): under the `audio` background mode the app keeps running
  * while its spoken-audio session plays (`modules/hands-free-background`). expo-notifications puts
@@ -351,14 +349,31 @@ const withKeptAndroidResources: ConfigPlugin = (config) =>
     },
   ])
 
+/** iPhone: portrait and both landscapes (#668), never upside down (Face ID iPhones don't rotate there). */
+export const IPHONE_ORIENTATIONS: readonly string[] = [
+  'UIInterfaceOrientationPortrait',
+  'UIInterfaceOrientationLandscapeLeft',
+  'UIInterfaceOrientationLandscapeRight',
+]
+
+export const IPAD_ORIENTATIONS: readonly string[] = [
+  'UIInterfaceOrientationPortrait',
+  'UIInterfaceOrientationPortraitUpsideDown',
+  'UIInterfaceOrientationLandscapeLeft',
+  'UIInterfaceOrientationLandscapeRight',
+]
+
+/**
+ * Orientations per idiom; iOS prefers the idiom's key over the unsuffixed one. The top-level
+ * `orientation: 'portrait'` keeps Android in portrait: Expo writes it only to the unsuffixed
+ * `UISupportedInterfaceOrientations` (`ios/Orientation.ts` in `@expo/config-plugins`), never to
+ * `~iphone`, and fills `~ipad` with these same four orientations, which iPad multitasking requires
+ * (`ios/RequiresFullScreen.ts`). So whatever the plugin order, the keys end up the same.
+ */
 const withPerIdiomOrientation: ConfigPlugin = (config) =>
   withInfoPlist(config, (plist) => {
-    plist.modResults['UISupportedInterfaceOrientations~ipad'] = [
-      'UIInterfaceOrientationPortrait',
-      'UIInterfaceOrientationPortraitUpsideDown',
-      'UIInterfaceOrientationLandscapeLeft',
-      'UIInterfaceOrientationLandscapeRight',
-    ]
+    plist.modResults['UISupportedInterfaceOrientations~iphone'] = [...IPHONE_ORIENTATIONS]
+    plist.modResults['UISupportedInterfaceOrientations~ipad'] = [...IPAD_ORIENTATIONS]
     return plist
   })
 
@@ -579,11 +594,20 @@ const WIDGET_TARGET = 'ExpoWidgetsTarget'
 const LIVE_ACTIVITY_AGENTS = ['claude', 'codex', 'gemini', 'kimi', 'qwen']
 /**
  * Assets the Live Activity layout loads with `Image assetName` (see `SessionActivity.tsx`): the app
- * mark for the header and, since #471, one badge per agent.
+ * mark for the header, one badge per agent (#471), and since #667 the Dynamic Island's working mark
+ * with one, two and three waves and the state symbols SF Symbols lacks, all template images.
  */
-const LIVE_ACTIVITY_IMAGES: { asset: string; file: string; template?: boolean }[] = [
+export const LIVE_ACTIVITY_IMAGES: { asset: string; file: string; template?: boolean }[] = [
   // The transparent mark, drawn as a template image the layout tints (#663).
   { asset: 'LiveActivityIcon', file: './assets/live-activity-icon.png', template: true },
+  ...[1, 2, 3].map((waves) => ({
+    asset: `LiveActivityWaves${waves}`,
+    file: `./assets/live-activity/waves-${waves}.png`,
+    template: true,
+  })),
+  { asset: 'StateWaiting', file: './assets/live-activity/state-waiting.png', template: true },
+  { asset: 'StateIdle', file: './assets/live-activity/state-idle.png', template: true },
+  { asset: 'StateEnded', file: './assets/live-activity/state-ended.png', template: true },
   ...LIVE_ACTIVITY_AGENTS.map((id) => ({
     asset: `Agent-${id}`,
     file: `./assets/live-activity/agent-${id}.png`,
@@ -1060,7 +1084,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   return firebase.ios || firebase.android ? withFirebase(expo) : expo
 }
 
-const APP_VERSION = '1.4.0'
+const APP_VERSION = '1.5.0'
 
 /**
  * Android `versionCode` from the version: MAJOR × 1 000 000 + MINOR × 1 000 + PATCH, so 1.1.1 is
@@ -1090,6 +1114,7 @@ const appConfig = (config: ConfigContext['config']): ExpoConfig => ({
   // `remoteharness://` first; `claude-remote://` stays for the pairing QR codes already printed (and
   // printed by daemons until app builds without the new scheme are gone).
   scheme: ['remoteharness', 'claude-remote'],
+  // Android only: iPhone and iPad take their orientations from `withPerIdiomOrientation`.
   orientation: 'portrait',
   icon: './assets/icon.png',
   // System surfaces (alerts, pickers) follow the phone; the app theme comes from `src/core/theme`.

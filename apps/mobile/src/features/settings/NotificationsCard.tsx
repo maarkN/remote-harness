@@ -2,7 +2,7 @@ import type { PushTestResult } from '@remote-harness/protocol'
 import { ChevronRight } from 'lucide-react-native'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Linking, Pressable, StyleSheet, Switch, View } from 'react-native'
+import { Linking, StyleSheet, Switch, View } from 'react-native'
 import { useShallow } from 'zustand/react/shallow'
 import { selectProfiles, useConnectionStore, useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
@@ -19,7 +19,7 @@ import { setPushEnabled, usePushSettings } from '@/features/push/push-settings-s
 import { usePushState } from '@/features/push/push-state'
 import { canTestPush, pushIssue } from '@/features/push/summary'
 import { useSessionsStore } from '@/features/sessions/store'
-import { Badge, Button, Card, Heading, Sheet, Text } from '@/ui'
+import { Badge, Button, Card, Heading, Pressable, Sheet, Text } from '@/ui'
 import { mutedSummary } from './summary'
 
 /**

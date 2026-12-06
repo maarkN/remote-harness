@@ -1180,9 +1180,9 @@ const ptBR = {
     sharedCheckout: 'mesmo checkout ({{count}})',
     branch: 'Branch {{branch}}',
     states: {
-      running: 'rodando',
-      waiting: 'aguardando',
-      idle: 'ociosa',
+      running: 'trabalhando',
+      waiting: 'esperando você',
+      idle: 'parada',
       ended: 'encerrada',
     },
   },
@@ -1394,17 +1394,25 @@ const ptBR = {
     theme: 'Tema · {{theme}}',
     themeTitle: 'Tema',
     themes: {
-      system: 'Sistema',
       dark: 'Escuro',
       light: 'Claro',
       dracula: 'Dracula',
       mocha: 'Catppuccin Mocha',
       latte: 'Catppuccin Latte',
     },
-    themeTag: {
+    themeFamilies: {
+      remoteHarness: 'Remote Harness',
+      catppuccin: 'Catppuccin',
+      dracula: 'Dracula',
+    },
+    themeHalves: {
       dark: 'Escuro',
       light: 'Claro',
+      dracula: 'Dracula',
+      mocha: 'Mocha',
+      latte: 'Latte',
     },
+    themeNow: '{{theme}} agora · segue o sistema',
     appIcon: {
       title: 'Ícone do app',
       row: 'Ícone do app · {{icon}}',

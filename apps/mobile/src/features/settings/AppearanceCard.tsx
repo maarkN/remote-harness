@@ -1,10 +1,9 @@
 import { Check, ChevronRight } from 'lucide-react-native'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import {
-  dark,
-  light,
+  FAMILY_THEMES,
   makeStyles,
   radius,
   setThemePreference,
@@ -13,30 +12,35 @@ import {
   useTheme,
   useThemeStore,
 } from '@/core/theme'
-import { Card, Sheet, Text } from '@/ui'
-import { type ThemeRow, themeRowLabel, themeRows } from './theme-picker'
+import { Card, Pressable, Sheet, Text } from '@/ui'
+import { type ThemeRow, themeRowDetail, themeRowLabel, themeRows } from './theme-picker'
 
 /**
- * Settings → Appearance: a select row opening a sheet with the scrollable theme list. The session
- * list's density lives with the list, in its filters (#660).
+ * Settings → Appearance: a select row naming the theme family and the half on screen, opening a sheet
+ * with the three families (#667: the phone's appearance picks the half). The session list's density
+ * lives with the list, in its filters (#660).
  */
 export function AppearanceCard() {
   const { t } = useTranslation()
   const preference = useThemeStore((s) => s.preference)
   const system = useThemeStore((s) => s.system)
   const [open, setOpen] = useState(false)
-  const rowLabel = themeRowLabel(preference, system, t)
+  const rowLabel = themeRowLabel(preference, t)
+  const detail = themeRowDetail(preference, system, t)
   return (
     <Card>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={rowLabel}
+        accessibilityLabel={`${rowLabel}, ${detail}`}
         onPress={() => setOpen(true)}
         style={({ pressed }) => [layout.row, pressed && layout.pressed]}
       >
-        <Text weight="bold" style={layout.flex}>
-          {rowLabel}
-        </Text>
+        <View style={layout.flex}>
+          <Text weight="bold">{rowLabel}</Text>
+          <Text size="xs" color="textMuted">
+            {detail}
+          </Text>
+        </View>
         <ThemeRowChevron />
       </Pressable>
       <ThemePickerSheet visible={open} onClose={() => setOpen(false)} />
@@ -52,12 +56,11 @@ function ThemeRowChevron() {
 function ThemePickerSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { t } = useTranslation()
   const preference = useThemeStore((s) => s.preference)
-  const system = useThemeStore((s) => s.system)
-  const rows = themeRows(preference, system, t)
+  const rows = themeRows(preference, t)
   return (
     <Sheet visible={visible} onClose={onClose} title={t('settings.themeTitle')} contentStyle={layout.list}>
       {rows.map((row) => (
-        <ThemeOptionRow key={row.choice} row={row} onPress={() => void setThemePreference(row.choice)} />
+        <ThemeOptionRow key={row.family} row={row} onPress={() => void setThemePreference(row.family)} />
       ))}
     </Sheet>
   )
@@ -66,12 +69,13 @@ function ThemePickerSheet({ visible, onClose }: { visible: boolean; onClose: () 
 function ThemeOptionRow({ row, onPress }: { row: ThemeRow; onPress: () => void }) {
   const { colors } = useTheme()
   const styles = useStyles()
-  const previews = row.choice === 'system' ? [dark, light] : [THEMES[row.choice]]
+  // Both halves side by side: the phone's appearance picks one.
+  const previews = [THEMES[FAMILY_THEMES[row.family].dark], THEMES[FAMILY_THEMES[row.family].light]]
   return (
     <Pressable
       accessibilityRole="radio"
       accessibilityState={{ selected: row.selected }}
-      accessibilityLabel={row.label}
+      accessibilityLabel={`${row.label}, ${row.halves}`}
       onPress={onPress}
       style={({ pressed }) => [styles.optionRow, pressed && layout.pressed]}
     >
@@ -89,7 +93,7 @@ function ThemeOptionRow({ row, onPress }: { row: ThemeRow; onPress: () => void }
       <View style={layout.flex}>
         <Text weight={row.selected ? 'bold' : 'regular'}>{row.label}</Text>
         <Text size="xs" color="textMuted">
-          {row.tag}
+          {row.halves}
         </Text>
       </View>
       {row.selected ? <Check size={18} color={colors.accentText} /> : null}

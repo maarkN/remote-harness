@@ -2,14 +2,14 @@ import type { CodexPreset, PermissionMode, SelectableMode } from '@remote-harnes
 import * as Haptics from 'expo-haptics'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Modal, Platform, Pressable, View } from 'react-native'
+import { Alert, Modal, Platform, View } from 'react-native'
 import { useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
 import { showFailure } from '@/core/feedback/status-store'
 import { keys, useKeyCommand } from '@/core/keyboard/key-commands'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
 import { agentLabel } from '@/features/sessions/agent'
-import { Button, Heading, PopupMenu, SheetFrame, Text } from '@/ui'
+import { Button, Heading, PopupMenu, Pressable, SheetFrame, Text } from '@/ui'
 import {
   CODEX_PRESETS,
   codexPermissionsLabel,

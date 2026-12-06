@@ -1,8 +1,9 @@
 import { Search, X } from 'lucide-react-native'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, TextInput, View } from 'react-native'
+import { TextInput, View } from 'react-native'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { Pressable } from '@/ui'
 import { useSearchFocus } from '../search-focus'
 
 /**

@@ -594,6 +594,7 @@ export function liveProps(
     task: taskLine(status, options.showTask ?? false),
     notifiedAt: options.notifiedAt ?? 0,
     summary: options.summary ?? '',
+    steps: status.toolCount,
     link: info.link ?? '',
     labels: labelsOf(messages),
     ...(info.agent ? { agent: info.agent } : {}),

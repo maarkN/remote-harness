@@ -2,15 +2,15 @@ import * as SecureStore from 'expo-secure-store'
 import { Appearance, PixelRatio } from 'react-native'
 import { create } from 'zustand'
 import { type ColorScheme, THEMES, type Theme } from './palettes'
-import { isThemePreference, resolveThemeName, type ThemePreference } from './resolve'
+import { DEFAULT_THEME_FAMILY, migrateThemePreference, resolveThemeName, type ThemeFamily } from './resolve'
 import { isLargeText } from './text-scale'
 import { themeVariant } from './variants'
 
 const THEME_KEY = 'remote-harness.theme'
 
 export type ThemeState = {
-  /** Saved on the device; `system` by default. */
-  preference: ThemePreference
+  /** The theme family saved on the device (#667); Remote Harness by default. */
+  preference: ThemeFamily
   /** The phone's light/dark mode, mirrored by `ThemeProvider`. */
   system: ColorScheme
   /** Whether the saved preference has been read (saved or not); `preference` is a default until then. */
@@ -24,7 +24,7 @@ export type ThemeState = {
 }
 
 export const useThemeStore = create<ThemeState>(() => ({
-  preference: 'system',
+  preference: DEFAULT_THEME_FAMILY,
   // The phone's scheme from the first render, so nothing resolves to a placeholder theme first.
   system: Appearance.getColorScheme() === 'light' ? 'light' : 'dark',
   restored: false,
@@ -45,20 +45,27 @@ export function selectTheme(state: ThemeState): Theme {
   )
 }
 
+/** The family and contrast the app draws with, for code outside React (the live status palettes). */
+export function currentThemeChoice(): { family: ThemeFamily; highContrast: boolean } {
+  const { preference, highContrast } = useThemeStore.getState()
+  return { family: preference, highContrast }
+}
+
 /** Current theme for code outside React (e.g. props built in effects). */
 export function currentTheme(): Theme {
   return selectTheme(useThemeStore.getState())
 }
 
-/** Loads the persisted choice; called once at app start. */
+/**
+ * Loads the persisted choice; called once at app start. A theme saved by an earlier version (which
+ * locked the appearance) is read as its family; the next change saves the family itself.
+ */
 export async function restoreThemePreference(): Promise<void> {
-  const saved = await SecureStore.getItemAsync(THEME_KEY).catch(() => null)
-  useThemeStore.setState(
-    isThemePreference(saved) ? { preference: saved, restored: true } : { restored: true },
-  )
+  const saved = migrateThemePreference(await SecureStore.getItemAsync(THEME_KEY).catch(() => null))
+  useThemeStore.setState(saved ? { preference: saved, restored: true } : { restored: true })
 }
 
-export async function setThemePreference(preference: ThemePreference): Promise<void> {
+export async function setThemePreference(preference: ThemeFamily): Promise<void> {
   useThemeStore.setState({ preference })
   await SecureStore.setItemAsync(THEME_KEY, preference).catch(() => undefined)
 }

@@ -1179,8 +1179,8 @@ const esES = {
     sharedCheckout: 'mismo checkout ({{count}})',
     branch: 'Rama {{branch}}',
     states: {
-      running: 'en marcha',
-      waiting: 'esperando',
+      running: 'trabajando',
+      waiting: 'esperándote',
       idle: 'inactiva',
       ended: 'terminada',
     },
@@ -1393,17 +1393,25 @@ const esES = {
     theme: 'Tema · {{theme}}',
     themeTitle: 'Tema',
     themes: {
-      system: 'Sistema',
       dark: 'Oscuro',
       light: 'Claro',
       dracula: 'Dracula',
       mocha: 'Catppuccin Mocha',
       latte: 'Catppuccin Latte',
     },
-    themeTag: {
+    themeFamilies: {
+      remoteHarness: 'Remote Harness',
+      catppuccin: 'Catppuccin',
+      dracula: 'Dracula',
+    },
+    themeHalves: {
       dark: 'Oscuro',
       light: 'Claro',
+      dracula: 'Dracula',
+      mocha: 'Mocha',
+      latte: 'Latte',
     },
+    themeNow: '{{theme}} ahora · sigue al sistema',
     appIcon: {
       title: 'Icono de la app',
       row: 'Icono de la app · {{icon}}',

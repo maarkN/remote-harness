@@ -3,13 +3,13 @@ import { router } from 'expo-router'
 import { ChevronDown, ChevronRight } from 'lucide-react-native'
 import { memo, useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { makeStyles, radius, space, type TextColorName, useTheme } from '@/core/theme'
 import { ConversationSession } from '@/features/conversation/session-context'
 import type { TimelineItem } from '@/features/conversation/timeline'
 import { useSessionsStore } from '@/features/sessions/store'
 import { SubagentRows } from '@/features/subagents/SubagentRows'
-import { Badge, Text } from '@/ui'
+import { Badge, Pressable, Text } from '@/ui'
 import {
   PHASE_GLYPHS,
   type PhaseState,
@@ -29,7 +29,7 @@ const NO_AGENTS: SubagentInfo[] = []
 
 const PHASE_COLORS: Record<PhaseState, TextColorName> = {
   pending: 'textMuted',
-  active: 'accentText',
+  active: 'text',
   done: 'success',
   failed: 'danger',
 }
@@ -173,7 +173,7 @@ const useStyles = makeStyles((theme) => ({
     backgroundColor: theme.colors.surface,
     overflow: 'hidden',
   },
-  live: { borderColor: theme.colors.accent },
+  live: { borderColor: theme.colors.textMuted },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm },
   body: { paddingHorizontal: space.sm, paddingBottom: space.sm, gap: space.md },
 }))

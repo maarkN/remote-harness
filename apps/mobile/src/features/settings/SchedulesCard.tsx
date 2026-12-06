@@ -1,10 +1,10 @@
 import { router } from 'expo-router'
 import { ChevronRight } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 import { makeStyles, space, useTheme } from '@/core/theme'
 import { useSchedulesStore } from '@/features/schedules/store'
-import { Card, Heading, Text } from '@/ui'
+import { Card, Heading, Pressable, Text } from '@/ui'
 
 /** Settings → Scheduled prompts (#432): opens the schedules screen; only on daemons that keep schedules. */
 export function SchedulesCard() {

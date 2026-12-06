@@ -4,7 +4,7 @@ import { i18n } from '@/core/i18n'
 import { resolveMachineName } from '@/core/i18n/machine'
 import type { Computer } from '@/core/storage/computer'
 import { credentialsStorage } from '@/core/storage/credentials'
-import { currentTheme } from '@/core/theme'
+import { currentThemeChoice } from '@/core/theme'
 import { type LivePalettes, livePalettes } from '../live-status/logic'
 import { pruneNotificationContext, saveNotificationContext } from '../push/context-store'
 import { respondInBackground } from '../push/respond-in-background'
@@ -30,7 +30,7 @@ export function snapshotOf(
     previous?: WidgetSnapshot | null
   } = {},
 ): WidgetSnapshot {
-  const current = options.palettes ?? livePalettes(currentTheme())
+  const current = options.palettes ?? livePalettes(currentThemeChoice())
   const { palette, paletteLight } = current
   const labels = widgetLabels(i18n.t)
   const now = Date.now()

@@ -14,7 +14,7 @@ import {
   Users,
 } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { ScrollView, StyleSheet, View } from 'react-native'
 import { selectProfiles, useConnectionStore } from '@/core/connection'
 import { currentAppLocale, useLanguageStore } from '@/core/i18n'
 import { makeStyles, radius, space, useTheme, useThemeStore } from '@/core/theme'
@@ -27,7 +27,7 @@ import { useMuteStore } from '@/features/mute/store'
 import { usePushSettings } from '@/features/push/push-settings-store'
 import { useTemplatesStore } from '@/features/templates/store'
 import { useVoiceLanguageStore } from '@/features/voice/voice-language-store'
-import { Screen, Text } from '@/ui'
+import { Pressable, Screen, Text } from '@/ui'
 import { useAppIconStore } from './app-icon-store'
 import { useDeveloperDetails } from './developer-store'
 import { useMachineName } from './machine-store'
@@ -58,7 +58,6 @@ export function SettingsScreen() {
   const status = useConnectionStore((s) => s.status)
   const name = useMachineName()
   const theme = useThemeStore((s) => s.preference)
-  const system = useThemeStore((s) => s.system)
   const icon = useAppIconStore((s) => s.preference)
   const profiles = useConnectionStore(selectProfiles)
   const openAfterCreate = useOpenAfterCreateSettings((s) => s.enabled)
@@ -76,7 +75,7 @@ export function SettingsScreen() {
     {
       demo,
       computer: { name, status },
-      appearance: { theme, system, icon },
+      appearance: { theme, icon },
       profiles: profiles.map((profile) => profileAgent(profile)),
       sessions: { openAfterCreate, returnSends, templates },
       notifications: { push, live, muted },

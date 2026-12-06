@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { HEADER_TITLE_MAX, headerTitleMaxWidth } from './header-title'
+import { HEADER_TITLE_MAX, headerTitleMaxWidth, navigationBarHeight, titleLines } from './header-title'
 
 describe('headerTitleMaxWidth', () => {
   test('leaves the actions room on a phone', () => {
@@ -17,5 +17,29 @@ describe('headerTitleMaxWidth', () => {
 
   test('never negative', () => {
     expect(headerTitleMaxWidth(100, 4)).toBe(0)
+  })
+})
+
+describe('titleLines (#669)', () => {
+  test('two lines in a regular iOS bar up to a little larger text', () => {
+    expect(titleLines(44, 1)).toBe(2)
+    expect(titleLines(44, 1.18)).toBe(2)
+    expect(titleLines(44, 1.24)).toBe(1)
+    expect(titleLines(44, 3)).toBe(1)
+  })
+
+  test('one line in the short bar of an iPhone in landscape', () => {
+    expect(titleLines(navigationBarHeight('ios', true), 1)).toBe(1)
+  })
+
+  test('two lines in the Android toolbar, even at the 150 % cap', () => {
+    expect(titleLines(navigationBarHeight('android', false), 1)).toBe(2)
+    expect(titleLines(navigationBarHeight('android', false), 2)).toBe(2)
+  })
+
+  test('bar heights', () => {
+    expect(navigationBarHeight('ios', false)).toBe(44)
+    expect(navigationBarHeight('ios', true)).toBe(32)
+    expect(navigationBarHeight('android', true)).toBe(56)
   })
 })

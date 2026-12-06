@@ -1,18 +1,16 @@
 import type { TFunction } from '@/core/i18n/create'
-import type { ThemeName } from '@/core/theme/palettes'
-import { APP_ICON_PREFERENCES, type AppIconPreference } from './app-icon'
+import type { ThemeFamily } from '@/core/theme/resolve'
+import { APP_ICON_PREFERENCES, type AppIconPreference, FAMILY_ICONS } from './app-icon'
 
 /**
- * Which preview PNG a choice shows: itself, or (for `matchTheme`) the picked theme's, the original
- * one with the System theme (#665).
+ * Which preview PNG a choice shows: itself, or (for `matchTheme`) the picked family's icon (#667):
+ * the original one with Remote Harness.
  */
 export function appIconPreviewKey(
   choice: AppIconPreference,
-  resolvedTheme: ThemeName,
-  followsSystem = false,
+  family: ThemeFamily,
 ): Exclude<AppIconPreference, 'matchTheme'> {
-  if (choice !== 'matchTheme') return choice
-  return followsSystem ? 'original' : resolvedTheme
+  return choice === 'matchTheme' ? FAMILY_ICONS[family] : choice
 }
 
 function appIconChoiceLabel(choice: AppIconPreference, t: TFunction): string {

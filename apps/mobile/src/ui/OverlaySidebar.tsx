@@ -1,6 +1,6 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
   ReduceMotion,
@@ -13,6 +13,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { scheduleOnRN } from 'react-native-worklets'
 import { dragProgress, EDGE_SWIPE_WIDTH, overlayRendered, settlesOpen } from '@/core/layout'
 import { useTheme } from '@/core/theme'
+import { noPointer, Pressable } from './Pressable'
 
 export const SIDEBAR_WIDTH = 340
 
@@ -115,7 +116,7 @@ export function OverlaySidebar({
                 accessibilityRole="button"
                 accessibilityLabel={t('a11y.hideSidebar')}
                 onPress={onClose}
-                style={[styles.fill, { backgroundColor: colors.backdrop }]}
+                style={[styles.fill, { backgroundColor: colors.backdrop }, noPointer]}
               />
             </Animated.View>
           </GestureDetector>
