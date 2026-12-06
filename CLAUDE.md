@@ -32,7 +32,7 @@ openspec/          Changes numerados (proposal, specs, design, tasks), sempre em
 ## Comandos
 
 ```bash
-make                                                  # lista os atalhos (install, check, ios-dev, install-ios, install-ios-link, publish-ota…)
+make                                                  # lista os atalhos (install, check, ios-dev, install-ios, install-ios-link, publish-ota, pre-release…)
 pnpm install
 pnpm check                                            # typecheck + testes + Biome (warnings falham)
 pnpm lint:fix                                         # Biome com correções
@@ -68,6 +68,11 @@ Tokens semânticos por tema em `apps/mobile/src/core/theme` (`palettes.ts`), lid
 - Implementar os changes em ordem numérica (`openspec/changes/NN-*`), uma task por vez, marcando `- [x]` no `tasks.md` ao concluir e verificar.
 - Ao concluir um change: `pnpm check` verde, depois `openspec archive NN-nome -y`.
 - Mudou um requisito? Atualize o spec do change antes do código.
+
+## Releases e OTA
+
+- Canal `production`: o merge do release em `main` publica o OTA (*OTA (production)*). Canal `development`: só uma **pre-release** publica, com `make pre-release vX.Y.Z-beta.N`; merges em `development` ficam fora do OTA.
+- O OTA só chega a um build com o mesmo runtime (fingerprint): mesmos `APPLE_TEAM_ID`, push relay e arquivos do Firebase byte a byte. Ao mexer nos workflows de OTA ou fazer builds de loja, leia `CONTRIBUTING.md` → *App updates over the air*.
 
 ## Glossário e decisões
 

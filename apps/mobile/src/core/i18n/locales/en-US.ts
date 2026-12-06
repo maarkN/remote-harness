@@ -1540,7 +1540,7 @@ const enUS = {
     channels: { production: 'production', development: 'development' },
     developmentTitle: 'Follow development updates?',
     developmentBody:
-      'They are published on every merge into development: newer, but they may break. You can go back to production here at any time.',
+      'They are published with each beta of the next version: newer, but they may break. You can go back to production here at any time.',
     developmentConfirm: 'Use development',
     developmentStillRunning:
       'There is no production update for this build yet: the development version keeps running until one is published.',

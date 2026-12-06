@@ -32,17 +32,22 @@ jobs:
       REMOTE_HARNESS_UPDATES_URL: https://remoteharness.app/api/updates/manifest
       # Part of the runtime version too (ios.appleTeamId): the team the local builds are signed with.
       APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+      # The push relay the store builds point to: part of the runtime version and of the update's
+      # config (extra.pushRelay).
+      REMOTE_HARNESS_PUSH_RELAY_URL: https://push.remoteharness.app
     steps:
       - name: Check the secrets
         id: secrets
         env:
           KEY: ${{ secrets.OTA_SIGNING_KEY }}
           TOKEN: ${{ secrets.OTA_PROD_TOKEN }}
+          IOS: ${{ secrets.FIREBASE_IOS_PLIST_B64 }}
+          ANDROID: ${{ secrets.FIREBASE_ANDROID_JSON_B64 }}
         run: |
-          if [ -n "$KEY" ] && [ -n "$TOKEN" ]; then
+          if [ -n "$KEY" ] && [ -n "$TOKEN" ] && [ -n "$IOS" ] && [ -n "$ANDROID" ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::OTA_SIGNING_KEY or OTA_PROD_TOKEN is not set; nothing to publish."
+            echo "::notice::OTA_SIGNING_KEY, OTA_PROD_TOKEN, FIREBASE_IOS_PLIST_B64 and FIREBASE_ANDROID_JSON_B64 must all be set; nothing to publish."
           fi
 
       - uses: actions/checkout@v5
@@ -58,6 +63,17 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
         if: steps.secrets.outputs.ready == 'true'
+
+      # The store builds' Firebase files, byte for byte: their contents are part of the runtime
+      # version, so a missing or reformatted file publishes for a runtime no build has.
+      - name: Write the Firebase files
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          IOS: ${{ secrets.FIREBASE_IOS_PLIST_B64 }}
+          ANDROID: ${{ secrets.FIREBASE_ANDROID_JSON_B64 }}
+        run: |
+          printf '%s' "$IOS" | base64 -d > apps/mobile/GoogleService-Info.plist
+          printf '%s' "$ANDROID" | base64 -d > apps/mobile/google-services.json
 
       - name: Write the signing key
         if: steps.secrets.outputs.ready == 'true'
