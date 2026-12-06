@@ -1,6 +1,7 @@
 import { type BarcodeScanningResult, CameraView, useCameraPermissions } from 'expo-camera'
+import * as Clipboard from 'expo-clipboard'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
-import { ChevronRight, CirclePlay, Keyboard, QrCode, Rocket, X } from 'lucide-react-native'
+import { ChevronRight, CirclePlay, ClipboardPaste, Keyboard, QrCode, Rocket, X } from 'lucide-react-native'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import {
@@ -294,54 +295,67 @@ function Scanner(props: {
   )
 }
 
-/** For simulators and phones without a camera: the link `remote-harness pair` prints. */
+/**
+ * For simulators and phones without a camera: the link `remote-harness pair` prints, typed or pasted
+ * (#658). The URL keyboard, Go connects, and Connect waits for a link.
+ */
 function PasteForm({ busy, onSubmit }: { busy: boolean; onSubmit: (link: string) => void }) {
   const { t } = useTranslation()
+  const { colors } = useTheme()
   const styles = useStyles()
   const [link, setLink] = useState('')
+  const ready = link.trim().length > 0
+  const submit = () => {
+    if (ready && !busy) onSubmit(link.trim())
+  }
+  const paste = async () => {
+    const text = await Clipboard.getStringAsync().catch(() => '')
+    if (text.trim()) setLink(text.trim())
+  }
   return (
     <Card>
       <View style={styles.gap}>
-        <Field
-          label={t('pairing.linkLabel')}
-          value={link}
-          onChangeText={setLink}
-          placeholder="remoteharness://pair?v=2&…"
-        />
-        <Button
-          label={t('pairing.connect')}
-          variant="primary"
-          loading={busy}
-          onPress={() => onSubmit(link)}
-        />
+        <View style={styles.field}>
+          <Text size="xs" color="textMuted">
+            {t('pairing.linkLabel')}
+          </Text>
+          <TextInput
+            value={link}
+            onChangeText={setLink}
+            placeholder="remoteharness://pair?v=2&…"
+            placeholderTextColor={colors.textMuted}
+            accessibilityLabel={t('pairing.linkLabel')}
+            keyboardType="url"
+            textContentType="URL"
+            autoCapitalize="none"
+            autoCorrect={false}
+            spellCheck={false}
+            returnKeyType="go"
+            enablesReturnKeyAutomatically
+            onSubmitEditing={submit}
+            editable={!busy}
+            style={styles.input}
+          />
+        </View>
+        <View style={styles.pasteRow}>
+          <Button
+            label={t('pairing.paste')}
+            icon={<ClipboardPaste size={16} color={colors.text} />}
+            disabled={busy}
+            onPress={() => void paste()}
+          />
+          <View style={styles.flex}>
+            <Button
+              label={t('pairing.connect')}
+              variant="primary"
+              loading={busy}
+              disabled={!ready}
+              onPress={submit}
+            />
+          </View>
+        </View>
       </View>
     </Card>
-  )
-}
-
-function Field(props: {
-  label: string
-  value: string
-  onChangeText: (v: string) => void
-  placeholder?: string
-}) {
-  const { colors } = useTheme()
-  const styles = useStyles()
-  return (
-    <View style={styles.field}>
-      <Text size="xs" color="textMuted">
-        {props.label}
-      </Text>
-      <TextInput
-        value={props.value}
-        onChangeText={props.onChangeText}
-        placeholder={props.placeholder}
-        placeholderTextColor={colors.textMuted}
-        autoCapitalize="none"
-        autoCorrect={false}
-        style={styles.input}
-      />
-    </View>
   )
 }
 
@@ -377,6 +391,7 @@ const useStyles = makeStyles((theme) => ({
     backgroundColor: theme.colors.backdrop,
   },
   field: { gap: space.xs },
+  pasteRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   input: {
     backgroundColor: theme.colors.background,
     borderColor: theme.colors.border,

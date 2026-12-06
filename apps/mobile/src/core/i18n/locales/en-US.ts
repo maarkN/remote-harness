@@ -72,7 +72,9 @@ const enUS = {
       authenticating: 'authenticating…',
       reconnecting: 'reconnecting…',
       asleep: "{{machine}} isn't answering: it may be asleep or offline. Reconnecting…",
-      unauthorized: 'pairing rejected — pair again',
+      /** Tappable: opens Pair, with `pairAgain` after it. */
+      unauthorized: 'This phone was removed from {{machine}}.',
+      pairAgain: 'Pair Again',
       incompatible: 'the app and {{machine}} run incompatible versions — update both',
       closed: 'disconnected',
     },
@@ -179,8 +181,9 @@ const enUS = {
       'Camera access is off for Remote Harness. Turn it on to scan the code, or paste the link instead.',
     typeManually: 'Paste the link',
     connecting: 'connecting…',
-    linkLabel: 'pairing link',
+    linkLabel: 'Pairing link',
     connect: 'Connect',
+    paste: 'Paste',
     errors: {
       timeout: 'Timed out. Is the computer on, with Remote Harness running?',
       unauthorized: '{{Machine}} rejected the pairing. Pair again.',
