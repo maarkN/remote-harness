@@ -649,7 +649,6 @@ const ptBR = {
       closed: 'Sessão encerrada',
     },
     title: 'Status ao vivo',
-    hint: 'Enquanto uma sessão que você segue trabalha, acompanhe na tela bloqueada e na Dynamic Island (iPhone: uma por computador, com a sessão que mais precisa de você) ou numa notificação silenciosa (Android). Aparecem o computador, o nome e a pasta da sessão, o estado, a ferramenta atual com o nome do arquivo ou programa em que está, o progresso das tarefas e o tempo, nunca a conversa em si.',
     ago: 'há {time}',
     subagents_one: '{{count}} subagente',
     subagents_other: '{{count}} subagentes',
@@ -1303,7 +1302,8 @@ const ptBR = {
   },
   shortcuts: {
     title: 'Atalhos de teclado',
-    hint: 'Com teclado físico. No Android, Ctrl faz o papel do ⌘.',
+    hint: 'Com teclado físico.',
+    hintAndroid: 'Com teclado físico. Ctrl faz o papel do ⌘.',
     navigation: 'Navegação',
     session: 'Sessão',
     composer: 'Mensagem',
