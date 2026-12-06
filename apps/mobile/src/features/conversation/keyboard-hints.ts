@@ -1,4 +1,5 @@
 import type { TFunction } from '@/core/i18n/create'
+import { answerGlyphs } from '@/features/shortcuts/logic'
 
 export type KeyboardHint = { keys: string; label: string }
 
@@ -31,6 +32,6 @@ export function keyboardHints(
     { keys: '⌘⇧M', label: t('keys.mode') },
     { keys: '⌘/', label: t('keys.shortcuts') },
   ]
-  if (state.pendingPermission) hints.push({ keys: '⌘A / ⌘D', label: t('keys.answer') })
+  if (state.pendingPermission) hints.push({ keys: answerGlyphs(' / '), label: t('keys.answer') })
   return hints
 }

@@ -1252,7 +1252,7 @@ const ptBR = {
     terminal: 'Terminal',
     sendEsc: 'Enviar Esc para a sessão',
     mode: 'Próximo modo de permissão',
-    answer: 'Permitir / negar a permissão',
+    answer: 'Permitir / negar a permissão mais antiga',
     send: 'Enviar (entra na fila se ocupada)',
     sendNow: 'Enviar agora',
     blur: 'Sair do campo de mensagem',
