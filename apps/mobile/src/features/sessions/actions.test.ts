@@ -17,6 +17,20 @@ describe('sessionActions', () => {
     expect(keys(items)).toEqual(['resume', 'unmute', 'unpin', 'copyPath', 'hide'])
   })
 
+  test('a hidden session offers Show in List instead of Hide (#659)', () => {
+    const items = sessionActions(
+      { controllable: false, cwd: '/w/app' },
+      { muted: false, pinned: false, hidden: true },
+      en,
+    )
+    expect(keys(items)).toEqual(['resume', 'mute', 'pin', 'copyPath', 'unhide'])
+    expect(items.at(-1)?.label).toBe('Show in list')
+    expect(swipeSides({ controllable: false }, { muted: false, pinned: false, hidden: true }).end).toEqual([
+      'more',
+      'unhide',
+    ])
+  })
+
   test('the live status follow toggle follows the pin toggle when the daemon can follow', () => {
     const session = { controllable: true, cwd: '/w/app' }
     const flags = { muted: false, pinned: false }

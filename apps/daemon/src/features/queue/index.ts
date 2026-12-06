@@ -32,6 +32,10 @@ export function registerQueueFeature(
     await service.remove(msg.sessionId, msg.itemId)
     return undefined
   })
+  ctx.router.register('queue.restore', async (msg) => {
+    await service.restore(msg.sessionId, msg.item, msg.index)
+    return undefined
+  })
   ctx.router.register('queue.sendNow', async (msg) => {
     await service.sendNow(msg.sessionId, msg.itemId)
     return undefined

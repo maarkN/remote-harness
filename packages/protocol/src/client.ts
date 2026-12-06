@@ -14,6 +14,7 @@ import {
   MAX_TRANSCRIPT_SEARCH_QUERY,
   PermissionAnswerSchema,
   PushRelaySchema,
+  QueuedMessageSchema,
   RuleScopeSchema,
   ScheduleInputSchema,
   SessionNameSchema,
@@ -98,6 +99,17 @@ export const ClientMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('queue.update'), id, sessionId, itemId: z.string().min(1), text: z.string() }),
   z.object({ type: z.literal('queue.remove'), id, sessionId, itemId: z.string().min(1) }),
   z.object({ type: z.literal('queue.sendNow'), id, sessionId, itemId: z.string().min(1) }),
+  /**
+   * Puts a prompt removed with `queue.remove` back at `index` among the session's queued prompts
+   * (Undo, #659). Older daemons answer `unknown_type`; the app then queues it again at the end.
+   */
+  z.object({
+    type: z.literal('queue.restore'),
+    id,
+    sessionId,
+    item: QueuedMessageSchema,
+    index: z.number().int().min(0),
+  }),
   z.object({ type: z.literal('queue.flush'), id, sessionId }),
   /** Delivers the first queued prompt now (a notification action); `not_found` when the queue is empty. */
   z.object({ type: z.literal('queue.sendNext'), id, sessionId }),

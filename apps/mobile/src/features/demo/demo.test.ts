@@ -119,6 +119,12 @@ describe('demo daemon', () => {
       { type: 'session.key', sessionId: IDLE.id, key: 'Escape' },
       { type: 'queue.update', sessionId: IDLE.id, itemId: 'q', text: 'x' },
       { type: 'queue.remove', sessionId: IDLE.id, itemId: 'q' },
+      {
+        type: 'queue.restore',
+        sessionId: IDLE.id,
+        item: { id: 'q', sessionId: IDLE.id, text: 'x', attachmentIds: [], createdAt: '', error: null },
+        index: 0,
+      },
       { type: 'queue.sendNow', sessionId: IDLE.id, itemId: 'q' },
       { type: 'queue.flush', sessionId: IDLE.id },
       { type: 'queue.sendNext', sessionId: IDLE.id },

@@ -3,6 +3,7 @@ import {
   Bell,
   BellOff,
   Ellipsis,
+  Eye,
   EyeOff,
   type LucideIcon,
   Pin,
@@ -24,6 +25,7 @@ export type SwipeKey = SessionAction | 'more'
 const SWIPE_LOOK: Record<SwipeKey, { icon: LucideIcon; tone: SwipeTone }> = {
   close: { icon: Power, tone: 'danger' },
   hide: { icon: EyeOff, tone: 'muted' },
+  unhide: { icon: Eye, tone: 'info' },
   more: { icon: Ellipsis, tone: 'muted' },
   mute: { icon: BellOff, tone: 'accent' },
   unmute: { icon: Bell, tone: 'accent' },
@@ -42,6 +44,8 @@ type Props = {
   profile: Profile | undefined
   muted: boolean
   pinned: boolean
+  /** Hidden from the list: only shown under the Hidden filter, with Show instead of Hide. */
+  hidden: boolean
   following: boolean
   /** The daemon can follow this session's live status (the menu offers Follow / Stop following). */
   followOffered: boolean
@@ -67,6 +71,7 @@ export const SessionListItem = memo(function SessionListItem({
   profile,
   muted,
   pinned,
+  hidden,
   following,
   followOffered,
   pendingPermissions,
@@ -79,7 +84,7 @@ export const SessionListItem = memo(function SessionListItem({
 }: Props) {
   const { t } = useTranslation()
   const { start, end, actions } = useMemo(() => {
-    const sides = swipeSides(session, { muted, pinned })
+    const sides = swipeSides(session, { muted, pinned, hidden })
     const action = (key: SwipeKey): SwipeAction => ({
       key,
       label: t(`sessionActions.short.${key}` as const),
@@ -98,7 +103,7 @@ export const SessionListItem = memo(function SessionListItem({
             },
     )
     return { start: sides.start.map(action), end: sides.end.map(action), actions }
-  }, [session, muted, pinned, t, onAction, onSubagents])
+  }, [session, muted, pinned, hidden, t, onAction, onSubagents])
   const longPress = useMemo(
     () => () => {
       closeOpenRow()
@@ -110,9 +115,9 @@ export const SessionListItem = memo(function SessionListItem({
   const menu = useMemo(
     () =>
       Platform.OS === 'ios'
-        ? sessionActions(session, { muted, pinned, liveFollow: followOffered ? following : null }, t)
+        ? sessionActions(session, { muted, pinned, hidden, liveFollow: followOffered ? following : null }, t)
         : [],
-    [session, muted, pinned, followOffered, following, t],
+    [session, muted, pinned, hidden, followOffered, following, t],
   )
   const select = useMemo(() => (action: SessionAction) => onAction(session, action), [session, onAction])
   const row = (

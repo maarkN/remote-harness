@@ -45,7 +45,9 @@ export function MachineCard() {
     .join(' · ')
 
   const forget = () => {
-    Alert.alert(t('settings.forgetTitle'), t('settings.forgetBody'), [
+    // The last computer also takes this phone's drafts and recent commands: say so first (#659).
+    const lastOne = useConnectionStore.getState().computers.length <= 1
+    Alert.alert(t('settings.forgetTitle'), t(lastOne ? 'settings.forgetLastBody' : 'settings.forgetBody'), [
       { text: t('common.cancel'), style: 'cancel' },
       {
         text: t('settings.forget'),

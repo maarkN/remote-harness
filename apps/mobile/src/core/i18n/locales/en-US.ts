@@ -120,6 +120,8 @@ const enUS = {
     add: 'Add a computer',
     forgetTitle: 'Forget {{name}}?',
     forgetBody: "This device's keys for it will be deleted. To use it again, pair with a new code.",
+    forgetLastBody:
+      "This device's keys for it will be deleted, and so will the drafts and recent commands on this phone. To use it again, pair with a new code.",
     revokedTitle: 'Removed from a computer',
     revokedBody:
       'This device was removed from {{name}} by another device. Pair again with a new code to use it.',
@@ -428,9 +430,11 @@ const enUS = {
     copyPath: 'Copy folder path',
     pathCopied: 'Folder path copied',
     hide: 'Hide from list',
+    unhide: 'Show in list',
     /** Bar at the bottom of the list after hiding a session; the action brings it back. */
     hidden: 'Session hidden',
     undo: 'Undo',
+    shown: 'Back in the list',
     followLive: 'Follow live status',
     unfollowLive: 'Stop following live status',
     failed: "Couldn't complete the action",
@@ -443,6 +447,7 @@ const enUS = {
       pin: 'Pin',
       unpin: 'Unpin',
       hide: 'Hide',
+      unhide: 'Show',
       followLive: 'Follow',
       unfollowLive: 'Unfollow',
       resume: 'Resume',
@@ -1144,6 +1149,7 @@ const enUS = {
     all: 'all',
     active: 'active',
     ended: 'ended',
+    hiddenFilter: 'hidden ({{count}})',
     searchPlaceholder: 'Search sessions and conversations',
     clearSearch: 'Clear search',
     noMatch: 'No session matches the filters',
@@ -1227,6 +1233,7 @@ const enUS = {
     queueLabel: 'Queue message',
     failed: "Couldn't deliver",
     actionFailed: "Couldn't update the queue",
+    removed: 'Message removed',
     withPhotos_one: '+{{count}} photo',
     withPhotos_other: '+{{count}} photos',
   },
@@ -1414,6 +1421,8 @@ const enUS = {
     forgetButton: 'Forget this machine',
     forgetTitle: 'Forget this machine?',
     forgetBody: "This device's keys for the computer will be deleted. You'll need to pair again.",
+    forgetLastBody:
+      "This device's keys for the computer will be deleted, and so will the drafts and recent commands on this phone. You'll need to pair again.",
     forget: 'Forget',
     editName: 'Edit name',
     nameTitle: 'Machine name',
