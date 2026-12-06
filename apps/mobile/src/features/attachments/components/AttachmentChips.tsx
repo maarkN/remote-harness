@@ -24,7 +24,7 @@ export function AttachmentChips({ images, onRemove, disabled }: Props) {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('attachments.remove', { index: index + 1 })}
-            hitSlop={10}
+            hitSlop={REMOVE_SLOP}
             disabled={disabled}
             onPress={() => onRemove(image.key)}
             style={styles.remove}
@@ -38,9 +38,13 @@ export function AttachmentChips({ images, onRemove, disabled }: Props) {
 }
 
 const THUMB = 56
+/** The remove button: 24 pt, with 8 pt of touch area around it (40 pt in all, #648). */
+const REMOVE = 24
+const REMOVE_SLOP = 8
 
 const useStyles = makeStyles((theme) => ({
-  row: { gap: space.sm, paddingHorizontal: space.md, paddingTop: space.sm },
+  // Room above the thumbnails for the remove button and its touch area (the scroll view clips).
+  row: { gap: space.lg, paddingHorizontal: space.lg, paddingTop: space.lg },
   chip: { width: THUMB, height: THUMB },
   thumb: {
     width: THUMB,
@@ -52,11 +56,11 @@ const useStyles = makeStyles((theme) => ({
   },
   remove: {
     position: 'absolute',
-    top: -6,
-    right: -6,
-    width: 20,
-    height: 20,
-    borderRadius: 10,
+    top: -REMOVE / 3,
+    right: -REMOVE / 3,
+    width: REMOVE,
+    height: REMOVE,
+    borderRadius: REMOVE / 2,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: theme.colors.surfaceRaised,

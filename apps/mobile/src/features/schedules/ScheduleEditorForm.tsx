@@ -329,7 +329,7 @@ const useStyles = makeStyles((theme) => ({
   },
   multiline: { minHeight: 108, textAlignVertical: 'top' },
   row: { flexDirection: 'row' },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   actions: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingTop: space.xs },
   flex: { flex: 1 },

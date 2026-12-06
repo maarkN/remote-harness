@@ -57,6 +57,7 @@ export function PlanCard({ plan, busy, onAnswer }: Props) {
               label={t('permissions.plan.cancel')}
               variant="ghost"
               compact
+              tall
               flex
               disabled={busy}
               onPress={() => setPlanning(false)}
@@ -65,6 +66,7 @@ export function PlanCard({ plan, busy, onAnswer }: Props) {
               label={t('permissions.plan.keepPlanning')}
               variant="primary"
               compact
+              tall
               flex
               loading={busy}
               onPress={() => decide('keepPlanning')}
@@ -77,12 +79,14 @@ export function PlanCard({ plan, busy, onAnswer }: Props) {
             label={t('permissions.plan.acceptEdits')}
             variant="success"
             compact
+            tall
             loading={busy}
             onPress={() => decide('acceptEdits')}
           />
           <Button
             label={t('permissions.plan.reviewEdits')}
             compact
+            tall
             disabled={busy}
             onPress={() => decide('default')}
           />
@@ -90,6 +94,7 @@ export function PlanCard({ plan, busy, onAnswer }: Props) {
             label={t('permissions.plan.keepPlanning')}
             variant="ghost"
             compact
+            tall
             disabled={busy}
             onPress={() => setPlanning(true)}
           />
@@ -129,6 +134,6 @@ const useStyles = makeStyles((theme) => ({
     fontSize: fontSize.sm,
     textAlignVertical: 'top',
   },
-  column: { gap: space.sm, marginTop: space.sm },
-  actions: { flexDirection: 'row', gap: space.sm, marginTop: space.sm },
+  column: { gap: space.md, marginTop: space.sm },
+  actions: { flexDirection: 'row', gap: space.md, marginTop: space.sm },
 }))

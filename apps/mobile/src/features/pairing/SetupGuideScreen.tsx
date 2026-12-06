@@ -125,7 +125,7 @@ const useStyles = makeStyles((theme) => ({
     justifyContent: 'center',
     backgroundColor: theme.colors.accent,
   },
-  systems: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
+  systems: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   code: {
     backgroundColor: theme.colors.background,
     borderColor: theme.colors.border,

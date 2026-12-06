@@ -156,6 +156,7 @@ export function QuestionCard({ questions, title, busy, onAnswer, onDecline }: Pr
           label={t('permissions.question.decline')}
           variant="danger"
           compact
+          tall
           flex
           disabled={busy}
           onPress={onDecline}
@@ -165,6 +166,7 @@ export function QuestionCard({ questions, title, busy, onAnswer, onDecline }: Pr
             label={t('permissions.question.back')}
             variant="secondary"
             compact
+            tall
             disabled={busy}
             onPress={() => setStepIndex(index - 1)}
           />
@@ -174,6 +176,7 @@ export function QuestionCard({ questions, title, busy, onAnswer, onDecline }: Pr
             label={t('permissions.question.send')}
             variant="primary"
             compact
+            tall
             flex
             loading={busy}
             disabled={!complete}
@@ -184,6 +187,7 @@ export function QuestionCard({ questions, title, busy, onAnswer, onDecline }: Pr
             label={t('permissions.question.next')}
             variant="primary"
             compact
+            tall
             flex
             disabled={busy || !answered}
             onPress={() => setStepIndex(index + 1)}
@@ -242,5 +246,5 @@ const useStyles = makeStyles((theme) => ({
     fontFamily: fonts.regular,
     fontSize: fontSize.sm,
   },
-  actions: { flexDirection: 'row', gap: space.sm, marginTop: space.sm },
+  actions: { flexDirection: 'row', gap: space.md, marginTop: space.sm },
 }))
