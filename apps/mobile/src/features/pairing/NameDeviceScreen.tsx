@@ -10,6 +10,7 @@ import { errorMessage } from '@/core/connection/error-message'
 import { noiseCrypto } from '@/core/crypto'
 import { keyboardBehavior } from '@/core/platform/platform'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { useAfterNameRoute } from '@/features/push/use-notification-step'
 import { BarButton, Card, confirmDiscard, headerActions, headerLeftAction, Screen, Text } from '@/ui'
 import { cleanDeviceName, suggestedDeviceName } from './device-name'
 
@@ -26,6 +27,7 @@ function initialName(): string {
 /**
  * Right after pairing (#592): the name the computer lists this device by. Save sends
  * `devices.rename` once the connection is open; Skip keeps the platform default the pairing sent.
+ * Both go on to the Notifications step when it is due (#656).
  */
 export function NameDeviceScreen() {
   const { t } = useTranslation()
@@ -42,7 +44,9 @@ export function NameDeviceScreen() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const open = status === 'open' && client !== null && credentials !== null
-  const done = () => router.replace('/')
+  // The Notifications step when this phone was never asked (#656), else the session list.
+  const next = useAfterNameRoute()
+  const done = () => router.replace(next)
 
   const save = () => {
     const clean = cleanDeviceName(name)

@@ -10,7 +10,8 @@ import type { PermissionStatus } from './status.ts'
 import { useComputerPermissions } from './use-computer-permissions'
 import { type PhonePermissionId, usePhonePermissions } from './use-phone-permissions'
 
-const PHONE_ROWS: PhonePermissionId[] = ['notifications', 'camera', 'photos', 'microphone', 'localNetwork']
+// No Photos row: the system photo picker needs no library access (#656).
+const PHONE_ROWS: PhonePermissionId[] = ['notifications', 'camera', 'microphone', 'localNetwork']
 const COMPUTER_ROWS: MachinePermissionId[] = [
   'folderAccess',
   'fullDiskAccess',
@@ -67,9 +68,9 @@ export function SystemPermissionsScreen() {
                 status={row.status}
                 actionLabel={
                   row.status === 'not_asked'
-                    ? t('systemPermissions.allow')
+                    ? t('common.requestAccess')
                     : row.status === 'denied'
-                      ? t('systemPermissions.openSettings')
+                      ? t('common.openSettings')
                       : undefined
                 }
                 onAction={

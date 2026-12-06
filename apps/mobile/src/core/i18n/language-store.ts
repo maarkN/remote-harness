@@ -13,14 +13,11 @@ export type LanguageState = {
   preference: LanguagePreference
   /** Whether the saved preference has been read (saved or not); `preference` is a default until then. */
   restored: boolean
-  /** Whether a preference was ever saved: the first-launch language step is due until it is. */
-  chosen: boolean
 }
 
 export const useLanguageStore = create<LanguageState>(() => ({
   preference: 'system',
   restored: false,
-  chosen: false,
 }))
 
 /** The locale the current preference resolves to, for the phone's language right now. */
@@ -37,22 +34,16 @@ function apply(preference: LanguagePreference): void {
 export async function restoreLanguagePreference(): Promise<void> {
   const saved = await SecureStore.getItemAsync(LANGUAGE_KEY).catch(() => null)
   if (isLanguagePreference(saved)) {
-    useLanguageStore.setState({ preference: saved, restored: true, chosen: true })
+    useLanguageStore.setState({ preference: saved, restored: true })
     apply(saved)
   } else {
     useLanguageStore.setState({ restored: true })
   }
 }
 
-/** Applies a preference without saving it: the first-launch step previews each option this way. */
-export function previewLanguage(preference: LanguagePreference): void {
-  useLanguageStore.setState({ preference })
-  apply(preference)
-}
-
-/** Applies and saves a preference; marks the first-launch step as done. */
+/** Applies and saves a preference (Settings → App → Language). */
 export async function setLanguagePreference(preference: LanguagePreference): Promise<void> {
-  useLanguageStore.setState({ preference, chosen: true })
+  useLanguageStore.setState({ preference })
   apply(preference)
   await SecureStore.setItemAsync(LANGUAGE_KEY, preference).catch(() => undefined)
 }

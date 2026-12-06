@@ -4,6 +4,7 @@ import type { PhonePush } from './push-state'
 /** Why pushes cannot reach this phone, in the order the user should fix them; null when ready. */
 export type PushIssue =
   | 'noFirebase'
+  | 'permissionNotAsked'
   | 'permissionDenied'
   | 'daemonOff'
   | 'notRegistered'
@@ -12,6 +13,7 @@ export type PushIssue =
 
 export function pushIssue(daemonMode: PushMode | null, phone: PhonePush): PushIssue | null {
   if (!phone.firebase) return 'noFirebase'
+  if (phone.permission === 'notAsked') return 'permissionNotAsked'
   if (phone.permission === 'denied') return 'permissionDenied'
   if (daemonMode === 'off') return 'daemonOff'
   if (!phone.token) return 'notRegistered'

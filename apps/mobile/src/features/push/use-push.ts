@@ -21,6 +21,7 @@ import {
   PERMISSION_CATEGORY,
   type PushData,
 } from './payload'
+import { askForNotifications, readPushPermission } from './permission'
 import { createTapDeduper, LIVE_STATUS_CHANNEL_ID, NOTIFICATION_CHANNEL_ID } from './platform'
 import { relayFor } from './push-relay'
 import { usePushSettings } from './push-settings-store'
@@ -110,21 +111,6 @@ async function registerChannel(t: TFunction) {
     sound: null,
     enableVibrate: false,
   })
-}
-
-/** Notification permission: RN Firebase on iOS; on Android (where it always answers "authorized") the system prompt of Android 13+. */
-async function requestPermission(messaging: NonNullable<ReturnType<typeof loadMessaging>>): Promise<boolean> {
-  if (isAndroid) {
-    const current = await Notifications.getPermissionsAsync()
-    if (current.granted) return true
-    if (!current.canAskAgain) return false
-    return (await Notifications.requestPermissionsAsync()).granted
-  }
-  const status = await messaging.requestPermission(messaging.getMessaging())
-  return (
-    status === messaging.AuthorizationStatus.AUTHORIZED ||
-    status === messaging.AuthorizationStatus.PROVISIONAL
-  )
 }
 
 function openSession(data: PushData) {
@@ -240,11 +226,13 @@ export function usePush() {
         })
         usePushState.setState({ token, relay: relay !== undefined })
       }
-      const register = async () => {
+      // `ask`: only when the user just turned push on. Connecting reads the permission and never
+      // prompts (#656): a phone never asked waits for the Notifications step or Settings.
+      const register = async (ask: boolean) => {
         try {
-          const granted = await requestPermission(messaging)
-          usePushState.setState({ permission: granted ? 'granted' : 'denied' })
-          if (!granted) return
+          const permission = ask ? await askForNotifications() : await readPushPermission()
+          usePushState.setState({ permission })
+          if (permission !== 'granted') return
           await sendToken(await messaging.getToken(m))
         } catch {
           // Push is optional: the app keeps working without it.
@@ -259,25 +247,35 @@ export function usePush() {
           // No token to forget.
         }
       }
-      const sync = () => (usePushSettings.getState().enabled ? register() : unregister())
-      const offReadyToken = client.onReady(() => void sync())
+      const sync = (ask: boolean) => (usePushSettings.getState().enabled ? register(ask) : unregister())
+      const offReadyToken = client.onReady(() => void sync(false))
+      // Turning push on is the user asking for it: that one may show the system prompt.
       const offEnabled = usePushSettings.subscribe((state, previous) => {
-        if (state.enabled !== previous.enabled) void sync()
+        if (state.enabled !== previous.enabled) void sync(state.enabled)
+      })
+      // Granted elsewhere (the Notifications step, Request Access…, the system settings): register
+      // now. From `unknown` it is this hook's own read, which registers by itself.
+      const offPermission = usePushState.subscribe((state, previous) => {
+        if (state.permission !== 'granted' || previous.permission === 'granted') return
+        if (previous.permission === 'unknown') return
+        if (usePushSettings.getState().enabled) void register(false)
       })
       const offRefresh = messaging.onTokenRefresh(m, (token) => {
         if (usePushSettings.getState().enabled) void sendToken(token)
       })
-      // Back from the system settings with notifications turned on: register without reconnecting.
-      // Only checks: asking again here would prompt on every return to the app.
+      // Back from the system settings with notifications turned on: register without reconnecting
+      // (through `offPermission`). Only reads: asking here would prompt on every return to the app.
       const retry = AppState.addEventListener('change', (state) => {
-        if (state !== 'active' || usePushState.getState().permission !== 'denied') return
-        void Notifications.getPermissionsAsync().then((current) => {
-          if (current.granted) void sync()
+        const current = usePushState.getState().permission
+        if (state !== 'active' || (current !== 'denied' && current !== 'notAsked')) return
+        void readPushPermission().then((permission) => {
+          if (permission === 'granted') usePushState.setState({ permission })
         })
       })
       offToken = () => {
         offReadyToken()
         offEnabled()
+        offPermission()
         offRefresh()
         retry.remove()
       }

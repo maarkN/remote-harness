@@ -142,13 +142,16 @@ function Shell({ ready }: { ready: boolean }) {
             {ready ? (
               <Stack screenOptions={stackScreenOptions(theme)}>
                 <Stack.Screen name="(main)" options={{ headerShown: false }} />
-                {/* The first-launch language step draws its own title and cannot be dismissed. */}
-                <Stack.Screen name="language" options={{ headerShown: false, gestureEnabled: false }} />
                 <Stack.Screen name="pair" options={{ title: t('nav.pair'), presentation: 'modal' }} />
                 {/* Right after pairing: the name the computer lists this device by (#592). */}
                 <Stack.Screen
                   name="name-device"
                   options={{ title: t('nav.nameDevice'), presentation: 'modal' }}
+                />
+                {/* After the name, when this phone was never asked for notifications (#656). */}
+                <Stack.Screen
+                  name="notifications-intro"
+                  options={{ title: t('nav.notifications'), presentation: 'modal' }}
                 />
                 <Stack.Screen
                   name="setup-guide"

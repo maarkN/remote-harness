@@ -12,6 +12,10 @@ const ptBR = {
     keepEditing: 'Continuar editando',
     discardTitle: 'Descartar as alterações?',
     done: 'OK',
+    openSettings: 'Abrir Configurações',
+    requestAccess: 'Pedir acesso…',
+    continue: 'Continuar',
+    notNow: 'Agora não',
   },
   demo: {
     tryTitle: 'Experimentar a demonstração',
@@ -34,6 +38,7 @@ const ptBR = {
   },
   nav: {
     nameDevice: 'Nome do aparelho',
+    notifications: 'Notificações',
     pair: 'Parear',
     setupGuide: 'Primeira configuração',
     settings: 'Configurações',
@@ -44,11 +49,11 @@ const ptBR = {
   },
   language: {
     title: 'Idioma',
-    intro: 'Escolha o idioma do app. Dá para mudar depois em Configurações → Idioma.',
     system: 'Mesmo do celular',
     systemHint: 'Agora {{language}}',
     hint: 'Os textos que vêm do computador (notificações push, a instalação) ficam no idioma escolhido lá; o ditado tem o próprio idioma em Configurações → Voz.',
-    continue: 'Continuar',
+    phoneHint:
+      'Os ajustes do celular também podem dar ao Remote Harness um idioma próprio; “Mesmo do celular” segue esse idioma.',
   },
   connection: {
     path: { direct: 'direto', relay: 'via relay' },
@@ -160,8 +165,9 @@ const ptBR = {
       'Este código é de uma versão antiga do Remote Harness. Atualize no computador (`remote-harness update`) e rode `remote-harness pair` de novo.',
     pairAgain:
       'O Remote Harness agora criptografa tudo de ponta a ponta com chaves próprias, então este celular precisa ser pareado de novo: rode <cmd>remote-harness pair</cmd> no computador e escaneie o código novo.',
-    cameraRationale: 'A câmera é usada só para ler o QR de pareamento.',
-    allowCamera: 'Permitir câmera',
+    cameraRationale: 'O Remote Harness usa a câmera para ler o QR de pareamento no seu computador.',
+    cameraDenied:
+      'O acesso à câmera está desligado para o Remote Harness. Ligue para ler o código, ou cole o link.',
     typeManually: 'Colar o link',
     connecting: 'conectando…',
     linkLabel: 'link de pareamento',
@@ -582,6 +588,11 @@ const ptBR = {
     loading: 'carregando…',
     start: 'Início da conversa',
   },
+  notificationsIntro: {
+    title: 'Saiba quando uma sessão termina ou precisa de você',
+    body: 'O Remote Harness avisa quando uma sessão termina um turno, pede uma permissão ou espera sua resposta. As notificações nunca levam a conversa, e você pode silenciar um perfil ou uma sessão quando quiser.',
+    later: 'Dá para mudar isso depois em Configurações → Notificações.',
+  },
   pushSettings: {
     title: 'Notificações',
     computer: 'Computador',
@@ -593,9 +604,15 @@ const ptBR = {
       off: 'desligado',
       unknown: 'desconhecido (atualize o Remote Harness no computador)',
     },
-    permission: { granted: 'permitidas', denied: 'não permitidas', unknown: 'ainda não pedidas' },
+    permission: {
+      granted: 'permitidas',
+      denied: 'não permitidas',
+      notAsked: 'ainda não pedidas',
+      unknown: 'desconhecido',
+    },
     issues: {
       noFirebase: 'Este build do app não tem notificações push.',
+      permissionNotAsked: 'O Remote Harness ainda não pediu para enviar notificações neste celular.',
       permissionDenied: 'As notificações do Remote Harness estão desligadas nos ajustes do sistema.',
       daemonOff: 'O push está desligado no computador. Rode `remote-harness push on` para religar.',
       notRegistered:
@@ -606,7 +623,6 @@ const ptBR = {
     },
     test: 'Enviar notificação de teste',
     testing: 'Enviando…',
-    openSettings: 'Abrir ajustes',
     results: {
       sent: 'Teste enviado. Deve chegar em alguns segundos.',
       off: 'O push está desligado no computador.',
@@ -799,8 +815,6 @@ const ptBR = {
     onThisPhone: 'Neste celular',
     onThisComputer: 'Neste computador',
     computerUnsupported: 'O daemon deste computador é antigo demais para reportar isso.',
-    allow: 'Permitir',
-    openSettings: 'Abrir Configurações',
     openOnComputer: 'Abrir no computador',
     status: {
       allowed: 'Permitido',
@@ -818,7 +832,6 @@ const ptBR = {
         label: 'Câmera',
         reason: 'Para escanear o QR code de pareamento e tirar fotos para anexar.',
       },
-      photos: { label: 'Fotos', reason: 'Para anexar imagens aos prompts.' },
       microphone: {
         label: 'Microfone + Reconhecimento de voz',
         reason: 'Para entrada por voz.',
@@ -952,7 +965,7 @@ const ptBR = {
       unsupported: 'Formato de imagem não suportado.',
       expired: 'Uma foto anexada expirou no computador. Anexe de novo.',
       daemonOutdated: '{{Machine}} ainda não recebe fotos. No computador, rode `remote-harness update`.',
-      cameraDenied: 'Acesso à câmera negado. Permita nos Ajustes.',
+      cameraDenied: 'O acesso à câmera está desligado para o Remote Harness. Ligue para tirar fotos.',
       loadFailed: 'Não foi possível carregar a foto.',
     },
   },
@@ -1497,7 +1510,7 @@ const ptBR = {
       kinds: { screenshot: 'Print da tela', image: 'Foto', video: 'Vídeo', audio: 'Áudio' },
       size: '{{size}} de {{max}} MB',
       tooLarge: 'Um relatório tem no máximo 25 MB: esse arquivo não cabe.',
-      micDenied: 'O acesso ao microfone está desligado para o Remote Harness. Libere em Ajustes.',
+      micDenied: 'O acesso ao microfone está desligado para o Remote Harness. Ligue para gravar um áudio.',
       includeLogs: 'Incluir os logs do computador',
       includeLogsHint:
         'Os arquivos de log do daemon, sem segredos, e-mails e endereços, removidos no próprio computador. Aparecem abaixo antes do envio.',

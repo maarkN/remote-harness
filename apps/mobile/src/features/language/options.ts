@@ -2,7 +2,7 @@ import { LOCALE_NAMES, type Locale } from '@remote-harness/protocol'
 import type { TFunction } from '@/core/i18n/create'
 import { LANGUAGE_PREFERENCES, type LanguagePreference } from '@/core/i18n/preference'
 
-/** One option of the language step and of Settings → Language, in display order (the phone's first). */
+/** One option of Settings → App → Language, in display order (the phone's first). */
 export type LanguageOption = {
   choice: LanguagePreference
   /** "Same as the phone", or the language's native name. */

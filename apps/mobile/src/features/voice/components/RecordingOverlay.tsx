@@ -1,6 +1,6 @@
 import { Check, Pause, Play, X } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next'
-import { ActivityIndicator, View } from 'react-native'
+import { ActivityIndicator, Linking, View } from 'react-native'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
 import { Button, IconButton, Text } from '@/ui'
 import { formatElapsed } from '../timer'
@@ -39,12 +39,22 @@ export function RecordingOverlay({
   const { colors } = useTheme()
   const styles = useStyles()
 
+  // Denied: a button straight to the app's settings, not a description of where they are (#656).
   if (state === 'denied') {
     return (
       <View style={styles.message}>
-        <Text size="sm" color="textMuted">
+        <Text size="sm" color="textMuted" style={styles.messageText}>
           {t('voice.permissionDenied')}
         </Text>
+        <View style={styles.row}>
+          <Button label={t('common.cancel')} variant="secondary" compact onPress={onCancel} />
+          <Button
+            label={t('common.openSettings')}
+            variant="primary"
+            compact
+            onPress={() => void Linking.openSettings()}
+          />
+        </View>
       </View>
     )
   }

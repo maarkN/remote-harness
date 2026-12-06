@@ -11,7 +11,7 @@ import * as ImagePicker from 'expo-image-picker'
 import { Camera, Image as ImageIcon, Mic, Music, Pause, Play, Square, Video, X } from 'lucide-react-native'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Linking, Pressable, StyleSheet, View } from 'react-native'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
 import { Button, Text } from '@/ui'
 import { ATTACHMENTS_BUDGET, type Attachment, type AttachmentKind } from '../bundle'
@@ -24,6 +24,9 @@ const ICONS: Record<AttachmentKind, typeof Camera> = {
   video: Video,
   audio: Music,
 }
+
+/** A message under the attachments; `settings` when it is a denied permission, which gets Open Settings (#656). */
+type Notice = { text: string; settings?: boolean }
 
 const megabytes = (bytes: number) => (bytes / (1024 * 1024)).toFixed(1)
 
@@ -46,12 +49,13 @@ export function AttachmentsSection({ disabled }: { disabled: boolean }) {
   const { colors } = useTheme()
   const styles = useStyles()
   const attachments = useReportDraft((s) => s.attachments)
-  const [notice, setNotice] = useState<string | null>(null)
+  const [notice, setNotice] = useState<Notice | null>(null)
   const total = attachments.reduce((sum, a) => sum + a.size, 0)
 
   const add = (items: readonly Attachment[]) => {
     setNotice(null)
-    for (const item of items) if (!addAttachment(item)) setNotice(t('errorReports.problem.tooLarge'))
+    for (const item of items)
+      if (!addAttachment(item)) setNotice({ text: t('errorReports.problem.tooLarge') })
   }
 
   const pick = async (source: 'library' | 'camera') => {
@@ -59,7 +63,7 @@ export function AttachmentsSection({ disabled }: { disabled: boolean }) {
       if (source === 'camera') {
         const permission = await ImagePicker.requestCameraPermissionsAsync()
         if (!permission.granted) {
-          setNotice(t('attachments.errors.cameraDenied'))
+          setNotice({ text: t('attachments.errors.cameraDenied'), settings: true })
           return
         }
       }
@@ -70,7 +74,7 @@ export function AttachmentsSection({ disabled }: { disabled: boolean }) {
           : await ImagePicker.launchImageLibraryAsync({ ...options, allowsMultipleSelection: true })
       if (!result.canceled) add(result.assets.map(fromAsset))
     } catch {
-      setNotice(t('attachments.errors.loadFailed'))
+      setNotice({ text: t('attachments.errors.loadFailed') })
     }
   }
 
@@ -104,8 +108,18 @@ export function AttachmentsSection({ disabled }: { disabled: boolean }) {
       </Text>
       {notice ? (
         <Text size="xs" color="warning">
-          {notice}
+          {notice.text}
         </Text>
+      ) : null}
+      {notice?.settings ? (
+        <View style={styles.actions}>
+          <Button
+            label={t('common.openSettings')}
+            variant="ghost"
+            compact
+            onPress={() => void Linking.openSettings()}
+          />
+        </View>
       ) : null}
     </View>
   )
@@ -184,7 +198,7 @@ function AudioNote({
 }: {
   disabled: boolean
   onRecorded: (attachment: Attachment) => void
-  onNotice: (text: string) => void
+  onNotice: (notice: Notice) => void
 }) {
   const { t } = useTranslation()
   const { colors } = useTheme()
@@ -194,7 +208,7 @@ function AudioNote({
   const start = async () => {
     const permission = await requestRecordingPermissionsAsync().catch(() => null)
     if (!permission?.granted) {
-      onNotice(t('errorReports.problem.micDenied'))
+      onNotice({ text: t('errorReports.problem.micDenied'), settings: true })
       return
     }
     await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true })
@@ -222,7 +236,9 @@ function AudioNote({
       label={t('errorReports.problem.recordAudio')}
       icon={<Mic size={16} color={colors.text} />}
       disabled={disabled}
-      onPress={() => void start().catch(() => onNotice(t('errorReports.problem.micDenied')))}
+      onPress={() =>
+        void start().catch(() => onNotice({ text: t('errorReports.problem.micDenied'), settings: true }))
+      }
     />
   )
 }
