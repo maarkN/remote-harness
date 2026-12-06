@@ -1642,6 +1642,10 @@ const ptBR = {
       interrupt: 'Interromper',
       sendNext: 'Enviar o próximo da fila',
     },
+    preview: {
+      permission: 'Pedido de permissão',
+      session: 'Atualização da sessão',
+    },
   },
   handsFree: {
     menu: 'Mãos livres',

@@ -10,6 +10,7 @@ import {
   type LiveSessionInfo,
   type LiveStatus,
   liveProps,
+  needsAttention,
   planSend,
   reduceLiveStatus,
   STALE_AFTER_MS,
@@ -66,6 +67,8 @@ export type LiveStatusOptions = {
   follow: (sessionId: string, onEvent: (event: LiveEvent) => void) => Promise<() => void>
   /** Tasks the session runs in parallel right now (the count shown from the first update). */
   tasksOf?: (sessionId: string) => TaskCounts
+  /** True when a connected app is in the foreground: it shows the change itself, nothing alerts. */
+  hasForegroundClient?: () => boolean
   now?: () => number
 }
 
@@ -89,6 +92,21 @@ export class LiveStatusService {
 
   has(sessionId: string): boolean {
     return this.entries.has(sessionId)
+  }
+
+  /**
+   * True when the iPhone with this FCM token shows the session in a Live Activity this service
+   * updates with the activity's own token: that phone gets the session's changes from the activity
+   * (with an alert when they need the user), so it needs no plain push for them.
+   */
+  shows(sessionId: string, fcmToken: string): boolean {
+    const entry = this.entries.get(sessionId)
+    return (
+      entry?.platform === 'ios' &&
+      entry.fcmToken === fcmToken &&
+      Boolean(entry.activityToken) &&
+      !entry.awaitingActivity
+    )
   }
 
   /** Registers (or replaces) the live status of a session and sends its current state. */
@@ -208,11 +226,16 @@ export class LiveStatusService {
     const muted = this.options.isMuted(profileId, entry.sessionId)
     const now = this.now()
     const final = muted || isFinal(entry.status)
+    const alert =
+      !final &&
+      entry.platform === 'ios' &&
+      needsAttention(entry.sent, entry.status) &&
+      !this.options.hasForegroundClient?.()
     entry.sent = entry.status
     entry.lastSentAt = now
     if (final) this.drop(entry)
     else this.trackDoneWindow(entry)
-    await this.send(entry, final ? 'end' : 'update', now)
+    await this.send(entry, final ? 'end' : 'update', now, undefined, alert)
   }
 
   /**
@@ -224,12 +247,21 @@ export class LiveStatusService {
     event: 'update' | 'end' | 'start',
     now: number,
     start?: PushStart,
+    alert = false,
   ): Promise<void> {
     if (!this.sender) return
     if (entry.awaitingActivity && !start) return
     const profileId = this.options.profileOf(entry.sessionId)
     const activityToken = start ? start.startToken : entry.activityToken
     const relay = start ? start.startRelay : entry.relay
+    const info = this.options.info(entry.sessionId, profileId)
+    const props = {
+      ...liveProps(entry.status, info, this.options.messages, {
+        showTask: entry.showTask ?? false,
+        notifiedAt: now,
+      }),
+      ...(entry.palette ? { palette: entry.palette } : {}),
+    }
     try {
       const { invalid } = await this.sender.sendLive({
         sessionId: entry.sessionId,
@@ -238,14 +270,10 @@ export class LiveStatusService {
         ...(activityToken ? { activityToken } : {}),
         ...(relay ? { relay } : {}),
         ...(start ? { url: start.url, alert: start.alert } : {}),
+        // Instead of the plain push this iPhone no longer gets for the change (#662).
+        ...(alert && !start ? { alert: { title: info.session || info.title, body: props.status } } : {}),
         ...(entry.androidDataMessages ? { androidDataMessages: true } : {}),
-        props: {
-          ...liveProps(entry.status, this.options.info(entry.sessionId, profileId), this.options.messages, {
-            showTask: entry.showTask ?? false,
-            notifiedAt: now,
-          }),
-          ...(entry.palette ? { palette: entry.palette } : {}),
-        },
+        props,
         event,
         at: now,
         staleAt: now + STALE_AFTER_MS,

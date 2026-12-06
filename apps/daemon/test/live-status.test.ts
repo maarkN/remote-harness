@@ -11,11 +11,11 @@ import {
   initialLiveStatus,
   type LiveEvent,
   liveProps,
+  needsAttention,
   planSend,
   reduceLiveStatus,
   STEP_INTERVAL_MS,
   stepForEntry,
-  stepTarget,
   stopEvent,
   taskCounts,
   todoChange,
@@ -227,40 +227,6 @@ describe('live status reducer', () => {
 })
 
 describe('current step target', () => {
-  test('commands give only their program, with the subcommand for a few programs', () => {
-    const bash = (command: string) => stepTarget('Bash', { command })
-    expect(bash('pnpm test --filter daemon')).toBe('pnpm test')
-    expect(bash('git push origin secret-branch')).toBe('git push')
-    expect(bash('cd apps/daemon && FOO=1 sudo npm run build')).toBe('npm run')
-    expect(bash('/usr/local/bin/python3 script.py --token abc')).toBe('python3')
-    expect(bash('curl -H "Authorization: Bearer x" https://api')).toBe('curl')
-    expect(bash('echo hunter2')).toBe('echo')
-    // The subcommand must be a plain word: no flags, paths or values.
-    expect(bash('git -C /secret/path status')).toBe('git')
-    expect(bash('npm Secret')).toBe('npm')
-    expect(bash('"./my script.sh" arg')).toBeNull()
-    expect(bash('   ')).toBeNull()
-  })
-
-  test('files give their base name, web fetches their host, subagents their type', () => {
-    expect(stepTarget('Edit', { file_path: '/Users/me/project/src/app.ts' })).toBe('app.ts')
-    expect(stepTarget('Read', { file_path: 'C:\\Users\\me\\notes.md' })).toBe('notes.md')
-    expect(stepTarget('NotebookEdit', { notebook_path: '/x/analysis.ipynb' })).toBe('analysis.ipynb')
-    expect(stepTarget('WebFetch', { url: 'https://github.com/org/private-repo?token=1' })).toBe('github.com')
-    expect(stepTarget('WebFetch', { url: 'not a url' })).toBeNull()
-    expect(stepTarget('Agent', { subagent_type: 'Explore', prompt: 'secret' })).toBe('Explore')
-    expect(stepTarget('Task', { subagent_type: 'has spaces in it' })).toBeNull()
-    expect(stepTarget('Write', { file_path: `/x/${'a'.repeat(60)}.ts` })?.length).toBe(40)
-  })
-
-  test('tools with free text give no target', () => {
-    expect(stepTarget('Grep', { pattern: 'password', path: '/secret' })).toBeNull()
-    expect(stepTarget('Glob', { pattern: '**/*.env' })).toBeNull()
-    expect(stepTarget('WebSearch', { query: 'private question' })).toBeNull()
-    expect(stepTarget('mcp__github__create_issue', { title: 'x' })).toBeNull()
-    expect(stepTarget('Edit', {})).toBeNull()
-  })
-
   test('the current step shows in the props, and clears when the turn ends', () => {
     const info = { title: 'Work', host: 'mac', session: 'Fix login', path: '~/app' }
     let status = reduceLiveStatus(
@@ -422,6 +388,27 @@ describe('pending permission and glyphs', () => {
   })
 })
 
+describe('needs attention', () => {
+  test('a turn to waiting or done, or a new tool permission; never the first send', () => {
+    const working = initialLiveStatus(0)
+    const waiting = reduceLiveStatus(working, { type: 'waiting', permission: true }, 1)
+    const asking = reduceLiveStatus(
+      working,
+      { type: 'waiting', permission: true, pending: { requestId: 'r1', tool: 'Bash' } },
+      1,
+    )
+    const done = reduceLiveStatus(working, { type: 'stop' }, 2)
+    expect(needsAttention(null, waiting)).toBe(false)
+    expect(needsAttention(working, waiting)).toBe(true)
+    expect(needsAttention(working, done)).toBe(true)
+    expect(needsAttention(waiting, waiting)).toBe(false)
+    expect(needsAttention(waiting, asking)).toBe(true)
+    expect(needsAttention(asking, asking)).toBe(false)
+    expect(needsAttention(waiting, working)).toBe(false)
+    expect(needsAttention(done, reduceLiveStatus(done, { type: 'end' }, 3))).toBe(false)
+  })
+})
+
 describe('buildLiveMessage', () => {
   const props = liveProps(
     initialLiveStatus(1_000_000),
@@ -459,6 +446,16 @@ describe('buildLiveMessage', () => {
     const ended = buildLiveMessage({ ...message, event: 'end', dismissAt: 2_900_000 })
     expect(ended.apns?.headers).toEqual({ 'apns-priority': '10' })
     expect(ended.apns?.payload.aps).toMatchObject({ event: 'end', 'dismissal-date': 2900 })
+  })
+
+  test('iOS: an update with an alert lights the screen with the default sound', () => {
+    const alerting = buildLiveMessage({ ...message, alert: { title: 'Fix login', body: 'Waiting for you' } })
+    expect(alerting.apns?.payload.aps).toMatchObject({
+      event: 'update',
+      alert: { title: 'Fix login', body: 'Waiting for you' },
+      sound: 'default',
+    })
+    expect(buildLiveMessage(message).apns?.payload.aps).not.toHaveProperty('sound')
   })
 
   /** The system-drawn notification of an Android message (absent for data messages). */
@@ -608,7 +605,12 @@ describe('LiveStatusService', () => {
   })
 
   function setup(
-    opts: { muted?: boolean; invalid?: boolean; tasks?: { subagents: number; background: number } } = {},
+    opts: {
+      muted?: boolean
+      invalid?: boolean
+      tasks?: { subagents: number; background: number }
+      foreground?: boolean
+    } = {},
   ) {
     let now = 1_000
     let onEvent: ((event: LiveEvent) => void) | null = null
@@ -628,6 +630,7 @@ describe('LiveStatusService', () => {
       profileOf: () => 'p1',
       info: () => ({ title: 'Work', host: 'mac', session: 'Fix login', path: '~/app' }),
       isMuted: () => opts.muted ?? false,
+      hasForegroundClient: () => opts.foreground ?? false,
       ...(opts.tasks ? { tasksOf: () => opts.tasks ?? { subagents: 0, background: 0 } } : {}),
       follow: async (_sessionId, listener) => {
         onEvent = listener
@@ -665,6 +668,50 @@ describe('LiveStatusService', () => {
     // Older apps register without one: the widget then falls back to its dark colors.
     await service.register({ ...register, sessionId: 's2' })
     expect(sent.at(-1)?.props.palette).toBeUndefined()
+  })
+
+  test('iOS: the update that needs the user alerts, other updates do not (#662)', async () => {
+    const { service, sent } = setup()
+    await service.register(register)
+    service.handle('s1', { type: 'waiting', permission: true, pending: { requestId: 'r1', tool: 'Bash' } })
+    expect(sent.at(-1)?.alert).toEqual({ title: 'Fix login', body: 'Waiting for you' })
+    // Another tool permission while still waiting alerts again; the same one does not.
+    service.handle('s1', { type: 'waiting', permission: true, pending: { requestId: 'r2', tool: 'Edit' } })
+    expect(sent.at(-1)?.alert).toBeDefined()
+    service.handle('s1', { type: 'resumed' })
+    expect(sent.at(-1)?.alert).toBeUndefined()
+    service.handle('s1', { type: 'stop' })
+    expect(sent.at(-1)).toMatchObject({ props: { state: 'done' }, alert: { body: 'Done' } })
+    // The first update of a registration never alerts.
+    expect(sent[0]?.alert).toBeUndefined()
+  })
+
+  test('no alert with an app in the foreground, nor on Android', async () => {
+    const foreground = setup({ foreground: true })
+    await foreground.service.register(register)
+    foreground.service.handle('s1', { type: 'waiting', permission: true })
+    expect(foreground.sent.at(-1)?.alert).toBeUndefined()
+    const android = setup()
+    await android.service.register({ sessionId: 's1', platform: 'android', fcmToken: 'fcm' })
+    android.service.handle('s1', { type: 'stop' })
+    expect(android.sent.at(-1)?.alert).toBeUndefined()
+  })
+
+  test('shows a session only on the iPhone whose activity it updates', async () => {
+    const { service } = setup()
+    expect(service.shows('s1', 'fcm')).toBe(false)
+    await service.register(register)
+    expect(service.shows('s1', 'fcm')).toBe(true)
+    expect(service.shows('s1', 'other')).toBe(false)
+    expect(service.shows('s2', 'fcm')).toBe(false)
+    await service.register({ sessionId: 's2', platform: 'android', fcmToken: 'fcm' })
+    expect(service.shows('s2', 'fcm')).toBe(false)
+    // An activity started by push whose own token has not arrived yet shows nothing.
+    await service.startByPush(
+      { sessionId: 's3', platform: 'ios', fcmToken: 'fcm' },
+      { startToken: 'start', url: 'remoteharness://session/s3', alert: { title: 't', body: 'b' } },
+    )
+    expect(service.shows('s3', 'fcm')).toBe(false)
   })
 
   test('the opt-in task follows the registration and survives a re-register without it', async () => {

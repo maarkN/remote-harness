@@ -1,0 +1,61 @@
+diff --git a/build/Notifications.types.d.ts b/build/Notifications.types.d.ts
+index 618873d6c71168d3a1ea765c17c0f522cf1aeff9..3161510e15a39a2a8f362afbf9e4223ae6e9eae9 100644
+--- a/build/Notifications.types.d.ts
++++ b/build/Notifications.types.d.ts
+@@ -668,6 +668,11 @@ export interface NotificationAction {
+          * @default true
+          */
+         opensAppToForeground?: boolean;
++        /**
++         * SF Symbol shown next to the action's title (iOS 15+). Added by the Remote Harness patch.
++         * @platform ios
++         */
++        icon?: string;
+     };
+ }
+ /**
+diff --git a/ios/ExpoNotifications/Notifications/TriggerRecords.swift b/ios/ExpoNotifications/Notifications/TriggerRecords.swift
+index 71d6c8703aa16a143e903e13c19d1c313278cd5d..b580cf226c9699069fc277b69815f50bad08bef0 100644
+--- a/ios/ExpoNotifications/Notifications/TriggerRecords.swift
++++ b/ios/ExpoNotifications/Notifications/TriggerRecords.swift
+@@ -232,6 +232,9 @@ struct CategoryActionOptionsRecord: Record {
+   var isAuthenticationRequired: Bool?
+   @Field
+   var opensAppToForeground: Bool?
++  /// SF Symbol shown next to the action's title (iOS 15+).
++  @Field
++  var icon: String?
+ 
+   init(_ options: UNNotificationActionOptions) {
+     self.isDestructive = options.contains(.destructive)
+@@ -282,6 +285,14 @@ public struct CategoryActionRecord: Record {
+     if let textInput = textInput {
+       return textInput.toUNTextInputNotificationAction(identifier: identifier, title: buttonTitle, options: notificationOptions)
+     }
++    if #available(iOS 15.0, *), let icon = options?.icon {
++      return UNNotificationAction(
++        identifier: identifier,
++        title: buttonTitle,
++        options: notificationOptions,
++        icon: UNNotificationActionIcon(systemImageName: icon)
++      )
++    }
+     return UNNotificationAction(identifier: identifier, title: buttonTitle, options: notificationOptions)
+   }
+ }
+diff --git a/src/Notifications.types.ts b/src/Notifications.types.ts
+index ba637ce1572252ceddca15679029ffc83eebc057..389dd41eaac8e29f9e8fcd04973621ef07623327 100644
+--- a/src/Notifications.types.ts
++++ b/src/Notifications.types.ts
+@@ -731,6 +731,11 @@ export interface NotificationAction {
+      * @default true
+      */
+     opensAppToForeground?: boolean;
++    /**
++     * SF Symbol shown next to the action's title (iOS 15+). Added by the Remote Harness patch.
++     * @platform ios
++     */
++    icon?: string;
+   };
+ }
+ 

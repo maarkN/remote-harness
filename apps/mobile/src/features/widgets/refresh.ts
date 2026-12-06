@@ -6,6 +6,7 @@ import type { Computer } from '@/core/storage/computer'
 import { credentialsStorage } from '@/core/storage/credentials'
 import { currentTheme } from '@/core/theme'
 import { livePalette } from '../live-status/logic'
+import { pruneNotificationContext, saveNotificationContext } from '../push/context-store'
 import { respondInBackground } from '../push/respond-in-background'
 import { buildWidgetSnapshot, markAnswering, pairSnapshot, type WidgetSnapshot, widgetLabels } from './logic'
 import { publishWidgets } from './publish'
@@ -53,8 +54,10 @@ export async function refreshWidgetsInBackground(daemonId?: string): Promise<boo
   const { computers, active } = await credentialsStorage.loadAll()
   const computer = computers.find((c) => c.daemonId === (daemonId ?? active)) ?? null
   if (!computer) {
-    if (computers.length === 0)
+    if (computers.length === 0) {
+      pruneNotificationContext([])
       await publishWidgets(snapshotOf(null, { sessions: [], pending: [], limits: [] }))
+    }
     return false
   }
   // Only the active computer is on the widgets.
@@ -80,6 +83,11 @@ export async function refreshWidgetsInBackground(daemonId?: string): Promise<boo
     }
   }, computer.daemonId)
   if (!fetched.ok) return false
+  saveNotificationContext(
+    computer.daemonId,
+    fetched.value,
+    computers.map((c) => c.daemonId),
+  )
   const snapshot = snapshotOf(computer, fetched.value, {
     ...(previous ? { palette: previous.palette } : {}),
     previous,

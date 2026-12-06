@@ -4,6 +4,7 @@ import { useConnectionStore } from '@/core/connection'
 import { i18n } from '@/core/i18n'
 import { useThemeStore } from '@/core/theme'
 import { usePermissionsStore } from '../permissions/store'
+import { pruneNotificationContext, saveNotificationContext } from '../push/context-store'
 import { useLimitsStore } from '../session-status/limits-store'
 import { useSessionsStore } from '../sessions/store'
 import { snapshotKey, type WidgetSnapshot } from './logic'
@@ -18,7 +19,8 @@ const PUBLISH_INTERVAL_MS = 1_000
  * Keeps the Home Screen and Lock Screen widgets on the active computer while the app runs: a new
  * snapshot when sessions, pending requests, limits, the theme or the language change (only when
  * something visible changed), and at once when the app goes to the background. Without a paired
- * computer they show the "pair" state; the demo never reaches them.
+ * computer they show the "pair" state; the demo never reaches them. The same data feeds the
+ * notification context of the iOS extension (#662).
  */
 export function useWidgets() {
   useEffect(() => {
@@ -39,12 +41,22 @@ export function useWidgets() {
       const connection = useConnectionStore.getState()
       if (connection.demo || !connection.credentialsLoaded) return
       if (connection.computers.length === 0) {
+        pruneNotificationContext([])
         draw(snapshotOf(null, { sessions: [], pending: [], limits: [] }), always)
         return
       }
       const { sessions, loaded } = useSessionsStore.getState()
       // Before the first session list of this computer the widgets keep what they had.
       if (!connection.credentials || !connection.client || !loaded) return
+      // What the notifications of this computer can name on the iPhone (#662).
+      saveNotificationContext(
+        connection.credentials.daemonId,
+        {
+          sessions: Object.values(sessions),
+          pending: Object.values(usePermissionsStore.getState().pending),
+        },
+        connection.computers.map((c) => c.daemonId),
+      )
       draw(
         snapshotOf(
           connection.credentials,

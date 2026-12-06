@@ -62,6 +62,7 @@ export async function registerLiveStatusFeature(
       }
     },
     isMuted: options.isMuted,
+    hasForegroundClient: () => ctx.hub.hasForegroundClient(),
     tasksOf: (sessionId) => {
       const session = options.store.get(sessionId)
       return session ? taskCounts(session) : { subagents: 0, background: 0 }

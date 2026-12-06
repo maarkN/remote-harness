@@ -1647,6 +1647,11 @@ const enUS = {
       interrupt: 'Interrupt',
       sendNext: 'Send next queued',
     },
+    /** Shown instead of a notification's text when previews are hidden (#662). */
+    preview: {
+      permission: 'Permission request',
+      session: 'Session update',
+    },
   },
   /** Hands-free mode (#416): spoken sentences (plain text, read aloud) and the bar's labels. */
   handsFree: {

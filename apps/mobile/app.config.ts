@@ -16,6 +16,8 @@ import {
   withPodfile,
   withXcodeProject,
 } from 'expo/config-plugins'
+// The helper `expo-widgets` builds its own extension target with (same Embed Foundation Extensions phase).
+import withTargetXcodeProject from 'expo-widgets/plugin/build/ios/xcode/withTargetXcodeProject'
 import { QUERY_FOLDERS, queryArraysXml, shortcutsXml } from './modules/voice-assistant/android-actions.ts'
 import {
   INTENT_STRINGS,
@@ -48,6 +50,10 @@ const APP_ICON_THEMES: Record<string, string> = {
 }
 /** Same id on both stores; builds up to 0.19 used `tech.doctorx.clauderemote` (a separate app). */
 export const APP_ID = 'com.alvyntech.remoteharness'
+/** App Group shared by the app, the widget extension and the Notification Service Extension. */
+const APP_GROUP = `group.${APP_ID}`
+/** Info.plist key the app and the Notification Service Extension read the App Group from. */
+const APP_GROUP_INFO_KEY = 'RemoteHarnessAppGroup'
 /** Android notification channel; the daemon sends `android.notification.channelId` with this id. */
 const NOTIFICATION_CHANNEL = 'claude-remote'
 /**
@@ -680,6 +686,103 @@ const withWidgetGalleryStrings: ConfigPlugin = (config) => {
   ])
 }
 
+/** Notification Service Extension (#662): names the session on a push from the App Group context. */
+export const NOTIFICATION_SERVICE_TARGET = 'RemoteHarnessNotificationService'
+const NOTIFICATION_SERVICE_SOURCE = './modules/notification-context/extension'
+const NOTIFICATION_SERVICE_SWIFT = 'NotificationService.swift'
+
+/** The extension's Info.plist: the service extension point, its principal class and the App Group. */
+export function notificationServiceInfoPlist(appGroup: string): string {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>$(DEVELOPMENT_LANGUAGE)</string>
+  <key>CFBundleDisplayName</key>
+  <string>Remote Harness</string>
+  <key>CFBundleExecutable</key>
+  <string>$(EXECUTABLE_NAME)</string>
+  <key>CFBundleIdentifier</key>
+  <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+  <key>CFBundleInfoDictionaryVersion</key>
+  <string>6.0</string>
+  <key>CFBundleName</key>
+  <string>$(PRODUCT_NAME)</string>
+  <key>CFBundlePackageType</key>
+  <string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
+  <key>CFBundleShortVersionString</key>
+  <string>$(MARKETING_VERSION)</string>
+  <key>CFBundleVersion</key>
+  <string>$(CURRENT_PROJECT_VERSION)</string>
+  <key>NSExtension</key>
+  <dict>
+    <key>NSExtensionPointIdentifier</key>
+    <string>com.apple.usernotifications.service</string>
+    <key>NSExtensionPrincipalClass</key>
+    <string>$(PRODUCT_MODULE_NAME).NotificationService</string>
+  </dict>
+  <key>${APP_GROUP_INFO_KEY}</key>
+  <string>${appGroup}</string>
+</dict>
+</plist>
+`
+}
+
+/** The extension's entitlements: only the App Group, to read the notification context. */
+export function notificationServiceEntitlements(appGroup: string): string {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>com.apple.security.application-groups</key>
+  <array>
+    <string>${appGroup}</string>
+  </array>
+</dict>
+</plist>
+`
+}
+
+/**
+ * The Notification Service Extension target (#662): its Swift (from `modules/notification-context`),
+ * Info.plist and entitlements in `ios/<target>`, and the target itself, embedded in the app like the
+ * widget extension. The app's side (the App Group key in its Info.plist, the time-sensitive
+ * entitlement) is in the `ios` config.
+ */
+const withNotificationService: ConfigPlugin = (config) => {
+  const withFiles = withDangerousMod(config, [
+    'ios',
+    (config) => {
+      const folder = join(config.modRequest.platformProjectRoot, NOTIFICATION_SERVICE_TARGET)
+      mkdirSync(folder, { recursive: true })
+      copyFileSync(
+        join(config.modRequest.projectRoot, NOTIFICATION_SERVICE_SOURCE, NOTIFICATION_SERVICE_SWIFT),
+        join(folder, NOTIFICATION_SERVICE_SWIFT),
+      )
+      writeFileSync(join(folder, 'Info.plist'), notificationServiceInfoPlist(APP_GROUP))
+      writeFileSync(
+        join(folder, `${NOTIFICATION_SERVICE_TARGET}.entitlements`),
+        notificationServiceEntitlements(APP_GROUP),
+      )
+      return config
+    },
+  ])
+  let iosRoot = ''
+  const withTarget = withTargetXcodeProject(withFiles, {
+    targetName: NOTIFICATION_SERVICE_TARGET,
+    bundleIdentifier: `${APP_ID}.notification-service`,
+    deploymentTarget: config.ios?.deploymentTarget ?? '16.4',
+    ...(config.ios?.appleTeamId ? { appleTeamId: config.ios.appleTeamId } : {}),
+    getFileUris: () => [join(iosRoot, NOTIFICATION_SERVICE_TARGET, NOTIFICATION_SERVICE_SWIFT)],
+  })
+  // Registered last so it runs first: the target mod needs the ios folder for its file paths.
+  return withXcodeProject(withTarget, (config) => {
+    iosRoot = config.modRequest.platformProjectRoot
+    return config
+  })
+}
+
 /** Folder of the app target that receives the Siri / Shortcuts intents (`modules/voice-assistant`). */
 const APP_INTENTS_DIR = 'AppIntents'
 const APP_INTENTS_SOURCE = './modules/voice-assistant/app-intents'
@@ -858,16 +961,18 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       withSingleWorkManager(
         withIosOnlyLocaleStrings(
           withVoiceAssistantIntents(
-            withLiveActivityIcon(
-              withWidgetGalleryStrings(
-                withUserLeaveHintMainActivity(
-                  withKeyCommandMainActivity(
-                    withKeyCommandAppDelegate(
-                      withKeyCommandBridgingHeader(
-                        withPerIdiomOrientation(
-                          withKeptAndroidResources(
-                            withHandsFreeBackground(
-                              withSceneLifecycle(withExpoModulesCoreSwift5(appConfig(config))),
+            withNotificationService(
+              withLiveActivityIcon(
+                withWidgetGalleryStrings(
+                  withUserLeaveHintMainActivity(
+                    withKeyCommandMainActivity(
+                      withKeyCommandAppDelegate(
+                        withKeyCommandBridgingHeader(
+                          withPerIdiomOrientation(
+                            withKeptAndroidResources(
+                              withHandsFreeBackground(
+                                withSceneLifecycle(withExpoModulesCoreSwift5(appConfig(config))),
+                              ),
                             ),
                           ),
                         ),
@@ -927,10 +1032,14 @@ const appConfig = (config: ConfigContext['config']): ExpoConfig => ({
     ...(process.env.APPLE_TEAM_ID ? { appleTeamId: process.env.APPLE_TEAM_ID } : {}),
     ...(firebase.ios ? { googleServicesFile: GOOGLE_SERVICES.ios } : {}),
     supportsTablet: true,
+    // A permission request blocks its session: its push may break through a Focus (#662).
+    entitlements: { 'com.apple.developer.usernotifications.time-sensitive': true },
     infoPlist: {
       // The direct path is ws:// to the computer's address on the network, every byte of it a Noise
       // frame encrypted end to end; everything else (relay, updates, push) is https / wss.
       NSAppTransportSecurity: { NSAllowsLocalNetworking: true },
+      // Where `modules/notification-context` writes what the Notification Service Extension reads.
+      [APP_GROUP_INFO_KEY]: APP_GROUP,
       NSLocalNetworkUsageDescription: SYSTEM_PROMPTS.en.NSLocalNetworkUsageDescription,
       ITSAppUsesNonExemptEncryption: false,
     },
@@ -1038,7 +1147,7 @@ const appConfig = (config: ConfigContext['config']): ExpoConfig => ({
         // Explicit identifiers for the widget extension and its App Group: without them the plugin falls
         // back to `<app>.ExpoWidgetsTarget` and `group.<app>` and warns on every prebuild.
         bundleIdentifier: `${APP_ID}.widgets`,
-        groupIdentifier: `group.${APP_ID}`,
+        groupIdentifier: APP_GROUP,
         enablePushNotifications: true,
         frequentUpdates: true,
         widgets: [
