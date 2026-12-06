@@ -1393,6 +1393,7 @@ const ptBR = {
       title: 'Ícone do app',
       row: 'Ícone do app · {{icon}}',
       matchTheme: 'Seguir o tema',
+      matchThemeHint: 'Segue o tema escolhido em Aparência; com Sistema mantém o ícone original.',
       original: 'Original',
     },
     profiles: 'Perfis',

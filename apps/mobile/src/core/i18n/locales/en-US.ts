@@ -1399,6 +1399,7 @@ const enUS = {
       title: 'App icon',
       row: 'App icon · {{icon}}',
       matchTheme: 'Match theme',
+      matchThemeHint: 'Follows the theme picked in Appearance; with System it keeps the original icon.',
       original: 'Original',
     },
     profiles: 'Profiles',

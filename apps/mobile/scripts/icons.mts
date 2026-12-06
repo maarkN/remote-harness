@@ -121,6 +121,16 @@ function containerSvg(
 /** App icon (iOS, macOS bundle, Live Activity): the amber mark on the flat warm dark, no gradient, no glow. */
 const iconSvg = (weight: Weight = 'regular') => containerSvg(1024, CONTAINER, ACCENT, weight)
 
+/**
+ * The mark in the same 78 % box on a transparent background: the iOS dark (the mark's color; the
+ * system draws its dark background) and tinted (white; the system tints it) app icon variants (#665).
+ */
+function appearanceSvg(color: string): string {
+  const box = (1024 * 200) / 256
+  const inset = (1024 - box) / 2
+  return svg(1024, 1024, markAt('regular', color, inset, inset, box))
+}
+
 /** The four variants of the sheet, as 256-box sources with the 22 % corners. */
 const VARIANTS = {
   icon: { bg: CONTAINER, mark: ACCENT },
@@ -337,7 +347,13 @@ for (const [name, variant] of Object.entries(VARIANTS)) {
 write(join(assets, 'icon', 'splash.svg'), splashSvg())
 write(join(linuxTray, 'remote-harness-symbolic.svg'), symbolicSvg())
 await render(iconSvg(), join(assets, 'icon.png'), 1024, CONTAINER)
+// iOS dark and tinted variants of the main icon (#665): the same features, no square behind them.
+await render(appearanceSvg(ACCENT), join(assets, 'icon-dark.png'), 1024)
+await render(appearanceSvg(WHITE), join(assets, 'icon-tinted.png'), 1024)
 await render(splashSvg(), join(assets, 'splash-icon.png'), 1024)
+// iOS launch screen (#665): a transparent image, so expo-splash-screen builds its storyboard with the
+// background color per appearance and nothing visible on it (no logo, as the HIG asks).
+await render(svg(16, 16, ''), join(assets, 'launch-blank.png'))
 // Favicon: bold, with the 22 % corners (browsers show the PNG as is).
 await render(containerSvg(1024, CONTAINER, ACCENT, 'bold', 1024 * 0.22), join(assets, 'favicon.png'), 48)
 // Live Activity and widget mark (48 pt @3x; small, since ActivityKit refuses large images): the bold
@@ -355,6 +371,9 @@ await render(featureGraphicSvg(), join(store, 'feature-graphic.png'))
 // them up, src/features/settings/app-icon-store.ts picks one by name at runtime.
 for (const [theme, { bg, accent }] of Object.entries(ICON_THEMES)) {
   await render(containerSvg(1024, bg, accent), join(assets, 'app-icon', `${theme}.png`), 1024, bg)
+  // Alternate icons need their own dark and tinted variants on iOS (#665).
+  await render(appearanceSvg(accent), join(assets, 'app-icon', `${theme}-dark.png`), 1024)
+  await render(appearanceSvg(WHITE), join(assets, 'app-icon', `${theme}-tinted.png`), 1024)
   await render(adaptiveForegroundSvg(accent), join(assets, 'app-icon', `${theme}-foreground.png`), 1024)
 }
 

@@ -9,12 +9,14 @@ import {
   androidVersionCode,
   appIntentFiles,
   copyMainActivityFiltersToAliases,
+  iconVariants,
   KEPT_ANDROID_RESOURCES,
   liveActivityImageSet,
   NOTIFICATION_SERVICE_TARGET,
   notificationServiceEntitlements,
   notificationServiceInfoPlist,
   resourceKeepXml,
+  SPLASH,
   USER_LEAVE_HINT_EVENT,
   widgetGalleryStrings,
   widgetPickerStrings,
@@ -253,5 +255,30 @@ describe('Live Activity images (#663)', () => {
       'template-rendering-intent': 'template',
     })
     expect(JSON.parse(liveActivityImageSet())).not.toHaveProperty('properties')
+  })
+})
+
+describe('app icon and launch screen (#665)', () => {
+  it('points every icon at its dark and tinted variants, which the icons script generates', () => {
+    const assets = fileURLToPath(new URL('..', import.meta.url))
+    for (const light of ['./assets/icon.png', './assets/app-icon/dracula.png']) {
+      const variants = iconVariants(light)
+      expect(variants).toEqual({
+        light,
+        dark: light.replace('.png', '-dark.png'),
+        tinted: light.replace('.png', '-tinted.png'),
+      })
+      for (const file of Object.values(variants))
+        expect(readFileSync(join(assets, file)).length).toBeGreaterThan(0)
+    }
+  })
+
+  it('gives iOS a plain launch screen per appearance and keeps the Android splash', () => {
+    // Only a transparent image on iOS, which keeps the plugin's storyboard and shows nothing.
+    expect(SPLASH).not.toHaveProperty('image')
+    expect(SPLASH.ios.image).toBe('./assets/launch-blank.png')
+    expect(SPLASH.backgroundColor).toBe('#F3F3F1')
+    expect(SPLASH.dark.backgroundColor).toBe('#0D0D0D')
+    expect(SPLASH.android.image).toBe('./assets/splash-icon.png')
   })
 })

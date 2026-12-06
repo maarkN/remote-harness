@@ -7,6 +7,8 @@ const en = createI18n('en-US').t
 describe('appIconPreviewKey', () => {
   test('matchTheme previews the resolved theme', () => {
     expect(appIconPreviewKey('matchTheme', 'dracula')).toBe('dracula')
+    // With the System theme Match theme keeps the original icon (#665).
+    expect(appIconPreviewKey('matchTheme', 'dracula', true)).toBe('original')
   })
 
   test('every other choice previews itself', () => {

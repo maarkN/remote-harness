@@ -2,12 +2,17 @@ import type { TFunction } from '@/core/i18n/create'
 import type { ThemeName } from '@/core/theme/palettes'
 import { APP_ICON_PREFERENCES, type AppIconPreference } from './app-icon'
 
-/** Which preview PNG a choice shows: itself, or (for `matchTheme`) the resolved theme's. */
+/**
+ * Which preview PNG a choice shows: itself, or (for `matchTheme`) the picked theme's, the original
+ * one with the System theme (#665).
+ */
 export function appIconPreviewKey(
   choice: AppIconPreference,
   resolvedTheme: ThemeName,
+  followsSystem = false,
 ): Exclude<AppIconPreference, 'matchTheme'> {
-  return choice === 'matchTheme' ? resolvedTheme : choice
+  if (choice !== 'matchTheme') return choice
+  return followsSystem ? 'original' : resolvedTheme
 }
 
 function appIconChoiceLabel(choice: AppIconPreference, t: TFunction): string {
