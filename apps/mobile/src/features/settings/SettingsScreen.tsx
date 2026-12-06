@@ -58,7 +58,6 @@ export function SettingsScreen() {
   const status = useConnectionStore((s) => s.status)
   const name = useMachineName()
   const theme = useThemeStore((s) => s.preference)
-  const system = useThemeStore((s) => s.system)
   const icon = useAppIconStore((s) => s.preference)
   const profiles = useConnectionStore(selectProfiles)
   const openAfterCreate = useOpenAfterCreateSettings((s) => s.enabled)
@@ -76,7 +75,7 @@ export function SettingsScreen() {
     {
       demo,
       computer: { name, status },
-      appearance: { theme, system, icon },
+      appearance: { theme, icon },
       profiles: profiles.map((profile) => profileAgent(profile)),
       sessions: { openAfterCreate, returnSends, templates },
       notifications: { push, live, muted },

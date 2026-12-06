@@ -259,7 +259,7 @@ export default function SessionRoute() {
                 style={({ pressed }) => [styles.titleButton, titleWidth, pressed && styles.pressed]}
               >
                 {liveFollow ? (
-                  <Radio size={13} color={colors.accentText} accessibilityLabel={t('liveFollow.following')} />
+                  <Radio size={13} color={colors.textMuted} accessibilityLabel={t('liveFollow.following')} />
                 ) : null}
                 <Text weight="bold" numberOfLines={1} chrome style={styles.titleText}>
                   {title}
@@ -452,7 +452,8 @@ const useStyles = makeStyles((theme) => ({
     width: 9,
     height: 9,
     borderRadius: radius.pill,
-    backgroundColor: theme.colors.accent,
+    // Subagents running: neutral, like every running state (#667).
+    backgroundColor: theme.colors.text,
     borderWidth: 1.5,
     borderColor: theme.colors.background,
   },

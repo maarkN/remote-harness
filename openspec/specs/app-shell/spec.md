@@ -77,31 +77,39 @@ The app SHALL define its colors as semantic tokens with the same names in every 
 - **THEN** the color guard test fails
 
 ### Requirement: Theme preference
-The app SHALL keep a theme preference on the device (`system` or one of `dark`, `light`, `dracula`, `mocha`, `latte`; `system` by default) and resolve it with the system color scheme: `system` gives `light` when the phone is in light mode and `dark` otherwise. Settings SHALL offer the choice as a single row naming the resolved theme ("Theme · Dracula") that opens a modal with a scrollable list of every choice (System first), each row showing a fixed-size preview swatch, the theme's name, a light/dark tag and a check mark on the selected choice; the System row's subtitle SHALL name which theme it currently resolves to. Tapping a row SHALL apply that theme immediately while the modal stays open, so the live preview can be compared against other choices, and a "Done" action SHALL close it. Changing the preference or the system scheme SHALL re-render every screen without restarting the app. The status bar style, the action sheet appearance, the markdown color scheme and the terminal theme SHALL follow the resolved theme, and with an explicit theme the app SHALL set the native color scheme to the theme's so alerts and the keyboard match; with `system` it MUST leave the native scheme to the phone. Theme names and the light/dark tag SHALL be translated (pt-BR, en-US, es-ES).
+The app SHALL keep a theme family on the device (`remoteHarness`, `catppuccin` or `dracula`; `remoteHarness` by default), and the phone's light or dark appearance SHALL pick the family's half: Remote Harness is Dark in dark mode and Light in light mode, Catppuccin is Catppuccin Mocha and Catppuccin Latte, Dracula is Dracula and Light. The app MUST NOT offer a way to force dark or light. A choice saved by an earlier version SHALL be read once as its family: System, Dark and Light as Remote Harness, Catppuccin Mocha and Catppuccin Latte as Catppuccin, Dracula as Dracula. Settings SHALL offer the choice as a single row naming the family ("Theme · Catppuccin") with the half on screen under it ("Mocha now · follows the system"), that opens a modal with a scrollable list of the three families, each row showing a fixed-size preview swatch with both halves side by side, the family's name, the names of its two halves ("Mocha · Latte") and a check mark on the selected family. Tapping a row SHALL apply that family immediately while the modal stays open, so the live preview can be compared against the others, and a "Done" action SHALL close it. Changing the family or the system appearance SHALL re-render every screen without restarting the app. The status bar style, the action sheet appearance, the markdown color scheme and the terminal theme SHALL follow the resolved half, and the app MUST leave the native color scheme to the phone, so alerts and the keyboard always follow the system. Family names and the halves' names SHALL be translated (pt-BR, en-US, es-ES).
 
 #### Scenario: System follows the phone
-- **WHEN** the preference is `system` and the phone switches to light mode
-- **THEN** the app renders the light theme at once
+- **WHEN** the family is Remote Harness and the phone switches to light mode
+- **THEN** the app renders the Light theme at once, and Dark when the phone goes back to dark mode
 
 #### Scenario: Only dark available
-- **WHEN** the preference is `dark` and the phone switches to light mode
-- **THEN** the app keeps the dark theme (an explicit choice ignores the system scheme)
+- **WHEN** a user who picked the Dark theme in an earlier version switches the phone to light mode
+- **THEN** the app turns to the Light theme: no choice keeps a dark theme in light mode any more
+
+#### Scenario: Catppuccin halves
+- **WHEN** the family is Catppuccin and the phone is in dark mode
+- **THEN** the app renders Catppuccin Mocha, and Catppuccin Latte once the phone switches to light mode
 
 #### Scenario: Picking Dracula
-- **WHEN** the user opens the Theme row and taps the Dracula row in the list
-- **THEN** every open screen, the terminal and the sheets switch to the Dracula palette, the choice is restored on the next launch, and system alerts come up dark
+- **WHEN** the phone is in dark mode and the user opens the Theme row and taps the Dracula row in the list
+- **THEN** every open screen, the terminal and the sheets switch to the Dracula palette, the choice is restored on the next launch, and system alerts keep following the phone
 
 #### Scenario: Live switch
 - **WHEN** the resolved theme changes while a conversation and its terminal are open
 - **THEN** both re-render with the new palette, including the xterm.js colors, without reopening them
 
 #### Scenario: Comparing themes before closing
-- **WHEN** the user taps Light and then Dracula inside the open theme list without tapping Done
-- **THEN** the app renders Light and then Dracula in turn, and the check mark follows the last tapped row
+- **WHEN** the user taps Catppuccin and then Dracula inside the open theme list without tapping Done
+- **THEN** the app renders Catppuccin and then Dracula in turn, and the check mark follows the last tapped row
 
 #### Scenario: Theme row label
-- **WHEN** the resolved theme is Catppuccin Mocha
-- **THEN** the Appearance card's Theme row reads "Theme · Catppuccin Mocha"
+- **WHEN** the family is Catppuccin and the phone is in dark mode
+- **THEN** the Appearance card's Theme row reads "Theme · Catppuccin" with "Mocha now · follows the system" under it
+
+#### Scenario: Choice saved by an earlier version
+- **WHEN** an earlier version saved the Dark theme and the app starts with the phone in light mode
+- **THEN** the family is Remote Harness and the app renders the Light theme
 
 ### Requirement: Agent colors
 The app SHALL define fixed colors for the agents, independent of the theme: Claude Code `#D97757`, Codex `#2FBF8F`, Gemini `#E3729E`, Kimi `#5B9BF5`, Qwen `#8C6CF5`. Model providers (OpenRouter) SHALL be shown with a neutral outline and MUST NOT get a color of their own. Agents and providers with an icon registered (`src/ui/agent-icons/`) SHALL show that icon in the agent badge (drawn in the agent's color) or the provider chip (drawn in the chip's neutral color) instead of the agent badge's two-letter code; an agent or provider without a registered icon MUST keep the two-letter code / text-only chip, so a future agent id never goes unrepresented. Claude Code's icon SHALL be the spark glyph Claude Code shows in the terminal, drawn from the same path as the landing's Claude mark (`apps/web/src/agent-marks.ts`). Gemini's icon SHALL be a neutral placeholder (a square), like the Codex, Kimi and Qwen ones, not Google's mark.
@@ -393,18 +401,18 @@ The session list SHALL always be the first screen of the app's main stack, inclu
 - **THEN** the terminal shows the back button, not ☰
 
 ### Requirement: App icon follows the theme
-The app SHALL offer one alternate app icon per theme (Dark, Light, Dracula, Catppuccin Mocha, Catppuccin Latte — the same flat, glow-free artwork as "App icon"), selectable independently of the in-app theme through a device-only preference: **Original** (default; the default icon, whatever the theme), **Match theme** (the home-screen icon follows the theme the user picked in Appearance and switches when that choice changes; with the theme set to System it keeps the original icon, so the phone's light/dark switch never changes the icon nor shows the icon alert), or one specific theme's icon (**Custom**). Settings → App icon SHALL show an App icon row naming the current choice, opening a modal with a scrollable list of every choice (Match theme first, then Original and one per theme), each row showing a preview of the icon it applies and a check mark on the selected one; "Match theme"'s row previews the icon the picked theme gives it (the original one with System) and says that it follows the theme picked in Appearance. On iOS the icon SHALL change as soon as the preference or the picked theme changes (the OS shows its own confirmation alert on every change, so the app MUST NOT change it on a timer or any other repeated trigger). The app MUST NOT change the icon before both the saved theme and the saved app icon preference have been read at launch, and MUST NOT ask again for the icon it already asked for in the same launch; opening the app with an unchanged preference and theme MUST NOT change the icon. On Android the change SHALL be deferred until the user leaves the app on purpose (Home or Recents), since switching the active launcher activity removes the app's task: a permission dialog, the camera, a picker or a link the app opens MUST NOT apply it, nor turning the screen off. Whichever icon is active, the app SHALL keep opening every `remoteharness://` and `claude-remote://` link (pairing QR codes, notification taps). Devices that do not support alternate icons SHALL keep the default icon regardless of the preference.
+The app SHALL offer one alternate app icon per theme (Dark, Light, Dracula, Catppuccin Mocha, Catppuccin Latte — the same flat, glow-free artwork as "App icon"), selectable independently of the in-app theme through a device-only preference: **Original** (default; the default icon, whatever the theme), **Match theme** (the home-screen icon follows the theme family the user picked in Appearance and switches when that choice changes: Remote Harness keeps the original icon, which has its own light, dark and tinted variants, Catppuccin gives the Catppuccin Mocha icon and Dracula the Dracula icon, so the phone's light/dark switch never changes the icon nor shows the icon alert), or one specific theme's icon (**Custom**). Settings → App icon SHALL show an App icon row naming the current choice, opening a modal with a scrollable list of every choice (Match theme first, then Original and one per theme), each row showing a preview of the icon it applies and a check mark on the selected one; "Match theme"'s row previews the icon the picked family gives it (the original one with Remote Harness) and says that it follows the theme picked in Appearance. On iOS the icon SHALL change as soon as the preference or the picked theme changes (the OS shows its own confirmation alert on every change, so the app MUST NOT change it on a timer or any other repeated trigger). The app MUST NOT change the icon before both the saved theme and the saved app icon preference have been read at launch, and MUST NOT ask again for the icon it already asked for in the same launch; opening the app with an unchanged preference and theme MUST NOT change the icon. On Android the change SHALL be deferred until the user leaves the app on purpose (Home or Recents), since switching the active launcher activity removes the app's task: a permission dialog, the camera, a picker or a link the app opens MUST NOT apply it, nor turning the screen off. Whichever icon is active, the app SHALL keep opening every `remoteharness://` and `claude-remote://` link (pairing QR codes, notification taps). Devices that do not support alternate icons SHALL keep the default icon regardless of the preference.
 
 #### Scenario: Default behavior
 - **WHEN** the app is installed and the user has not changed Settings → App icon
 - **THEN** the preference is "Original" and the home-screen icon is the default icon, in its light, dark or tinted variant
 
 #### Scenario: System appearance switches
-- **WHEN** the theme is System, the preference is "Match theme" and the iPhone switches from light to dark
+- **WHEN** the preference is "Match theme" and the iPhone switches from light to dark, whatever the family
 - **THEN** the app icon does not change and iOS shows no icon alert
 
 #### Scenario: Switching theme with Match theme
-- **WHEN** the preference is "Match theme" and the user switches the app's theme to Catppuccin Mocha
+- **WHEN** the preference is "Match theme" and the user switches the app's theme to Catppuccin
 - **THEN** the home-screen icon becomes the Catppuccin Mocha icon (on iOS right away with the system confirmation; on Android once the user leaves the app)
 
 #### Scenario: Original regardless of theme

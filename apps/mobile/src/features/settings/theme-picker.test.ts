@@ -1,34 +1,34 @@
 import { describe, expect, test } from 'vitest'
 import { createI18n } from '@/core/i18n/create'
-import { themeRowLabel, themeRows } from './theme-picker'
+import { themeRowDetail, themeRowLabel, themeRows } from './theme-picker'
 
 const en = createI18n('en-US').t
+const pt = createI18n('pt-BR').t
 
-describe('themeRows', () => {
-  test('System resolves its tag from the system scheme and leads the list', () => {
-    const rows = themeRows('system', 'light', en)
-    expect(rows[0]).toEqual({ choice: 'system', label: 'System', tag: 'Light', selected: true })
-    expect(rows.map((r) => r.choice)).toEqual(['system', 'dark', 'light', 'dracula', 'mocha', 'latte'])
+describe('themeRows (#667)', () => {
+  test('one row per family, each naming its two halves', () => {
+    expect(themeRows('remoteHarness', en)).toEqual([
+      { family: 'remoteHarness', label: 'Remote Harness', halves: 'Dark · Light', selected: true },
+      { family: 'catppuccin', label: 'Catppuccin', halves: 'Mocha · Latte', selected: false },
+      { family: 'dracula', label: 'Dracula', halves: 'Dracula · Light', selected: false },
+    ])
   })
 
-  test('System resolves to Dark in dark mode', () => {
-    expect(themeRows('system', 'dark', en)[0]).toMatchObject({ tag: 'Dark' })
-  })
-
-  test('marks the explicit preference as selected, not System', () => {
-    const rows = themeRows('dracula', 'light', en)
-    expect(rows.find((r) => r.choice === 'system')?.selected).toBe(false)
-    expect(rows.find((r) => r.choice === 'dracula')).toMatchObject({
-      label: 'Dracula',
-      tag: 'Dark',
-      selected: true,
-    })
+  test('marks the saved family', () => {
+    expect(
+      themeRows('catppuccin', pt)
+        .filter((row) => row.selected)
+        .map((row) => row.family),
+    ).toEqual(['catppuccin'])
+    expect(themeRows('remoteHarness', pt)[0]?.halves).toBe('Escuro · Claro')
   })
 })
 
-describe('themeRowLabel', () => {
-  test('names the resolved theme', () => {
-    expect(themeRowLabel('mocha', 'light', en)).toBe('Theme · Catppuccin Mocha')
-    expect(themeRowLabel('system', 'dark', en)).toBe('Theme · Dark')
+describe('themeRowLabel and themeRowDetail', () => {
+  test('the row names the family, the line under it the half on screen', () => {
+    expect(themeRowLabel('catppuccin', en)).toBe('Theme · Catppuccin')
+    expect(themeRowDetail('catppuccin', 'dark', en)).toBe('Mocha now · follows the system')
+    expect(themeRowDetail('catppuccin', 'light', en)).toBe('Latte now · follows the system')
+    expect(themeRowDetail('dracula', 'light', pt)).toBe('Claro agora · segue o sistema')
   })
 })

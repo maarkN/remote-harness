@@ -91,7 +91,6 @@ function SessionsWidgetLayout(snapshot: Partial<WidgetSnapshot>, environment: Wi
   const textMuted = palette ? palette.textMuted : light ? '#66635F' : '#989592'
   const accent = palette ? palette.accent : light ? '#925B09' : '#E8A33D'
   const success = palette ? palette.success : light ? '#336E2E' : '#7FB069'
-  const warning = palette ? palette.warning : light ? '#7C5D0A' : '#F3DC7A'
   const labels = props.labels ?? null
   const waiting = props.waiting ?? 0
   const running = props.running ?? 0
@@ -106,7 +105,8 @@ function SessionsWidgetLayout(snapshot: Partial<WidgetSnapshot>, environment: Wi
   const clear = containerBackground('clear', 'widget')
 
   const stateColor = (state: string) =>
-    state === 'pending' || state === 'waiting' ? warning : state === 'running' ? accent : textMuted
+    // The accent only for what waits for the user; running in the text color (#667).
+    state === 'pending' || state === 'waiting' ? accent : state === 'running' ? text : textMuted
   const counts = labels ? `${waiting} ${labels.waiting} · ${running} ${labels.running}` : '—'
   const limitParts = labels
     ? [
@@ -206,8 +206,8 @@ function SessionsWidgetLayout(snapshot: Partial<WidgetSnapshot>, environment: Wi
         {header}
         <Spacer />
         <HStack spacing={14}>
-          {count(waiting, labels.waiting, waiting > 0 ? warning : textMuted)}
-          {count(running, labels.running, running > 0 ? accent : textMuted)}
+          {count(waiting, labels.waiting, waiting > 0 ? accent : textMuted)}
+          {count(running, labels.running, running > 0 ? text : textMuted)}
         </HStack>
         <Spacer />
         {limitLine ? small(limitLine, textMuted) : null}
@@ -253,7 +253,7 @@ function SessionsWidgetLayout(snapshot: Partial<WidgetSnapshot>, environment: Wi
       spacing={4}
       modifiers={[
         padding({ horizontal: 10, vertical: 6 }),
-        strokeBorder({ content: warning, style: { lineWidth: 1 }, shape: 'roundedRectangle' }),
+        strokeBorder({ content: accent, style: { lineWidth: 1 }, shape: 'roundedRectangle' }),
       ]}
     >
       <Text modifiers={[font({ size: 13, weight: 'semibold' }), foregroundStyle(text), lineLimit(1)]}>
@@ -262,7 +262,7 @@ function SessionsWidgetLayout(snapshot: Partial<WidgetSnapshot>, environment: Wi
       <Text
         modifiers={[
           font({ size: 13, design: 'monospaced' }),
-          foregroundStyle(warning),
+          foregroundStyle(accent),
           lineLimit(1),
           truncationMode('middle'),
         ]}

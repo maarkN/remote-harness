@@ -1,6 +1,7 @@
 // Straight from `palettes.ts`, not the `@/core/theme` barrel: that barrel pulls in React Native
 // (ThemeProvider), which Vitest cannot parse (Flow syntax) — this module stays plain-TS testable.
 import { THEME_NAMES, type ThemeName } from '@/core/theme/palettes'
+import type { ThemeFamily } from '@/core/theme/resolve'
 
 /**
  * Device event Android's `MainActivity` emits when the user leaves the app on purpose (Home, Recents),
@@ -30,29 +31,31 @@ const ICON_NAMES: Record<ThemeName, string> = {
 }
 
 /**
- * The native icon name a preference resolves to, given the currently resolved theme; `null` means
- * the default icon ("Original"), passed to `resetAppIcon`/`setAlternateAppIcon(null)`. "Match theme"
- * follows only a theme the user picked: with the System theme (`followsSystem`) it keeps the
- * original icon, which has its own light, dark and tinted variants, so the phone's light/dark switch
- * never changes the icon nor shows iOS's icon alert (#665).
+ * The icon "Match theme" gives each theme family (#667): one icon per family, never per half, so the
+ * phone's light/dark switch never changes the icon nor shows iOS's icon alert (#665). Remote Harness
+ * keeps the original icon, which has its own light, dark and tinted variants.
  */
-export function resolveAppIconName(
-  preference: AppIconPreference,
-  resolvedTheme: ThemeName,
-  followsSystem = false,
-): string | null {
-  if (preference === 'original') return null
-  if (preference === 'matchTheme') return followsSystem ? null : ICON_NAMES[resolvedTheme]
-  return ICON_NAMES[preference]
+export const FAMILY_ICONS: Record<ThemeFamily, 'original' | ThemeName> = {
+  remoteHarness: 'original',
+  catppuccin: 'mocha',
+  dracula: 'dracula',
+}
+
+/**
+ * The native icon name a preference resolves to for the picked family; `null` means the default
+ * icon ("Original"), passed to `resetAppIcon`/`setAlternateAppIcon(null)`.
+ */
+export function resolveAppIconName(preference: AppIconPreference, family: ThemeFamily): string | null {
+  const choice = preference === 'matchTheme' ? FAMILY_ICONS[family] : preference
+  return choice === 'original' ? null : ICON_NAMES[choice]
 }
 
 export type IconApplyInput = {
   /** Both saved preferences (theme and app icon) have been read; before that they are defaults. */
   restored: boolean
   preference: AppIconPreference
-  resolvedTheme: ThemeName
-  /** The theme follows the phone's appearance (the System theme). */
-  followsSystem: boolean
+  /** The theme family picked in Appearance. */
+  family: ThemeFamily
   /** The icon the system shows now (`getAppIconName()`), `null` for the default icon. */
   current: string | null
   /** The icon this launch already asked for, `undefined` when none. */
@@ -66,7 +69,7 @@ export type IconApplyInput = {
  */
 export function iconToApply(input: IconApplyInput): string | null | undefined {
   if (!input.restored) return undefined
-  const target = resolveAppIconName(input.preference, input.resolvedTheme, input.followsSystem)
+  const target = resolveAppIconName(input.preference, input.family)
   if (target === input.current || target === input.requested) return undefined
   return target
 }

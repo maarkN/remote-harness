@@ -1,32 +1,38 @@
 import type { TFunction } from '@/core/i18n/create'
-import { type ColorScheme, THEME_NAMES, THEMES } from '@/core/theme/palettes'
-import { resolveThemeName, type ThemePreference } from '@/core/theme/resolve'
+import type { ColorScheme } from '@/core/theme/palettes'
+import { FAMILY_THEMES, resolveThemeName, THEME_FAMILIES, type ThemeFamily } from '@/core/theme/resolve'
 
-/** One row of the theme picker modal, in display order (System first). */
+/** One row of the theme picker modal (#667): a family, with the names of its dark and light halves. */
 export type ThemeRow = {
-  choice: ThemePreference
+  family: ThemeFamily
   label: string
-  tag: string
+  /** "Mocha · Latte". */
+  halves: string
   selected: boolean
 }
 
-const PICKER_CHOICES: readonly ThemePreference[] = ['system', ...THEME_NAMES]
-
-/** Rows for the picker modal: label, light/dark tag of the resolved theme, and the selected one. */
-export function themeRows(preference: ThemePreference, system: ColorScheme, t: TFunction): ThemeRow[] {
-  return PICKER_CHOICES.map((choice) => {
-    const resolved = resolveThemeName(choice, system)
-    return {
-      choice,
-      label: t(`settings.themes.${choice}`),
-      tag: t(`settings.themeTag.${THEMES[resolved].scheme}`),
-      selected: choice === preference,
-    }
-  })
+export function themeFamilyName(family: ThemeFamily, t: TFunction): string {
+  return t(`settings.themeFamilies.${family}`)
 }
 
-/** "Theme · Dracula": the Appearance card's select row label and accessibility label. */
-export function themeRowLabel(preference: ThemePreference, system: ColorScheme, t: TFunction): string {
-  const resolved = resolveThemeName(preference, system)
-  return t('settings.theme', { theme: t(`settings.themes.${resolved}`) })
+/** Rows for the picker modal, one per family, in display order. */
+export function themeRows(family: ThemeFamily, t: TFunction): ThemeRow[] {
+  return THEME_FAMILIES.map((choice) => ({
+    family: choice,
+    label: themeFamilyName(choice, t),
+    halves: [FAMILY_THEMES[choice].dark, FAMILY_THEMES[choice].light]
+      .map((name) => t(`settings.themeHalves.${name}`))
+      .join(' · '),
+    selected: choice === family,
+  }))
+}
+
+/** "Theme · Catppuccin": the Appearance card's select row label. */
+export function themeRowLabel(family: ThemeFamily, t: TFunction): string {
+  return t('settings.theme', { theme: themeFamilyName(family, t) })
+}
+
+/** "Mocha now · follows the system": the half on screen, under the row label. */
+export function themeRowDetail(family: ThemeFamily, system: ColorScheme, t: TFunction): string {
+  return t('settings.themeNow', { theme: t(`settings.themeHalves.${resolveThemeName(family, system)}`) })
 }

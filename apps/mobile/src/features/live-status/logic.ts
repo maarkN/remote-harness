@@ -8,7 +8,9 @@ import type {
 } from '@remote-harness/protocol'
 import { liveTurnDuration } from '@remote-harness/protocol'
 import type { TFunction } from '../../core/i18n/create'
-import { dark as darkTheme, light as lightTheme, type Palette } from '../../core/theme/palettes'
+import { type Palette, THEMES } from '../../core/theme/palettes'
+import { FAMILY_THEMES, type ThemeFamily } from '../../core/theme/resolve'
+import { themeVariant } from '../../core/theme/variants'
 
 /**
  * A finished turn stays on the lock screen this long, as "done" (same window as the daemon); a new
@@ -70,15 +72,17 @@ export function livePalette(theme: Palette): LivePalette {
 /** The live status colors for each system appearance (`palette` dark, `paletteLight` light). */
 export type LivePalettes = { palette: LivePalette; paletteLight: LivePalette }
 
+/** The theme the app draws with: the family and the system's contrast setting. */
+export type ThemeChoice = { family: ThemeFamily; highContrast: boolean }
+
 /**
- * The colors of the live status per system appearance (#663): the app's theme for the appearance it
- * belongs to, the default dark or light theme for the other, so the Lock Screen card fits both.
+ * The colors of the live status per system appearance (#663): the family's two halves (#667), so a
+ * Catppuccin user's Lock Screen card is Mocha in dark mode and Latte in light mode.
  */
-export function livePalettes(theme: Palette): LivePalettes {
-  return {
-    palette: livePalette(theme.scheme === 'dark' ? theme : darkTheme),
-    paletteLight: livePalette(theme.scheme === 'light' ? theme : lightTheme),
-  }
+export function livePalettes({ family, highContrast }: ThemeChoice): LivePalettes {
+  const half = (name: keyof (typeof FAMILY_THEMES)[ThemeFamily]) =>
+    livePalette(themeVariant(THEMES[FAMILY_THEMES[family][name]], highContrast, false))
+  return { palette: half('dark'), paletteLight: half('light') }
 }
 
 /** What the app knows about a live status besides the session itself. */
@@ -141,6 +145,8 @@ export function localLiveProps(
     changedAt: info.changedAt,
     endedAt: info.endedAt,
     glyphs: [],
+    // No steps of its own: the Dynamic Island shows the full mark until the daemon's updates (#667).
+    steps: 0,
     pending: null,
     hint: '',
     tasks: tasksLine(taskCounts(session), t),

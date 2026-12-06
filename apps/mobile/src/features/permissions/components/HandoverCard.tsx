@@ -33,15 +33,15 @@ export function HandoverCard({ request, onOpenTerminal }: Props) {
   return (
     <View style={styles.card}>
       <View style={styles.header}>
-        <SquareTerminal size={16} color={colors.warning} />
-        <Heading color="warning" style={styles.flex} numberOfLines={2}>
+        <SquareTerminal size={16} color={colors.accentText} />
+        <Heading color="accentText" style={styles.flex} numberOfLines={2}>
           {summary.title}
         </Heading>
         <Text size="xs" color="textMuted">
           {formatElapsed(elapsedMs)}
         </Text>
       </View>
-      <Text size="xs" weight="bold" color="warning">
+      <Text size="xs" weight="bold" color="accentText">
         {t('permissions.handover.label')}
       </Text>
       <ScrollView style={styles.detail} nestedScrollEnabled>
@@ -68,7 +68,7 @@ const useStyles = makeStyles((theme) => ({
     gap: space.xs,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: theme.colors.warning,
+    borderColor: theme.colors.accent,
     backgroundColor: theme.colors.surface,
   },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.sm },

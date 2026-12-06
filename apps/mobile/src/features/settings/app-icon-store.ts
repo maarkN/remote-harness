@@ -8,7 +8,7 @@ import * as SecureStore from 'expo-secure-store'
 import { useEffect, useRef } from 'react'
 import { DeviceEventEmitter, Platform } from 'react-native'
 import { create } from 'zustand'
-import { resolveThemeName, useThemeStore } from '@/core/theme'
+import { useThemeStore } from '@/core/theme'
 import { type AppIconPreference, iconToApply, isAppIconPreference, USER_LEAVE_HINT_EVENT } from './app-icon'
 
 const KEY = 'remote-harness.app-icon'
@@ -57,8 +57,7 @@ export function useApplyAppIcon(): void {
   const preference = useAppIconStore((s) => s.preference)
   const iconRestored = useAppIconStore((s) => s.restored)
   const themeRestored = useThemeStore((s) => s.restored)
-  const resolvedTheme = useThemeStore((s) => resolveThemeName(s.preference, s.system))
-  const followsSystem = useThemeStore((s) => s.preference === 'system')
+  const family = useThemeStore((s) => s.preference)
   const restored = iconRestored && themeRestored
   /** The icon this launch asked the system for. */
   const requested = useRef<string | null | undefined>(undefined)
@@ -69,8 +68,7 @@ export function useApplyAppIcon(): void {
     const next = iconToApply({
       restored,
       preference,
-      resolvedTheme,
-      followsSystem,
+      family,
       current: getAppIconName(),
       requested: requested.current,
     })
@@ -82,7 +80,7 @@ export function useApplyAppIcon(): void {
     if (next === undefined) return
     requested.current = next
     void applyIcon(next)
-  }, [restored, preference, resolvedTheme, followsSystem])
+  }, [restored, preference, family])
 
   useEffect(() => {
     if (Platform.OS !== 'android') return

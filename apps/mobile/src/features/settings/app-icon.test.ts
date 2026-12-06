@@ -5,8 +5,7 @@ describe('iconToApply', () => {
   const base: IconApplyInput = {
     restored: true,
     preference: 'matchTheme',
-    resolvedTheme: 'dark',
-    followsSystem: false,
+    family: 'dracula',
     current: 'Light',
     requested: undefined,
   }
@@ -19,51 +18,44 @@ describe('iconToApply', () => {
   })
 
   test('nothing when the icon already showing is the target (opening the app unchanged)', () => {
-    expect(iconToApply({ ...base, preference: 'dracula', current: 'Dracula' })).toBeUndefined()
+    expect(iconToApply({ ...base, preference: 'mocha', current: 'Mocha' })).toBeUndefined()
     expect(iconToApply({ ...base, preference: 'original', current: null })).toBeUndefined()
-    expect(iconToApply({ ...base, current: 'Dark' })).toBeUndefined()
+    expect(iconToApply({ ...base, current: 'Dracula' })).toBeUndefined()
   })
 
   test('the target when it differs from the current icon', () => {
-    expect(iconToApply(base)).toBe('Dark')
+    expect(iconToApply(base)).toBe('Dracula')
     expect(iconToApply({ ...base, preference: 'original' })).toBeNull()
-    expect(iconToApply({ ...base, preference: 'mocha' })).toBe('Mocha')
+    expect(iconToApply({ ...base, preference: 'latte' })).toBe('Latte')
   })
 
-  test('the phone switching light/dark never changes the icon with the System theme (#665)', () => {
-    const system = { ...base, followsSystem: true, current: null }
-    expect(iconToApply({ ...system, resolvedTheme: 'dark' })).toBeUndefined()
-    expect(iconToApply({ ...system, resolvedTheme: 'light' })).toBeUndefined()
-    // An alternate icon left from before goes back to the original once.
-    expect(iconToApply({ ...system, current: 'Light' })).toBeNull()
+  test('Remote Harness keeps the original icon; an alternate one left from before goes back once (#665)', () => {
+    expect(iconToApply({ ...base, family: 'remoteHarness', current: null })).toBeUndefined()
+    expect(iconToApply({ ...base, family: 'remoteHarness', current: 'Light' })).toBeNull()
   })
 
   test('never asks twice for the same icon in one launch', () => {
-    expect(iconToApply({ ...base, requested: 'Dark' })).toBeUndefined()
+    expect(iconToApply({ ...base, requested: 'Dracula' })).toBeUndefined()
     expect(iconToApply({ ...base, preference: 'original', requested: null })).toBeUndefined()
-    expect(iconToApply({ ...base, preference: 'latte', requested: 'Dark' })).toBe('Latte')
+    expect(iconToApply({ ...base, preference: 'latte', requested: 'Dracula' })).toBe('Latte')
   })
 })
 
-describe('resolveAppIconName', () => {
-  test('original is always the default icon, whatever the theme', () => {
+describe('resolveAppIconName (#667)', () => {
+  test('original is always the default icon, whatever the family', () => {
     expect(resolveAppIconName('original', 'dracula')).toBeNull()
-    expect(resolveAppIconName('original', 'dark')).toBeNull()
+    expect(resolveAppIconName('original', 'catppuccin')).toBeNull()
   })
 
-  test('matchTheme resolves to the current theme', () => {
-    expect(resolveAppIconName('matchTheme', 'mocha')).toBe('Mocha')
-    expect(resolveAppIconName('matchTheme', 'latte')).toBe('Latte')
+  test('matchTheme gives one icon per family, never one per half', () => {
+    expect(resolveAppIconName('matchTheme', 'remoteHarness')).toBeNull()
+    expect(resolveAppIconName('matchTheme', 'catppuccin')).toBe('Mocha')
+    expect(resolveAppIconName('matchTheme', 'dracula')).toBe('Dracula')
   })
 
-  test('matchTheme with the System theme keeps the original icon (#665)', () => {
-    expect(resolveAppIconName('matchTheme', 'dark', true)).toBeNull()
-    expect(resolveAppIconName('matchTheme', 'light', true)).toBeNull()
-    expect(resolveAppIconName('dracula', 'light', true)).toBe('Dracula')
-  })
-
-  test('a specific theme choice ignores the current theme', () => {
-    expect(resolveAppIconName('dracula', 'light')).toBe('Dracula')
+  test('a specific icon ignores the family', () => {
+    expect(resolveAppIconName('latte', 'dracula')).toBe('Latte')
+    expect(resolveAppIconName('light', 'catppuccin')).toBe('Light')
   })
 })
 

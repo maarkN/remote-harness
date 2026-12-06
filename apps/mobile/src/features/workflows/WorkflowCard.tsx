@@ -29,7 +29,7 @@ const NO_AGENTS: SubagentInfo[] = []
 
 const PHASE_COLORS: Record<PhaseState, TextColorName> = {
   pending: 'textMuted',
-  active: 'accentText',
+  active: 'text',
   done: 'success',
   failed: 'danger',
 }
@@ -173,7 +173,7 @@ const useStyles = makeStyles((theme) => ({
     backgroundColor: theme.colors.surface,
     overflow: 'hidden',
   },
-  live: { borderColor: theme.colors.accent },
+  live: { borderColor: theme.colors.textMuted },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm },
   body: { paddingHorizontal: space.sm, paddingBottom: space.sm, gap: space.md },
 }))

@@ -1181,8 +1181,8 @@ const enUS = {
     sharedCheckout: 'shared checkout ({{count}})',
     branch: 'Branch {{branch}}',
     states: {
-      running: 'running',
-      waiting: 'waiting',
+      running: 'working',
+      waiting: 'waiting for you',
       idle: 'idle',
       ended: 'ended',
     },
@@ -1402,17 +1402,25 @@ const enUS = {
     theme: 'Theme · {{theme}}',
     themeTitle: 'Theme',
     themes: {
-      system: 'System',
       dark: 'Dark',
       light: 'Light',
       dracula: 'Dracula',
       mocha: 'Catppuccin Mocha',
       latte: 'Catppuccin Latte',
     },
-    themeTag: {
+    themeFamilies: {
+      remoteHarness: 'Remote Harness',
+      catppuccin: 'Catppuccin',
+      dracula: 'Dracula',
+    },
+    themeHalves: {
       dark: 'Dark',
       light: 'Light',
+      dracula: 'Dracula',
+      mocha: 'Mocha',
+      latte: 'Latte',
     },
+    themeNow: '{{theme}} now · follows the system',
     appIcon: {
       title: 'App Icon',
       row: 'App icon · {{icon}}',

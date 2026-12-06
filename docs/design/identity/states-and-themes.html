@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Âmbar e pares de temas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Proposta do #667: o acento de cada tema marca só "precisa de você"; os temas viram pares que seguem
+     o claro/escuro do sistema. As cores dos mocks são as de apps/mobile/src/core/theme/palettes.ts. */
+  .k-dark { --k-bg:#0D0D0D; --k-surface:#161616; --k-raised:#1E1D1C; --k-border:#2A2A2A; --k-strong:#3A3836; --k-fg:#E8E6E3; --k-muted:#989592; --k-dim:#6C6762; --k-accent:#E8A33D; --k-accent-fg:#E8A33D; --k-ink:#1A1206; --k-accent-soft:#E8A33D29; --k-success:#7FB069; --k-success-soft:#7FB06926; --k-warning:#F3DC7A; --k-warning-soft:#F3DC7A26; --k-info:#61AFEF; }
+  .k-light { --k-bg:#F3F3F1; --k-surface:#FFFFFF; --k-raised:#F8F8F6; --k-border:#E1E0DC; --k-strong:#CBC9C4; --k-fg:#1B1A19; --k-muted:#66635F; --k-dim:#8F8C86; --k-accent:#E8A33D; --k-accent-fg:#925B09; --k-ink:#1A1206; --k-accent-soft:#E8A33D2E; --k-success:#336E2E; --k-success-soft:#336E2E24; --k-warning:#7C5D0A; --k-warning-soft:#7C5D0A24; --k-info:#245FBB; }
+  .k-dracula { --k-bg:#282A36; --k-surface:#21222C; --k-raised:#343746; --k-border:#44475A; --k-strong:#6272A4; --k-fg:#F8F8F2; --k-muted:#A4A8C2; --k-dim:#7180AD; --k-accent:#BD93F9; --k-accent-fg:#C19AF9; --k-ink:#1C1526; --k-accent-soft:#BD93F92E; --k-success:#50FA7B; --k-success-soft:#50FA7B24; --k-warning:#F1FA8C; --k-warning-soft:#F1FA8C24; --k-info:#8BE9FD; }
+  .k-mocha { --k-bg:#1E1E2E; --k-surface:#181825; --k-raised:#313244; --k-border:#313244; --k-strong:#45475A; --k-fg:#CDD6F4; --k-muted:#A6ADC8; --k-dim:#767B91; --k-accent:#FAB387; --k-accent-fg:#FAB387; --k-ink:#1E1E2E; --k-accent-soft:#FAB3872E; --k-success:#A6E3A1; --k-success-soft:#A6E3A124; --k-warning:#F9E2AF; --k-warning-soft:#F9E2AF24; --k-info:#89B4FA; }
+  .k-latte { --k-bg:#E6E9EF; --k-surface:#EFF1F5; --k-raised:#FFFFFF; --k-border:#CCD0DA; --k-strong:#BCC0CC; --k-fg:#4C4F69; --k-muted:#616377; --k-dim:#80859A; --k-accent:#FE640B; --k-accent-fg:#A33E00; --k-ink:#1E1E2E; --k-accent-soft:#FE640B24; --k-success:#2A691C; --k-success-soft:#2A691C24; --k-warning:#815211; --k-warning-soft:#81521124; --k-info:#0A4ED6; }
+
+  .ic { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .toggle { font: inherit; font-size: 12px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--fg); cursor: pointer; }
+  .toggle[aria-pressed="true"] { border-color: var(--fg); background: var(--raised); }
+  .toggle:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  body.nocolor .demo { filter: grayscale(1); }
+  body.still .spin, .still-always .spin { animation: none; }
+
+  /* Pílula de estado da sessão. */
+  .st { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 7px; border-radius: 999px; font-size: 12px; font-weight: 500; white-space: nowrap; line-height: 1.5; }
+  .st .ic { font-size: 13px; }
+  .st.need { background: var(--k-accent-soft); color: var(--k-accent-fg); }
+  .st.need .ic { color: var(--k-accent-fg); stroke-width: 2.4; }
+  .st.run { background: var(--k-raised); color: var(--k-muted); box-shadow: inset 0 0 0 1px var(--k-border); }
+  .st.run .ic { color: var(--k-fg); }
+  .st.idle { background: var(--k-success-soft); color: var(--k-success); }
+  .st.end { background: transparent; color: var(--k-muted); box-shadow: inset 0 0 0 1px var(--k-strong); }
+  .st.old-run { background: var(--k-accent-soft); color: var(--k-accent-fg); }
+  .st.old-wait { background: var(--k-warning-soft); color: var(--k-warning); }
+  .st.old-run::before, .st.old-wait::before { content: ""; width: 6px; height: 6px; border-radius: 3px; background: currentColor; }
+  .spin { animation: spin 1.1s linear infinite; transform-origin: 50% 50%; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+
+  /* Paletas lado a lado. */
+  .palettes { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  .pal { background: var(--k-bg); color: var(--k-fg); border: 1px solid var(--k-border); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+  .pal h4 { margin: 0; font-size: 12px; color: var(--k-muted); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  .pal .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .states { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .states th, .states td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .states th { color: var(--muted); font-weight: 600; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+  .states td { color: var(--muted); }
+  .states td:first-child { white-space: nowrap; }
+  .tbl { overflow-x: auto; min-width: 0; max-width: 100%; }
+  .sec > * { min-width: 0; }
+
+  /* Mock de tela: uma lista com cabeçalho, sem moldura de aparelho, para caber num celular. */
+  .mocks { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-start; }
+  .mock { width: 100%; max-width: 340px; background: var(--k-bg); color: var(--k-fg); border: 1px solid var(--k-border); border-radius: 22px; padding: 14px 12px 16px; display: flex; flex-direction: column; gap: 9px; font-size: 13px; line-height: 1.4; }
+  .mock .bar { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 2px; }
+  .mock .bar b { font-size: 20px; }
+  .mock .bar span { color: var(--k-muted); font-size: 12px; }
+  .row { background: var(--k-surface); border: 1px solid var(--k-border); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .row.need { border-color: var(--k-accent); }
+  .row.sel { background: var(--k-raised); border-color: var(--k-muted); }
+  .row.sel.need { border-color: var(--k-accent); }
+  .row.focus { box-shadow: 0 0 0 2px var(--k-fg); }
+  .row .t { display: flex; gap: 8px; align-items: center; font-weight: 700; min-width: 0; }
+  .row .t .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .t .ago { margin: 0; color: var(--k-muted); font-weight: 400; font-size: 12px; }
+  .row .p { color: var(--k-muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .m { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--k-muted); }
+  .row .m .ic { font-size: 12px; }
+  .row .ask { font-size: 12px; color: var(--k-fg); }
+  .row .ask code { background: var(--k-raised); color: var(--k-fg); }
+  .ag { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 5px; font-size: 9.5px; font-weight: 700; color: #0d0d0d; flex: none; background: var(--claude); }
+  .ag.codex { background: var(--codex); }
+
+  /* Superfícies do sistema. */
+  .surfaces { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .island { width: 100%; max-width: 250px; height: 37px; border-radius: 19px; background: #000; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; color: #fff; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .island .l { display: flex; align-items: center; gap: 6px; }
+  .island .ic { font-size: 15px; }
+  .la { background: var(--k-bg); color: var(--k-fg); border: 1.5px solid var(--k-border); border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 340px; }
+  .la.need { border-color: var(--k-accent); }
+  .la .h { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .la .h .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .la .s { color: var(--k-muted); font-size: 12px; }
+  .widget { background: var(--k-bg); color: var(--k-fg); border-radius: 20px; padding: 14px; width: 170px; height: 170px; display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--k-border); }
+  .widget .c { display: flex; align-items: baseline; gap: 6px; font-size: 12px; color: var(--k-muted); }
+  .widget .c b { font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .widget .c.need b { color: var(--k-accent-fg); }
+  .widget .c.run b { color: var(--k-fg); }
+  .pairrow { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
+
+  /* Onde o âmbar fica e de onde sai. */
+  .split { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  .split ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 13px; }
+  .split li b { color: var(--fg); font-weight: 600; }
+
+  /* Ajustes → Aparência. */
+  .settings .grp { background: var(--k-surface); border: 1px solid var(--k-border); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+  .settings .lbl { font-size: 11px; color: var(--k-muted); letter-spacing: .08em; text-transform: uppercase; padding: 0 4px; }
+  .settings .line { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .settings .line .grow { flex: 1; }
+  .settings .sub { color: var(--k-muted); font-size: 12px; font-weight: 400; }
+  .sheet-m { background: var(--k-surface); border: 1px solid var(--k-border); border-radius: 18px; padding: 14px 10px; display: flex; flex-direction: column; gap: 4px; }
+  .sheet-m .hd { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 6px; }
+  .sheet-m .hd b { font-size: 16px; }
+  .sheet-m .hd span { color: var(--k-accent-fg); font-weight: 700; font-size: 13px; }
+  .fam { display: flex; align-items: center; gap: 12px; padding: 8px 6px; border-radius: 10px; }
+  .fam.on { background: var(--k-raised); }
+  .fam .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .fam .txt small { color: var(--k-muted); font-size: 12px; }
+  .fam .tick { color: var(--k-accent-fg); font-size: 18px; }
+  .sw { width: 72px; height: 40px; border-radius: 8px; overflow: hidden; display: flex; flex: none; border: 1px solid var(--k-border); }
+  .sw > i { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 0 6px; }
+  .sw > i > u { display: block; height: 5px; border-radius: 2px; }
+  .sw > i > u:nth-child(1) { width: 40%; background: var(--sa); }
+  .sw > i > u:nth-child(2) { width: 75%; background: var(--sf); }
+  .sw > i > u:nth-child(3) { width: 55%; background: var(--ss); }
+  .sw .d-dark { background:#0D0D0D; --sa:#E8A33D; --sf:#E8E6E3; --ss:#3A3836; }
+  .sw .d-light { background:#F3F3F1; --sa:#E8A33D; --sf:#1B1A19; --ss:#CBC9C4; }
+  .sw .d-dracula { background:#282A36; --sa:#BD93F9; --sf:#F8F8F2; --ss:#6272A4; }
+  .sw .d-mocha { background:#1E1E2E; --sa:#FAB387; --sf:#CDD6F4; --ss:#45475A; }
+  .sw .d-latte { background:#E6E9EF; --sa:#FE640B; --sf:#4C4F69; --ss:#BCC0CC; }
+
+  .ask-list { display: grid; gap: 12px; }
+  .ask-item { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+  .ask-item h3 { display: flex; gap: 10px; align-items: baseline; }
+  .ask-item h3 .q { color: var(--accent); font-size: 12px; font-weight: 700; flex: none; }
+  .ask-item p { color: var(--muted); font-size: 13px; }
+  .ask-item .rec { color: var(--fg); font-size: 13px; }
+  /* Exemplo final: a marca com as ondas acendendo uma, duas, três. */
+  .sizes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 22px; padding: 18px; border-radius: 14px; border: 1px solid var(--border); background: var(--bg); }
+  .sizes.on-dark { background: #0D0D0D; }
+  .sz { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .sz figcaption { font-size: 11px; color: var(--muted); text-align: center; white-space: nowrap; }
+  .sig .a2 { animation: upd2 13.5s linear infinite; }
+  .sig .a3 { animation: upd3 13.5s linear infinite; }
+  .sig.loop .a2 { animation: sig2 1.8s linear infinite; }
+  .sig.loop .a3 { animation: sig3 1.8s linear infinite; }
+  .sig.loop.ghost .a2 { animation-name: sig2-ghost; }
+  .sig.loop.ghost .a3 { animation-name: sig3-ghost; }
+  @keyframes sig2 { 0%, 31% { opacity: 0; } 35%, 100% { opacity: 1; } }
+  @keyframes sig3 { 0%, 64% { opacity: 0; } 68%, 100% { opacity: 1; } }
+  @keyframes sig2-ghost { 0%, 31% { opacity: .18; } 35%, 100% { opacity: 1; } }
+  @keyframes sig3-ghost { 0%, 64% { opacity: .18; } 68%, 100% { opacity: 1; } }
+  @keyframes upd2 { 0%, 32.5% { opacity: 0; } 34%, 100% { opacity: 1; } }
+  @keyframes upd3 { 0%, 66% { opacity: 0; } 67.5%, 100% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .sig .a2, .sig .a3 { animation: none; } }
+  body.still .sig .a2, body.still .sig .a3 { animation: none; }
+  .mk-island { width: 21px; height: 18px; color: #fff; display: block; }
+  .islands { background: #0D0D0D; align-items: center; }
+  .island-min { width: 37px; height: 37px; border-radius: 19px; background: #000; display: grid; place-items: center; }
+  .mk-min { width: 20px; height: 17px; color: #fff; }
+  .island-exp { width: 100%; max-width: 360px; border-radius: 34px; background: #000; color: #fff; display: flex; align-items: center; gap: 12px; padding: 16px 20px; }
+  .island-exp .big { flex: none; display: grid; place-items: center; }
+  .mk-exp { width: 44px; height: 37px; color: #fff; }
+  .island-exp .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 13px; }
+  .island-exp .txt b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .island-exp .txt small { color: #A9A6A2; font-size: 12px; }
+  .island-exp .time { font-size: 15px; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-wait" viewBox="0 0 24 24">
+    <mask id="m-wait-glass"><rect width="24" height="24" fill="#fff"/><circle cx="17.5" cy="17.5" r="6.8" fill="#000"/></mask>
+    <g mask="url(#m-wait-glass)"><path d="M4 2.5h13"/><path d="M4 21.5h13"/><path d="M6 2.5v3.6a2 2 0 0 0 .6 1.4l3.9 4-3.9 4a2 2 0 0 0-.6 1.4v4.6"/><path d="M15 2.5v3.6a2 2 0 0 1-.6 1.4l-3.9 4 3.9 4a2 2 0 0 1 .6 1.4v4.6"/></g>
+    <mask id="m-wait-clock"><rect width="24" height="24" fill="#fff"/><path d="M17.5 14.9v2.9h2.2" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></mask>
+    <circle cx="17.5" cy="17.5" r="5.2" fill="currentColor" stroke="none" mask="url(#m-wait-clock)"/>
+  </symbol>
+  <symbol id="i-loader" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="m9 13 2 2 4-4"/></symbol>
+  <symbol id="i-check2" viewBox="0 0 24 24"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></symbol>
+  <symbol id="i-radio" viewBox="0 0 24 24"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <mask id="m-cur"><rect width="256" height="256" fill="#fff"/><path d="M47 99L81 128L47 157" fill="none" stroke="#000" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></mask>
+  <mask id="m-cur-bold"><rect width="256" height="256" fill="#fff"/><path d="M47 99L81 128L47 157" fill="none" stroke="#000" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/></mask>
+</svg>
+
+<nav class="nav"><div class="nav-in">
+  <a class="brand" href="index.html"><svg><use href="#rh-mark"/></svg>Remote Harness <small>· identidade</small></a>
+  <div class="links">
+    <a href="index.html">Visão geral</a><a href="icons.html">Ícones</a><a href="mobile.html">Mobile</a><a href="tablet.html">Tablet</a><a href="live.html">Live status</a><a class="cur" href="states-and-themes.html">Estados e temas</a><a href="tray.html">Tray</a><a href="landing.html">Landing</a>
+  </div>
+</div></nav>
+
+<div class="wrap">
+
+  <section class="sec">
+    <div class="sec-head">
+      <span class="eyebrow">#667 · proposta para confirmar</span>
+      <h1>Âmbar só para “precisa de você”</h1>
+      <p class="lead">Hoje o âmbar marca a sessão rodando, o botão principal, a seleção da lista e a marca, enquanto “aguardando”, o estado que dá razão ao app, usa outro amarelo. Na lista e na Ilha Dinâmica, trabalhando e esperando viram dois amarelos quase iguais. A proposta deixa o acento de cada tema para uma coisa: o que está esperando você. Rodando vira “trabalhando”, neutro com movimento, e os temas viram pares que seguem o claro/escuro do iPhone.</p>
+    </div>
+    <div class="controls">
+      <button class="toggle" id="t-nocolor" type="button" aria-pressed="false">Ver sem cor</button>
+      <button class="toggle" id="t-still" type="button" aria-pressed="false">Parar animação</button>
+    </div>
+    <p class="tiny">“Ver sem cor” tira a cor dos exemplos: os quatro estados continuam diferentes pela forma, pelo texto e pelo movimento. “Parar animação” mostra como fica com Reduzir Movimento ligado.</p>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <span class="eyebrow">Hoje</span>
+      <h2>Dois amarelos para estados opostos</h2>
+      <p>No tema Escuro: rodando em âmbar <code>#E8A33D</code>, aguardando em amarelo <code>#F3DC7A</code>. Só o tom muda, e no bloqueio de tela ou de relance não dá para separar.</p>
+    </div>
+    <div class="mocks demo">
+      <div class="mock k-dark">
+        <div class="row"><div class="t"><span class="ag">CC</span><span class="n">fix login redirect</span><span class="ago">2 min</span></div><div class="m"><span class="st old-run">rodando</span></div></div>
+        <div class="row" style="border-color: var(--k-warning)"><div class="t"><span class="ag codex">CX</span><span class="n">migrate billing tests</span><span class="ago">agora</span></div><div class="m"><span class="st old-wait">aguardando</span></div></div>
+      </div>
+      <div class="frame">
+        <div class="island" style="color:#E8A33D"><span class="l"><svg class="ic"><use href="#rh-mark-bold"/></svg></span><span>4:12</span></div>
+        <div class="island" style="color:#F3DC7A"><span class="l"><svg class="ic"><use href="#rh-mark-bold"/></svg></span><span>1</span></div>
+        <p class="cap">Ilha Dinâmica compacta hoje: <b>trabalhando</b> em cima, <b>esperando você</b> embaixo.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <span class="eyebrow">Proposta</span>
+      <h2>Os quatro estados</h2>
+      <p>Cada estado tem um ícone, um texto e um tratamento próprios; a cor reforça, não carrega o significado sozinha. Só “precisa de você” usa o acento do tema.</p>
+    </div>
+    <div class="tbl">
+      <table class="states">
+        <thead><tr><th>Estado</th><th>Exemplo (Escuro)</th><th>Forma</th><th>Cor</th><th>Movimento</th></tr></thead>
+        <tbody class="demo">
+          <tr class="k-dark"><td><b style="color:var(--fg)">Precisa de você</b><br>aguardando resposta, permissão, pergunta ou plano</td><td><span class="st need"><svg class="ic"><use href="#i-wait"/></svg>esperando você</span></td><td>Ampulheta com relógio, pílula cheia; a linha ganha borda no acento</td><td>Acento do tema (âmbar no Remote Harness)</td><td>Nenhum: chama atenção parado</td></tr>
+          <tr class="k-dark"><td><b style="color:var(--fg)">Trabalhando</b><br>o agente está executando</td><td><span class="st run"><svg class="ic spin"><use href="#i-loader"/></svg>trabalhando</span></td><td>Arco girando (o mesmo dos subagentes), pílula com contorno</td><td>Neutra: texto e superfície elevada</td><td>Gira; com Reduzir Movimento fica parado, ainda um arco. Na Ilha Dinâmica é a marca do app com as ondas (última seção)</td></tr>
+          <tr class="k-dark"><td><b style="color:var(--fg)">Parada</b><br>terminou e espera um novo prompt</td><td><span class="st idle"><svg class="ic"><use href="#i-check2"/></svg>parada</span></td><td>Check duplo: terminou e entregou</td><td>Sucesso (verde)</td><td>Nenhum</td></tr>
+          <tr class="k-dark"><td><b style="color:var(--fg)">Encerrada</b><br>sem painel no tmux</td><td><span class="st end"><svg class="ic"><use href="#i-folder"/></svg>encerrada</span></td><td>Pasta com check, pílula sem fundo: o trabalho foi guardado</td><td>Neutra apagada</td><td>Nenhum</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="palettes demo">
+      <div class="pal k-dark"><h4>Escuro</h4><div class="pills"><span class="st need"><svg class="ic"><use href="#i-wait"/></svg>esperando você</span><span class="st run"><svg class="ic spin"><use href="#i-loader"/></svg>trabalhando</span><span class="st idle"><svg class="ic"><use href="#i-check2"/></svg>parada</span><span class="st end"><svg class="ic"><use href="#i-folder"/></svg>encerrada</span></div></div>
+      <div class="pal k-light"><h4>Claro</h4><div class="pills"><span class="st need"><svg class="ic"><use href="#i-wait"/></svg>esperando você</span><span class="st run"><svg class="ic spin"><use href="#i-loader"/></svg>trabalhando</span><span class="st idle"><svg class="ic"><use href="#i-check2"/></svg>parada</span><span class="st end"><svg class="ic"><use href="#i-folder"/></svg>encerrada</span></div></div>
+      <div class="pal k-dracula"><h4>Dracula</h4><div class="pills"><span class="st need"><svg class="ic"><use href="#i-wait"/></svg>esperando você</span><span class="st run"><svg class="ic spin"><use href="#i-loader"/></svg>trabalhando</span><span class="st idle"><svg class="ic"><use href="#i-check2"/></svg>parada</span><span class="st end"><svg class="ic"><use href="#i-folder"/></svg>encerrada</span></div></div>
+      <div class="pal k-mocha"><h4>Mocha</h4><div class="pills"><span class="st need"><svg class="ic"><use href="#i-wait"/></svg>esperando você</span><span class="st run"><svg class="ic spin"><use href="#i-loader"/></svg>trabalhando</span><span class="st idle"><svg class="ic"><use href="#i-check2"/></svg>parada</span><span class="st end"><svg class="ic"><use href="#i-folder"/></svg>encerrada</span></div></div>
+      <div class="pal k-latte"><h4>Latte</h4><div class="pills"><span class="st need"><svg class="ic"><use href="#i-wait"/></svg>esperando você</span><span class="st run"><svg class="ic spin"><use href="#i-loader"/></svg>trabalhando</span><span class="st idle"><svg class="ic"><use href="#i-check2"/></svg>parada</span><span class="st end"><svg class="ic"><use href="#i-folder"/></svg>encerrada</span></div></div>
+    </div>
+    <p class="tiny">Os rótulos mudam: “aguardando” vira “esperando você” e “rodando” vira “trabalhando”, os mesmos textos do status ao vivo e do widget.</p>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <span class="eyebrow">Proposta</span>
+      <h2>Na lista</h2>
+      <p>O que espera você é a única linha com borda colorida. A seleção da coluna do iPad passa a ser neutra (fundo elevado e borda cinza), e o foco do teclado físico ganha um anel na cor do texto. Fixada, seguindo e rascunho deixam o âmbar e ficam em cinza.</p>
+    </div>
+    <div class="mocks demo">
+      <div class="mock k-dark">
+        <div class="bar"><b>Sessões</b><span>4 ativas</span></div>
+        <div class="row need"><div class="t"><span class="ag codex">CX</span><span class="n">migrate billing tests</span><span class="ago">agora</span></div><div class="p">~/work/billing · main</div><div class="ask">Bash quer rodar <code>pnpm test --filter billing</code></div><div class="m"><span class="st need"><svg class="ic"><use href="#i-wait"/></svg>esperando você</span></div></div>
+        <div class="row sel"><div class="t"><span class="ag">CC</span><span class="n">fix login redirect</span><span class="ago">2 min</span></div><div class="p">~/work/web · fix/login</div><div class="m"><span class="st run"><svg class="ic spin"><use href="#i-loader"/></svg>trabalhando</span><svg class="ic"><use href="#i-pin"/></svg><svg class="ic"><use href="#i-radio"/></svg></div></div>
+        <div class="row focus"><div class="t"><span class="ag">CC</span><span class="n">docs: pairing guide</span><span class="ago">5 min</span></div><div class="p">~/work/site · main</div><div class="m"><span class="st run"><svg class="ic spin"><use href="#i-loader"/></svg>trabalhando</span><span><svg class="ic"><use href="#i-pencil"/></svg> rascunho</span></div></div>
+        <div class="row"><div class="t"><span class="ag">CC</span><span class="n">release notes 1.4</span><span class="ago">1 h</span></div><div class="p">~/work/remote-harness · development</div><div class="m"><span class="st idle"><svg class="ic"><use href="#i-check2"/></svg>parada</span></div></div>
+        <div class="row"><div class="t"><span class="ag codex">CX</span><span class="n">spike: tray on Windows</span><span class="ago">ontem</span></div><div class="m"><span class="st end"><svg class="ic"><use href="#i-folder"/></svg>encerrada</span></div></div>
+      </div>
+      <div class="mock k-light">
+        <div class="bar"><b>Sessões</b><span>4 ativas</span></div>
+        <div class="row need sel"><div class="t"><span class="ag codex">CX</span><span class="n">migrate billing tests</span><span class="ago">agora</span></div><div class="p">~/work/billing · main</div><div class="ask">Bash quer rodar <code>pnpm test --filter billing</code></div><div class="m"><span class="st need"><svg class="ic"><use href="#i-wait"/></svg>esperando você</span></div></div>
+        <div class="row"><div class="t"><span class="ag">CC</span><span class="n">fix login redirect</span><span class="ago">2 min</span></div><div class="p">~/work/web · fix/login</div><div class="m"><span class="st run"><svg class="ic spin"><use href="#i-loader"/></svg>trabalhando</span><svg class="ic"><use href="#i-pin"/></svg></div></div>
+        <div class="row"><div class="t"><span class="ag">CC</span><span class="n">release notes 1.4</span><span class="ago">1 h</span></div><div class="p">~/work/remote-harness · development</div><div class="m"><span class="st idle"><svg class="ic"><use href="#i-check2"/></svg>parada</span></div></div>
+      </div>
+    </div>
+    <p class="cap">Escuro: a segunda linha está selecionada (iPad) e a terceira tem o foco do teclado. Claro: a linha que espera você também está selecionada, com fundo elevado e a borda do acento. O título da lista fica sem a marca deslizante (decisão 3 abaixo).</p>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <span class="eyebrow">Proposta</span>
+      <h2>Fora do app</h2>
+      <p>A Ilha Dinâmica, o Live Activity e o widget seguem a mesma regra: o acento aparece só quando alguma sessão espera você. Trabalhando usa, só na Ilha Dinâmica, a marca do app com as ondas; no Live Activity da tela bloqueada o arco fica parado, porque o iOS não anima em loop ali, e o cronômetro corre.</p>
+    </div>
+    <div class="surfaces demo">
+      <div class="frame">
+        <div class="island"><span class="l"><svg class="mk-island sig" viewBox="22 37 214 182" aria-hidden="true"><rect x="26" y="60" width="76" height="136" rx="15" fill="currentColor" mask="url(#m-cur-bold)"/><g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round"><path class="a1" d="M129.6 104.9A36 36 0 0 1 129.6 151.1"/><path class="a2" d="M160.2 79.1A76 76 0 0 1 160.2 176.9"/><path class="a3" d="M190.9 53.4A116 116 0 0 1 190.9 202.6"/></g></svg></span><span>4:12</span></div>
+        <div class="island" style="color:#E8A33D"><span class="l"><svg class="ic"><use href="#i-wait"/></svg></span><span>1</span></div>
+        <p class="cap">Ilha Dinâmica compacta: <b>trabalhando</b> em branco com a marca e as ondas, e o cronômetro; <b>esperando você</b> em âmbar com a ampulheta e quantas esperam.</p>
+      </div>
+      <div class="frame">
+        <div class="la k-dark still-always"><div class="h"><span class="ag">CC</span><span class="n">fix login redirect</span><span class="st run"><svg class="ic spin"><use href="#i-loader"/></svg>trabalhando</span></div><div class="s">Editando auth.ts · 4:12</div></div>
+        <div class="la need k-dark"><div class="h"><span class="ag codex">CX</span><span class="n">migrate billing tests</span><span class="st need"><svg class="ic"><use href="#i-wait"/></svg>esperando você</span></div><div class="s">Bash pede permissão</div></div>
+        <p class="cap">Live Activity na tela bloqueada: a borda no acento só quando espera você; o arco de trabalhando fica parado.</p>
+      </div>
+      <div class="frame">
+        <div class="pairrow">
+          <div class="widget k-dark"><div class="c need"><b>1</b>esperando você</div><div class="c run"><b>2</b>trabalhando</div><div class="c"><b>3</b>paradas</div></div>
+          <div class="widget k-light"><div class="c need"><b>1</b>esperando você</div><div class="c run"><b>2</b>trabalhando</div><div class="c"><b>3</b>paradas</div></div>
+        </div>
+        <p class="cap">Widget: só a contagem do que espera você no acento.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <span class="eyebrow">Proposta</span>
+      <h2>Onde o acento fica e de onde sai</h2>
+      <p>Um único significado de estado: “é a sua vez”. O botão principal continua no acento porque, no fluxo principal, é ele que responde ao que espera você (Permitir, Enviar).</p>
+    </div>
+    <div class="split">
+      <div class="card"><h3>Fica no acento</h3><ul>
+        <li><b>Precisa de você</b>: pílula, borda da linha, faixa de pendências, aviso no app, Ilha Dinâmica, Live Activity, widget.</li>
+        <li><b>Ação principal</b>: Permitir, Enviar, Criar sessão, o botão Novo do Android.</li>
+        <li><b>Controles ligados</b>: chave, filtro ativo, aba atual, como o tint do sistema.</li>
+        <li><b>Marca</b>: ícone do app, splash, pareamento.</li>
+      </ul></div>
+      <div class="card"><h3>Sai do acento</h3><ul>
+        <li><b>Trabalhando</b>: neutro com o arco girando.</li>
+        <li><b>Seleção da lista no iPad</b>: fundo elevado e borda cinza.</li>
+        <li><b>Foco do teclado</b>: anel na cor do texto.</li>
+        <li><b>Fixada, seguindo, rascunho</b>: ícones em cinza.</li>
+        <li><b>Aviso amarelo</b> (<code>warning</code>): deixa de marcar “aguardando” e fica para avisos de verdade.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <span class="eyebrow">Proposta</span>
+      <h2>Temas em pares que seguem o iPhone</h2>
+      <p>Hoje escolher Dracula, Mocha, Latte, Escuro ou Claro trava a aparência e ignora o modo Automático do iPhone. Na proposta, Ajustes → Aparência escolhe a família, e claro ou escuro vem sempre do sistema (Ajustes → Tela e Brilho). Quem quer o app sempre escuro deixa o iPhone no escuro. O HIG pede isso: um ajuste de aparência próprio faz o app parecer quebrado quando não responde à escolha do sistema.</p>
+    </div>
+    <div class="mocks">
+      <div class="mock k-dark settings">
+        <div class="bar"><b>Aparência</b></div>
+        <span class="lbl">Tema</span>
+        <div class="grp"><div class="line"><span class="grow">Catppuccin<br><span class="sub">Mocha agora · segue o iPhone</span></span><svg class="ic" style="color:var(--k-dim)"><use href="#i-chev"/></svg></div></div>
+        <div class="sheet-m">
+          <div class="hd"><b>Tema</b><span>OK</span></div>
+          <div class="fam"><span class="sw"><i class="d-dark"><u></u><u></u><u></u></i><i class="d-light"><u></u><u></u><u></u></i></span><span class="txt"><b>Remote Harness</b><small>Escuro · Claro</small></span></div>
+          <div class="fam on"><span class="sw"><i class="d-mocha"><u></u><u></u><u></u></i><i class="d-latte"><u></u><u></u><u></u></i></span><span class="txt"><b>Catppuccin</b><small>Mocha · Latte</small></span><svg class="ic tick"><use href="#i-check"/></svg></div>
+          <div class="fam"><span class="sw"><i class="d-dracula"><u></u><u></u><u></u></i><i class="d-light"><u></u><u></u><u></u></i></span><span class="txt"><b>Dracula</b><small>Dracula · Claro</small></span></div>
+        </div>
+        <p class="sub" style="color:var(--k-muted);font-size:12px;padding:0 4px">Tocar numa família aplica na hora; a lista mostra as duas metades de cada par.</p>
+      </div>
+      <div class="frame" style="max-width:520px;min-width:0;width:100%">
+        <div class="tbl">
+          <table class="states">
+            <thead><tr><th>Família</th><th>iPhone escuro</th><th>iPhone claro</th></tr></thead>
+            <tbody>
+              <tr><td><b style="color:var(--fg)">Remote Harness</b> (padrão)</td><td>Escuro</td><td>Claro</td></tr>
+              <tr><td><b style="color:var(--fg)">Catppuccin</b></td><td>Mocha</td><td>Latte</td></tr>
+              <tr><td><b style="color:var(--fg)">Dracula</b></td><td>Dracula</td><td>Claro (decisão 1)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tbl">
+          <table class="states">
+            <thead><tr><th>Escolha salva hoje</th><th>Vira</th><th>O que muda</th></tr></thead>
+            <tbody>
+              <tr><td>Sistema</td><td>Remote Harness</td><td>Nada</td></tr>
+              <tr><td>Escuro, Claro</td><td>Remote Harness</td><td>Passa a seguir o iPhone</td></tr>
+              <tr><td>Mocha, Latte</td><td>Catppuccin</td><td>Passa a seguir o iPhone</td></tr>
+              <tr><td>Dracula</td><td>Dracula</td><td>Com o iPhone claro, usa o Claro</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="cap"><b>Ícone “Combinar com o tema”</b>: segue a família, nunca o claro/escuro. Remote Harness usa o ícone original (que já tem as variantes clara, escura e tingida do sistema), Catppuccin o ícone Mocha, Dracula o ícone Dracula. Trocar o modo do iPhone nunca troca o ícone nem mostra o alerta. Os ícones Claro e Latte continuam em “Personalizado”.</p>
+        <p class="cap"><b>Contraste</b>: os temas claros já passam no teste de 4.5:1 para todo texto (change 245); o teste continua cobrindo os cinco.</p>
+      </div>
+    </div>
+    <div class="sec-head"><h3>Os pares lado a lado</h3></div>
+    <div class="palettes demo">
+      <div class="pal k-mocha"><h4>Catppuccin · escuro</h4><div class="row need"><div class="t"><span class="ag codex">CX</span><span class="n">migrate billing tests</span></div><div class="m"><span class="st need"><svg class="ic"><use href="#i-wait"/></svg>esperando você</span></div></div><div class="row"><div class="t"><span class="ag">CC</span><span class="n">fix login redirect</span></div><div class="m"><span class="st run"><svg class="ic spin"><use href="#i-loader"/></svg>trabalhando</span></div></div></div>
+      <div class="pal k-latte"><h4>Catppuccin · claro</h4><div class="row need"><div class="t"><span class="ag codex">CX</span><span class="n">migrate billing tests</span></div><div class="m"><span class="st need"><svg class="ic"><use href="#i-wait"/></svg>esperando você</span></div></div><div class="row"><div class="t"><span class="ag">CC</span><span class="n">fix login redirect</span></div><div class="m"><span class="st run"><svg class="ic spin"><use href="#i-loader"/></svg>trabalhando</span></div></div></div>
+      <div class="pal k-dracula"><h4>Dracula · escuro</h4><div class="row need"><div class="t"><span class="ag codex">CX</span><span class="n">migrate billing tests</span></div><div class="m"><span class="st need"><svg class="ic"><use href="#i-wait"/></svg>esperando você</span></div></div><div class="row"><div class="t"><span class="ag">CC</span><span class="n">fix login redirect</span></div><div class="m"><span class="st run"><svg class="ic spin"><use href="#i-loader"/></svg>trabalhando</span></div></div></div>
+      <div class="pal k-light"><h4>Dracula · claro</h4><div class="row need"><div class="t"><span class="ag codex">CX</span><span class="n">migrate billing tests</span></div><div class="m"><span class="st need"><svg class="ic"><use href="#i-wait"/></svg>esperando você</span></div></div><div class="row"><div class="t"><span class="ag">CC</span><span class="n">fix login redirect</span></div><div class="m"><span class="st run"><svg class="ic spin"><use href="#i-loader"/></svg>trabalhando</span></div></div></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <span class="eyebrow">Para você confirmar</span>
+      <h2>Quatro decisões</h2>
+      <p>Com a sua resposta eu fecho o ADR (rascunho em <code>docs/adr/0010-theme-families-follow-the-system.md</code>) e implemento.</p>
+    </div>
+    <div class="ask-list">
+      <div class="ask-item"><h3><span class="q">1</span>Metade clara do Dracula</h3><p>O Dracula oficial tem uma versão clara (Alucard), mas ela é outra paleta, com outro acento, e precisaria de calibração de contraste e ícone próprios. A issue propõe usar o Claro do Remote Harness.</p><p class="rec">Recomendação: Claro agora; Alucard só se alguém pedir, numa issue à parte.</p></div>
+      <div class="ask-item"><h3><span class="q">2</span>Sem opção “sempre escuro”</h3><p>Seguir o HIG significa não ter ajuste de aparência no app. Quem usa o iPhone claro e queria o terminal escuro perde essa escolha dentro do app.</p><p class="rec">Recomendação: seguir o HIG, sem ajuste próprio.</p></div>
+      <div class="ask-item"><h3><span class="q">3</span>Tirar a marca deslizante do cabeçalho da lista</h3><p>A issue aponta que a marca no título da lista gasta espaço com branding e se repete no widget e no Live Activity. O título fica só “Sessões”; a marca continua no ícone, no splash, no pareamento e nas telas vazias.</p><p class="rec">Recomendação: tirar.</p></div>
+      <div class="ask-item"><h3><span class="q">4</span>Botão principal continua no acento</h3><p>Ele responde ao que espera você, então “acento = a sua vez” continua valendo. A alternativa seria um botão principal neutro (texto sobre superfície), que perde destaque em Permitir e Enviar.</p><p class="rec">Recomendação: manter no acento.</p></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <span class="eyebrow">Ilha Dinâmica</span>
+      <h2>A marca com as ondas, só na Ilha Dinâmica</h2>
+      <p>Enquanto uma sessão trabalha, a Ilha Dinâmica mostra a marca do app em branco, e as ondas acendem uma, duas, três. No app, trabalhando continua com o arco. O iOS só anima a Ilha Dinâmica quando o conteúdo muda, por até 2 s, e não deixa animar em loop: a cada passo da sessão (uma ferramenta nova) acende mais uma onda, uma, duas, três e recomeça, com o cronômetro correndo. Os exemplos abaixo simulam um passo a cada 4,5 s. Com Reduzir Movimento ou na tela sempre ligada, as três ficam acesas e paradas.</p>
+    </div>
+    <div class="sizes islands"><figure class="sz"><div class="island"><span class="l"><svg class="mk-island sig" viewBox="22 37 214 182" aria-hidden="true"><rect x="26" y="60" width="76" height="136" rx="15" fill="currentColor" mask="url(#m-cur-bold)"/><g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round"><path class="a1" d="M129.6 104.9A36 36 0 0 1 129.6 151.1"/><path class="a2" d="M160.2 79.1A76 76 0 0 1 160.2 176.9"/><path class="a3" d="M190.9 53.4A116 116 0 0 1 190.9 202.6"/></g></svg></span><span>4:12</span></div><figcaption>compacta · trabalhando</figcaption></figure><figure class="sz"><div class="island" style="color:#E8A33D"><span class="l"><svg class="ic"><use href="#i-wait"/></svg></span><span>1</span></div><figcaption>compacta · esperando você</figcaption></figure><figure class="sz"><div class="island-min"><svg class="mk-min sig" viewBox="22 37 214 182" aria-hidden="true"><rect x="26" y="60" width="76" height="136" rx="15" fill="currentColor" mask="url(#m-cur-bold)"/><g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round"><path class="a1" d="M129.6 104.9A36 36 0 0 1 129.6 151.1"/><path class="a2" d="M160.2 79.1A76 76 0 0 1 160.2 176.9"/><path class="a3" d="M190.9 53.4A116 116 0 0 1 190.9 202.6"/></g></svg></div><figcaption>mínima</figcaption></figure><figure class="sz"><div class="island-exp"><span class="big"><svg class="mk-exp sig" viewBox="22 37 214 182" aria-hidden="true"><rect x="26" y="60" width="76" height="136" rx="15" fill="currentColor" mask="url(#m-cur)"/><g fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round"><path class="a1" d="M129.6 104.9A36 36 0 0 1 129.6 151.1"/><path class="a2" d="M160.2 79.1A76 76 0 0 1 160.2 176.9"/><path class="a3" d="M190.9 53.4A116 116 0 0 1 190.9 202.6"/></g></svg></span><span class="txt"><b>fix login redirect</b><small>Editando auth.ts</small></span><span class="time">4:12</span></div><figcaption>expandida</figcaption></figure></div>
+    <div class="sec-head"><h3>Tamanhos da marca</h3><p class="tiny">Largura em pontos; de 24 para baixo usa o traço grosso, como nos ícones pequenos.</p></div>
+    <div class="sizes on-dark"><figure class="sz"><svg class="sig" viewBox="22 37 214 182" width="44" height="37.4" style="color:#fff" role="img" aria-label="Marca com ondas, 44 pt de largura"><rect x="26" y="60" width="76" height="136" rx="15" fill="currentColor" mask="url(#m-cur)"/><g fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round"><path class="a1" d="M129.6 104.9A36 36 0 0 1 129.6 151.1"/><path class="a2" d="M160.2 79.1A76 76 0 0 1 160.2 176.9"/><path class="a3" d="M190.9 53.4A116 116 0 0 1 190.9 202.6"/></g></svg><figcaption>44</figcaption></figure><figure class="sz"><svg class="sig" viewBox="22 37 214 182" width="32" height="27.2" style="color:#fff" role="img" aria-label="Marca com ondas, 32 pt de largura"><rect x="26" y="60" width="76" height="136" rx="15" fill="currentColor" mask="url(#m-cur)"/><g fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round"><path class="a1" d="M129.6 104.9A36 36 0 0 1 129.6 151.1"/><path class="a2" d="M160.2 79.1A76 76 0 0 1 160.2 176.9"/><path class="a3" d="M190.9 53.4A116 116 0 0 1 190.9 202.6"/></g></svg><figcaption>32</figcaption></figure><figure class="sz"><svg class="sig" viewBox="22 37 214 182" width="24" height="20.4" style="color:#fff" role="img" aria-label="Marca com ondas, 24 pt de largura"><rect x="26" y="60" width="76" height="136" rx="15" fill="currentColor" mask="url(#m-cur-bold)"/><g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round"><path class="a1" d="M129.6 104.9A36 36 0 0 1 129.6 151.1"/><path class="a2" d="M160.2 79.1A76 76 0 0 1 160.2 176.9"/><path class="a3" d="M190.9 53.4A116 116 0 0 1 190.9 202.6"/></g></svg><figcaption>24</figcaption></figure><figure class="sz"><svg class="sig" viewBox="22 37 214 182" width="20" height="17.0" style="color:#fff" role="img" aria-label="Marca com ondas, 20 pt de largura"><rect x="26" y="60" width="76" height="136" rx="15" fill="currentColor" mask="url(#m-cur-bold)"/><g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round"><path class="a1" d="M129.6 104.9A36 36 0 0 1 129.6 151.1"/><path class="a2" d="M160.2 79.1A76 76 0 0 1 160.2 176.9"/><path class="a3" d="M190.9 53.4A116 116 0 0 1 190.9 202.6"/></g></svg><figcaption>20</figcaption></figure><figure class="sz"><svg class="sig" viewBox="22 37 214 182" width="16" height="13.6" style="color:#fff" role="img" aria-label="Marca com ondas, 16 pt de largura"><rect x="26" y="60" width="76" height="136" rx="15" fill="currentColor" mask="url(#m-cur-bold)"/><g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round"><path class="a1" d="M129.6 104.9A36 36 0 0 1 129.6 151.1"/><path class="a2" d="M160.2 79.1A76 76 0 0 1 160.2 176.9"/><path class="a3" d="M190.9 53.4A116 116 0 0 1 190.9 202.6"/></g></svg><figcaption>16</figcaption></figure></div>
+    <div class="sec-head"><h3>Ondas apagadas ou visíveis a 18 %</h3><p class="tiny">A sequência em loop, só para comparar o desenho: apagadas somem; a 18 % ficam como barras de sinal do celular e o desenho não muda de largura.</p></div>
+    <div class="sizes on-dark"><figure class="sz"><svg class="sig loop" viewBox="22 37 214 182" width="44" height="37.4" style="color:#fff" role="img" aria-label="Marca com ondas, 44 pt de largura"><rect x="26" y="60" width="76" height="136" rx="15" fill="currentColor" mask="url(#m-cur)"/><g fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round"><path class="a1" d="M129.6 104.9A36 36 0 0 1 129.6 151.1"/><path class="a2" d="M160.2 79.1A76 76 0 0 1 160.2 176.9"/><path class="a3" d="M190.9 53.4A116 116 0 0 1 190.9 202.6"/></g></svg><figcaption>apagadas</figcaption></figure><figure class="sz"><svg class="sig loop ghost" viewBox="22 37 214 182" width="44" height="37.4" style="color:#fff" role="img" aria-label="Marca com ondas, 44 pt de largura"><rect x="26" y="60" width="76" height="136" rx="15" fill="currentColor" mask="url(#m-cur)"/><g fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round"><path class="a1" d="M129.6 104.9A36 36 0 0 1 129.6 151.1"/><path class="a2" d="M160.2 79.1A76 76 0 0 1 160.2 176.9"/><path class="a3" d="M190.9 53.4A116 116 0 0 1 190.9 202.6"/></g></svg><figcaption>a 18 %</figcaption></figure></div>
+  </section>
+
+</div>
+
+<script src="shared.js"></script>
+<script>
+  (function () {
+    function bind(id, cls) {
+      var btn = document.getElementById(id);
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var on = document.body.classList.toggle(cls);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    bind('t-nocolor', 'nocolor');
+    bind('t-still', 'still');
+  })();
+</script>
+</body>
+</html>

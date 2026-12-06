@@ -57,7 +57,7 @@ describe('sessionDetails', () => {
     expect(value('profile')).toBe('Work')
     expect(value('alias')).toBe('claudin')
     expect(value('configDir')).toBe('~/.claude-work')
-    expect(value('state')).toBe('running')
+    expect(value('state')).toBe('working')
     expect(value('mode')).toBe('accept edits')
     expect(value('access')).toBe('controllable')
     expect(value('pane')).toBe('%12')

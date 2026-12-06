@@ -594,11 +594,20 @@ const WIDGET_TARGET = 'ExpoWidgetsTarget'
 const LIVE_ACTIVITY_AGENTS = ['claude', 'codex', 'gemini', 'kimi', 'qwen']
 /**
  * Assets the Live Activity layout loads with `Image assetName` (see `SessionActivity.tsx`): the app
- * mark for the header and, since #471, one badge per agent.
+ * mark for the header, one badge per agent (#471), and since #667 the Dynamic Island's working mark
+ * with one, two and three waves and the state symbols SF Symbols lacks, all template images.
  */
-const LIVE_ACTIVITY_IMAGES: { asset: string; file: string; template?: boolean }[] = [
+export const LIVE_ACTIVITY_IMAGES: { asset: string; file: string; template?: boolean }[] = [
   // The transparent mark, drawn as a template image the layout tints (#663).
   { asset: 'LiveActivityIcon', file: './assets/live-activity-icon.png', template: true },
+  ...[1, 2, 3].map((waves) => ({
+    asset: `LiveActivityWaves${waves}`,
+    file: `./assets/live-activity/waves-${waves}.png`,
+    template: true,
+  })),
+  { asset: 'StateWaiting', file: './assets/live-activity/state-waiting.png', template: true },
+  { asset: 'StateIdle', file: './assets/live-activity/state-idle.png', template: true },
+  { asset: 'StateEnded', file: './assets/live-activity/state-ended.png', template: true },
   ...LIVE_ACTIVITY_AGENTS.map((id) => ({
     asset: `Agent-${id}`,
     file: `./assets/live-activity/agent-${id}.png`,

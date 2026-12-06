@@ -1,7 +1,8 @@
 import type { Session } from '@remote-harness/protocol'
 import { describe, expect, test } from 'vitest'
 import { createI18n } from '@/core/i18n/create'
-import { dark, dracula, latte, light } from '@/core/theme/palettes'
+import { dark, dracula, latte, light, mocha } from '@/core/theme/palettes'
+import { themeVariant } from '@/core/theme/variants'
 import {
   activityTokenKey,
   backgroundRegistration,
@@ -81,6 +82,7 @@ describe('localLiveProps', () => {
       changedAt: 6,
       endedAt: null,
       glyphs: [],
+      steps: 0,
       pending: null,
       hint: '',
       tasks: '',
@@ -123,10 +125,25 @@ describe('localLiveProps', () => {
     expect(localLiveProps(session('a', 'running'), info, t).agent).toBe('claude')
   })
 
-  test('a palette per system appearance: the theme for its own, the default for the other (#663)', () => {
-    expect(livePalettes(dracula)).toEqual({ palette: livePalette(dracula), paletteLight: livePalette(light) })
-    expect(livePalettes(latte)).toEqual({ palette: livePalette(dark), paletteLight: livePalette(latte) })
-    expect(livePalettes(dark)).toEqual({ palette: livePalette(dark), paletteLight: livePalette(light) })
+  test("a palette per system appearance: the family's two halves (#663, #667)", () => {
+    const plain = { highContrast: false }
+    expect(livePalettes({ ...plain, family: 'dracula' })).toEqual({
+      palette: livePalette(dracula),
+      paletteLight: livePalette(light),
+    })
+    expect(livePalettes({ ...plain, family: 'catppuccin' })).toEqual({
+      palette: livePalette(mocha),
+      paletteLight: livePalette(latte),
+    })
+    expect(livePalettes({ ...plain, family: 'remoteHarness' })).toEqual({
+      palette: livePalette(dark),
+      paletteLight: livePalette(light),
+    })
+  })
+
+  test('with Increase Contrast both halves take their high-contrast colors', () => {
+    const { palette } = livePalettes({ family: 'remoteHarness', highContrast: true })
+    expect(palette).toEqual(livePalette(themeVariant(dark, true, false)))
   })
 
   test('carries the theme palette the status started with', () => {

@@ -35,9 +35,9 @@ export function subagentStatus(sub: Pick<SubagentInfo, 'state' | 'outcome'>): Su
   return sub.state === 'running' ? 'running' : (sub.outcome ?? 'done')
 }
 
-/** Badge tone per status (theme tokens): accent, success, danger, warning. */
+/** Badge tone per status (theme tokens): running is neutral, the accent marks only what waits for the user (#667). */
 export const SUBAGENT_TONES = {
-  running: 'accent',
+  running: 'muted',
   done: 'success',
   failed: 'danger',
   stopped: 'warning',
@@ -45,7 +45,7 @@ export const SUBAGENT_TONES = {
 
 /** Color of the state icons on a session's card in the list, per status. */
 export const SUBAGENT_TEXT_COLORS = {
-  running: 'accentText',
+  running: 'text',
   done: 'success',
   failed: 'danger',
   stopped: 'warning',

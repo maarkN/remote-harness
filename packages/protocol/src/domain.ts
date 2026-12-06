@@ -547,11 +547,11 @@ export const LivePaletteSchema = z.object({
   background: HexColorSchema,
   text: HexColorSchema,
   textMuted: HexColorSchema,
-  /** Working state. */
+  /** Waiting state, the only one in the accent (#667); the working state uses `text`. */
   accent: HexColorSchema,
   /** Done state. */
   success: HexColorSchema,
-  /** Waiting state. */
+  /** Warnings; the waiting state used it before #667, so older layouts still read it. */
   warning: HexColorSchema,
 })
 export type LivePalette = z.infer<typeof LivePaletteSchema>
@@ -654,10 +654,26 @@ export const LiveStatusPropsSchema = z.object({
    * waiting"), empty when it shows one session (#663).
    */
   summary: z.string().default(''),
+  /**
+   * Tool calls in the turn so far (#667): the Dynamic Island's working mark shows one, two or three
+   * waves for it (`liveWaves`), so each step lights the next one; 0 from older daemons and the app's
+   * own updates (the full mark).
+   */
+  steps: z.number().int().nonnegative().default(0),
   /** The session's agent, so the card shows its badge; absent from older daemons, and an unknown id reads as absent (the app mark). */
   agent: wireAgentId,
 })
 export type LiveStatusProps = z.infer<typeof LiveStatusPropsSchema>
+
+/**
+ * How many waves the Dynamic Island's working mark shows for a turn at `steps` tool calls (#667):
+ * one, two, three and one again, so each step lights the next; the full mark (three) without steps.
+ * The widget layout repeats this formula inline (it runs without imports).
+ */
+export function liveWaves(steps: number): 1 | 2 | 3 {
+  if (!Number.isFinite(steps) || steps < 1) return 3
+  return (((Math.floor(steps) - 1) % 3) + 1) as 1 | 2 | 3
+}
 
 /**
  * A turn's duration in words for the done state: seconds under a minute ("40 s"), whole minutes

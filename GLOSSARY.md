@@ -93,3 +93,13 @@ _Avoid_: audit trail, history (that is the history cache)
 **Permission profile**:
 What a Codex session may touch without asking (read only, workspace, full access, or a profile the user named), shown in place of Claude Code's permission mode; the app switches only between read only and workspace.
 _Avoid_: sandbox mode, Codex mode
+
+### Appearance
+
+**Theme family**:
+What the user picks in Appearance: a pair of palettes, one for the phone's dark mode and one for its light mode (Remote Harness, Catppuccin, Dracula); the phone, never the app, decides which half shows.
+_Avoid_: theme (for the pair), dark theme / light theme (for the choice)
+
+**Waiting for you**:
+A session that needs the user (a permission, a question, a plan, or input): the only session state drawn in the theme's accent.
+_Avoid_: pending (that is a permission request), blocked, paused

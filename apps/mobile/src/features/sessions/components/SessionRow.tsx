@@ -102,8 +102,9 @@ export const SessionRow = memo(function SessionRow({
       }}
       style={({ pressed }) => [
         styles.row,
-        waiting && styles.waiting,
+        // A selected row that waits keeps the accent border; the keyboard focus draws over both.
         selected && styles.selected,
+        waiting && styles.waiting,
         keyboardFocused && styles.keyboardFocused,
         pressed && styles.pressed,
       ]}
@@ -152,10 +153,10 @@ export const SessionRow = memo(function SessionRow({
         {!session.controllable ? <Badge label={t('common.readOnly')} /> : null}
         <ProfileTag profile={profile ?? { name: session.profileId, color: '' }} />
         {pinned ? (
-          <Pin size={12} color={colors.accentText} accessibilityLabel={t('sessionActions.pinned')} />
+          <Pin size={12} color={colors.textMuted} accessibilityLabel={t('sessionActions.pinned')} />
         ) : null}
         {following ? (
-          <Radio size={12} color={colors.accentText} accessibilityLabel={t('liveFollow.following')} />
+          <Radio size={12} color={colors.textMuted} accessibilityLabel={t('liveFollow.following')} />
         ) : null}
         {muted ? <BellOff size={12} color={colors.textDim} accessibilityLabel={t('sessions.muted')} /> : null}
         {onSubagents ? <SubagentIcons subagents={session.subagents} onPress={onSubagents} /> : null}
@@ -208,8 +209,8 @@ function DraftLine({ sessionId }: { sessionId: string }) {
   const preview = 'text' in summary ? summary.text : t('drafts.photos', { count: summary.photos })
   return (
     <View style={styles.line} accessible accessibilityLabel={t('drafts.rowLabel', { preview })}>
-      <Pencil size={11} color={colors.accentText} />
-      <Text size="xs" color="accentText" numberOfLines={1} style={styles.shrink}>
+      <Pencil size={11} color={colors.textMuted} />
+      <Text size="xs" color="textMuted" numberOfLines={1} style={styles.shrink}>
         {t('drafts.label')}{' '}
         <Text size="xs" color="textMuted">
           {preview}
@@ -231,9 +232,10 @@ const useStyles = makeStyles((theme) => ({
     borderColor: theme.colors.border,
     backgroundColor: theme.colors.surface,
   },
-  waiting: { borderColor: theme.colors.warning },
-  selected: { borderColor: theme.colors.accent, backgroundColor: theme.colors.accentSoft },
-  keyboardFocused: { borderColor: theme.colors.accent },
+  // The accent marks only a session that waits for the user (#667): selection and focus are neutral.
+  waiting: { borderColor: theme.colors.accent },
+  selected: { borderColor: theme.colors.textMuted, backgroundColor: theme.colors.surfaceRaised },
+  keyboardFocused: { borderColor: theme.colors.text },
   pressed: { opacity: 0.7 },
   line: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minWidth: 0 },
   stack: { alignItems: 'flex-start', gap: space.xxs },
