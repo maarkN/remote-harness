@@ -3,7 +3,15 @@ import * as Haptics from 'expo-haptics'
 import { ArrowUp } from 'lucide-react-native'
 import { forwardRef, type ReactNode, useLayoutEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ActivityIndicator, Platform, Pressable, TextInput, type TextInputProps, View } from 'react-native'
+import {
+  ActivityIndicator,
+  Platform,
+  Pressable,
+  TextInput,
+  type TextInputProps,
+  useWindowDimensions,
+  View,
+} from 'react-native'
 import Animated, { LayoutAnimationConfig, ReduceMotion, ZoomIn, ZoomOut } from 'react-native-reanimated'
 import { useKeyboardHeight } from '@/core/platform/use-keyboard-height'
 import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
@@ -90,7 +98,8 @@ export const PromptComposer = forwardRef<TextInput, Props>(function PromptCompos
   const [focused, setFocused] = useState(false)
   // Sized explicitly: the native multiline input keeps its old height when a send clears it from code.
   const [contentHeight, setContentHeight] = useState<number | null>(null)
-  const height = composerHeight(props.value, contentHeight, CONTENT_EXTRA)
+  const { fontScale } = useWindowDimensions()
+  const height = composerHeight(props.value, contentHeight, CONTENT_EXTRA, fontScale)
   const keyboardHeight = useKeyboardHeight()
   const expanded = useKeyboardToolbarStore((s) => s.expanded)
   const toolbar = keyboardToolbar({ os: Platform.OS, focused, keyboardHeight, expanded })
@@ -153,6 +162,7 @@ export const PromptComposer = forwardRef<TextInput, Props>(function PromptCompos
             <Text
               color="textMuted"
               numberOfLines={1}
+              fixedLines
               importantForAccessibility="no"
               accessibilityElementsHidden
               style={styles.placeholder}

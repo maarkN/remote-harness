@@ -74,7 +74,7 @@ export function Button({
       ) : (
         <View style={styles.row}>
           {icon}
-          <Text size={compact ? 'sm' : 'md'} weight="medium" color={v.text}>
+          <Text size={compact ? 'sm' : 'md'} weight="medium" color={v.text} style={styles.label}>
             {label}
           </Text>
         </View>
@@ -95,4 +95,6 @@ const styles = StyleSheet.create({
   compact: { minHeight: 34, paddingHorizontal: space.md },
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  // A long label (large text, #645) wraps inside the button instead of overflowing it.
+  label: { flexShrink: 1, textAlign: 'center' },
 })

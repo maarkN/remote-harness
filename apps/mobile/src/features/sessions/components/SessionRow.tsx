@@ -14,7 +14,7 @@ import { memo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, View } from 'react-native'
 import { useShallow } from 'zustand/react/shallow'
-import { makeStyles, radius, space, useTheme } from '@/core/theme'
+import { makeStyles, radius, space, useLargeText, useTheme } from '@/core/theme'
 import { relativeTime, shortPath } from '@/core/utils/time'
 import { AgentBadge, Badge, ProfileTag, Text } from '@/ui'
 import { draftSummary } from '../../drafts/logic'
@@ -57,7 +57,8 @@ type Props = {
 export type RowAction = { name: string; label: string; run: () => void }
 
 /**
- * One session: agent badge · title · relative time / folder · branch · worktree · shared checkout /
+ * One session: agent badge · title · relative time / folder · branch · worktree · shared checkout (in
+ * large text mode the time and these items stack, one per line) /
  * last activity (expanded density) / draft (when there is one) / state pill · pending · read-only · profile tag · muted · subagent icons · background · chevron.
  */
 export const SessionRow = memo(function SessionRow({
@@ -81,6 +82,14 @@ export const SessionRow = memo(function SessionRow({
   const [hovered, setHovered] = useState(false)
   const agent = sessionAgent(session)
   const expanded = useSessionDensityStore((s) => s.density === 'expanded')
+  // Large text (#645): the time and the folder line's items stack, one per line, so the title gets
+  // the whole width and nothing cuts anything else.
+  const largeText = useLargeText()
+  const time = (
+    <Text size="xs" color="textMuted" numberOfLines={1}>
+      {relativeTime(session.updatedAt, t)}
+    </Text>
+  )
   return (
     <Pressable
       onPress={() => openSession(session.id)}
@@ -108,11 +117,10 @@ export const SessionRow = memo(function SessionRow({
         <Text weight="medium" numberOfLines={1} style={styles.title}>
           {session.title || t('common.session')}
         </Text>
-        <Text size="xs" color="textMuted" numberOfLines={1}>
-          {relativeTime(session.updatedAt, t)}
-        </Text>
+        {largeText ? null : time}
       </View>
-      <View style={styles.line}>
+      <View style={largeText ? styles.stack : styles.line}>
+        {largeText ? time : null}
         <Text size="xs" color="textMuted" numberOfLines={1} style={styles.shrink}>
           {shortPath(session.cwd)}
         </Text>
@@ -233,6 +241,7 @@ const useStyles = makeStyles((theme) => ({
   hovered: { backgroundColor: theme.colors.surfaceRaised },
   pressed: { opacity: 0.7 },
   line: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minWidth: 0 },
+  stack: { alignItems: 'flex-start', gap: space.xxs },
   title: { flex: 1 },
   shrink: { flexShrink: 1 },
   activity: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm, minWidth: 0 },

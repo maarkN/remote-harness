@@ -23,4 +23,18 @@ describe('composerHeight', () => {
     expect(composerHeight('a', null)).toBe(COMPOSER_MIN_HEIGHT)
     expect(composerHeight('a', 0)).toBe(COMPOSER_MIN_HEIGHT)
   })
+
+  test('one line fits 16 pt text with its padding', () => {
+    expect(COMPOSER_MIN_HEIGHT).toBe(38)
+  })
+
+  test('grows with the system text size (#645)', () => {
+    // iOS AX5 (about 3.12): one line of 50 pt text, up to three lines before scrolling.
+    expect(composerHeight('', null, 2, 3.12)).toBe(84)
+    expect(composerHeight('a', 40, 2, 3.12)).toBe(84)
+    expect(composerHeight('long', 900, 2, 3.12)).toBe(216)
+    expect(composerHeight('a\nb', 150, 2, 3.12)).toBe(152)
+    // Smaller than the default never shrinks the field.
+    expect(composerHeight('', null, 0, 0.8)).toBe(COMPOSER_MIN_HEIGHT)
+  })
 })

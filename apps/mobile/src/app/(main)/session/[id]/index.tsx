@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Alert, Keyboard, Pressable, StyleSheet, View } from 'react-native'
 import { useConnectionStore, useDaemonClient } from '@/core/connection'
 import { useLayout } from '@/core/layout'
-import { makeStyles, radius, space, useTheme } from '@/core/theme'
+import { makeStyles, radius, space, useLargeText, useTheme } from '@/core/theme'
 import { shortPath } from '@/core/utils/time'
 import { SmartComposer } from '@/features/autocomplete/SmartComposer'
 import { CommandSheet } from '@/features/commands/CommandSheet'
@@ -50,6 +50,7 @@ import { AgentBadge, headerActions, IconButton, ProfileTag, Text } from '@/ui'
 export default function SessionRoute() {
   const { t } = useTranslation()
   const { colors } = useTheme()
+  const largeText = useLargeText()
   const styles = useStyles()
   const { id, autofocus, computer } = useLocalSearchParams<{
     id: string
@@ -238,13 +239,13 @@ export default function SessionRoute() {
                 {liveFollow ? (
                   <Radio size={13} color={colors.accentText} accessibilityLabel={t('liveFollow.following')} />
                 ) : null}
-                <Text weight="bold" numberOfLines={1} style={styles.titleText}>
+                <Text weight="bold" numberOfLines={1} chrome style={styles.titleText}>
                   {title}
                 </Text>
                 <ChevronDown size={14} color={colors.textMuted} strokeWidth={2} />
               </Pressable>
             ) : (
-              <Text weight="bold" numberOfLines={1} style={styles.title}>
+              <Text weight="bold" numberOfLines={1} chrome style={styles.title}>
                 {title}
               </Text>
             ),
@@ -323,8 +324,8 @@ export default function SessionRoute() {
             session ? (
               <>
                 {/* Session details live below the header: on iOS 26+ the bar has no room for them. */}
-                <View style={styles.info}>
-                  <View style={styles.meta}>
+                <View style={[styles.info, largeText && styles.infoStacked]}>
+                  <View style={[styles.meta, largeText && styles.metaWrap]}>
                     {agent ? <AgentBadge agent={agent} size={18} /> : null}
                     <ProfileTag profile={profile ?? { name: session.profileId, color: '' }} />
                     <Pressable
@@ -411,6 +412,10 @@ const useStyles = makeStyles((theme) => ({
     borderBottomColor: theme.colors.border,
   },
   meta: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  // Large text (#645): the details wrap and the mode selector takes the next line, instead of the
+  // badges running under it.
+  infoStacked: { flexDirection: 'column', alignItems: 'flex-start' },
+  metaWrap: { flexGrow: 0, flexBasis: 'auto', alignSelf: 'stretch', flexWrap: 'wrap' },
   cwd: { flexShrink: 1 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   // Same dot as on the old More options menu: a subagent is running.

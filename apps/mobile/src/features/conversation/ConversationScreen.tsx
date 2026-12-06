@@ -2,12 +2,20 @@ import type { Key } from '@remote-harness/protocol'
 import { FlashList, type FlashListRef } from '@shopify/flash-list'
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, View } from 'react-native'
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  useWindowDimensions,
+  View,
+} from 'react-native'
 import { useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
 import type { TFunction } from '@/core/i18n/create'
 import { keyboardBehavior } from '@/core/platform/platform'
-import { makeStyles, maxContentWidth, radius, space, useTheme } from '@/core/theme'
+import { makeStyles, maxContentWidth, radius, space, useLargeText, useTheme } from '@/core/theme'
 import { useStableCallback } from '@/core/utils/use-stable-callback'
 import { DemoBanner } from '@/features/demo/components/DemoBanner'
 import { ConnectionBanner, Screen, Text } from '@/ui'
@@ -126,6 +134,10 @@ export function ConversationScreen({
 }: Props) {
   const { t } = useTranslation()
   const { colors } = useTheme()
+  // Large text (#645): the session details above and the permission cards and banners below scroll
+  // in a share of the window each, so the conversation and the composer stay on screen.
+  const largeText = useLargeText()
+  const { height: windowHeight } = useWindowDimensions()
   const styles = useStyles()
   const client = useDaemonClient()
   // Subagents share their parent's agent; the color of assistant entries comes from it.
@@ -233,7 +245,16 @@ export function ConversationScreen({
           <Screen>
             <ConnectionBanner />
             <DemoBanner />
-            {header}
+            {largeText && header ? (
+              <ScrollView
+                style={[styles.region, { maxHeight: windowHeight * LARGE_TEXT_HEADER_SHARE }]}
+                nestedScrollEnabled
+              >
+                {header}
+              </ScrollView>
+            ) : (
+              header
+            )}
             <OfflineCopyNotice hasEntries={stream.entries.length > 0} />
             {findBar ? (
               <FindBar
@@ -305,7 +326,17 @@ export function ConversationScreen({
                     </Pressable>
                   ) : null}
                 </View>
-                {footer}
+                {largeText && footer ? (
+                  <ScrollView
+                    style={[styles.region, { maxHeight: windowHeight * LARGE_TEXT_FOOTER_SHARE }]}
+                    nestedScrollEnabled
+                    keyboardShouldPersistTaps="handled"
+                  >
+                    {footer}
+                  </ScrollView>
+                ) : (
+                  footer
+                )}
                 {onKey && keyBarVisible ? <KeyBar onKey={onKey} disabled={!controllable} /> : null}
                 {composer}
               </KeyboardAvoidingView>
@@ -327,7 +358,14 @@ export function ConversationScreen({
   )
 }
 
+/** In large text mode, the session details above the conversation take at most this share. */
+const LARGE_TEXT_HEADER_SHARE = 0.25
+/** In large text mode, the footer (permission cards, queue, banners) takes at most this share. */
+const LARGE_TEXT_FOOTER_SHARE = 0.4
+
 const useStyles = makeStyles((theme) => ({
+  // A ScrollView grows by default; these only take their content's height, up to their maximum.
+  region: { flexGrow: 0 },
   flex: { flex: 1 },
   // In wide panes (iPad) the content is centered in a column; in narrow panes `maxWidth` is never
   // reached and the column takes up 100% of the width, same as before.
