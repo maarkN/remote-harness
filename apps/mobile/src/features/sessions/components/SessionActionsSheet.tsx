@@ -3,6 +3,7 @@ import {
   Bell,
   BellOff,
   Copy,
+  Eye,
   EyeOff,
   FolderGit2,
   type LucideIcon,
@@ -30,6 +31,7 @@ const ICONS: Record<SessionAction, LucideIcon> = {
   cleanup: FolderGit2,
   copyPath: Copy,
   hide: EyeOff,
+  unhide: Eye,
   followLive: Radio,
   unfollowLive: RadioOff,
 }

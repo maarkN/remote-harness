@@ -7,14 +7,16 @@ import { setSessionDensity, useSessionDensityStore } from '../density-store'
 import type { SessionFilter, SessionSort, StateFilter } from '../filter'
 
 /**
- * Profile, active/ended, sort and density chips — shared by the header's horizontal row and the compact
- * bar's filters sheet, so the two layouts can't drift apart.
+ * Profile, active/ended/hidden, sort and density chips — shared by the header's horizontal row and the
+ * compact bar's filters sheet, so the two layouts can't drift apart. Hidden shows while some session
+ * is hidden (or its filter is on) and lists them to bring back (#659).
  */
 export function SessionFilterChips({
   profiles,
   filter,
   sort,
   onChangeFilter,
+  hiddenCount,
   onToggleState,
   onChangeSort,
 }: {
@@ -22,6 +24,8 @@ export function SessionFilterChips({
   filter: SessionFilter
   sort: SessionSort
   onChangeFilter: (patch: Partial<SessionFilter>) => void
+  /** Sessions the list leaves out as hidden. */
+  hiddenCount: number
   onToggleState: (state: Exclude<StateFilter, 'all'>) => void
   onChangeSort: () => void
 }) {
@@ -58,6 +62,13 @@ export function SessionFilterChips({
         selected={filter.state === 'ended'}
         onPress={() => onToggleState('ended')}
       />
+      {hiddenCount > 0 || filter.state === 'hidden' ? (
+        <Chip
+          label={t('sessions.hiddenFilter', { count: hiddenCount })}
+          selected={filter.state === 'hidden'}
+          onPress={() => onToggleState('hidden')}
+        />
+      ) : null}
       <View style={styles.divider} />
       <Chip
         ghost

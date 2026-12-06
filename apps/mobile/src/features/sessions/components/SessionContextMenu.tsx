@@ -15,6 +15,7 @@ const SYMBOLS: Record<SessionAction, Symbol> = {
   cleanup: 'trash',
   copyPath: 'doc.on.doc',
   hide: 'eye.slash',
+  unhide: 'eye',
   followLive: 'dot.radiowaves.left.and.right',
   unfollowLive: 'antenna.radiowaves.left.and.right.slash',
 }

@@ -21,23 +21,29 @@ export function ComputersCard() {
   const [renaming, setRenaming] = useState<{ id: string; draft: string; placeholder: string } | null>(null)
 
   const forget = (daemonId: string, name: string) => {
-    Alert.alert(t('computers.forgetTitle', { name }), t('computers.forgetBody'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('settings.forget'),
-        style: 'destructive',
-        onPress: async () => {
-          const last = useConnectionStore.getState().computers.length <= 1
-          await forgetComputer(daemonId)
-          // Drafts and recents are not kept per computer: they go with the last one.
-          if (last) {
-            await clearAllDrafts()
-            await clearCommandRecents()
-            router.replace('/pair')
-          }
+    // The last computer also takes this phone's drafts and recent commands: say so first (#659).
+    const lastOne = useConnectionStore.getState().computers.length <= 1
+    Alert.alert(
+      t('computers.forgetTitle', { name }),
+      t(lastOne ? 'computers.forgetLastBody' : 'computers.forgetBody'),
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        {
+          text: t('settings.forget'),
+          style: 'destructive',
+          onPress: async () => {
+            const last = useConnectionStore.getState().computers.length <= 1
+            await forgetComputer(daemonId)
+            // Drafts and recents are not kept per computer: they go with the last one.
+            if (last) {
+              await clearAllDrafts()
+              await clearCommandRecents()
+              router.replace('/pair')
+            }
+          },
         },
-      },
-    ])
+      ],
+    )
   }
 
   return (
