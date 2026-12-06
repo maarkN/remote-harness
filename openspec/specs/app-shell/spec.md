@@ -208,7 +208,7 @@ The app SHALL lay itself out by window width (points on iOS, dp on Android): bel
 - **THEN** the inspector is 420 wide, its maximum
 
 ### Requirement: Hardware keyboard shortcuts
-With a hardware keyboard, on every layout (phones and tablets, iOS and Android; on Android Ctrl stands for ⌘ and only shortcuts on letters, digits, arrows, Enter and Esc reach the app), besides ⌘N (new session), ⌘, (settings) and ⌘⏎ (send now), the app SHALL offer: ⌘1 to ⌘9 to open the nth session of the list in its current order; ⌘K or ⌘F to focus the session search (returning to the list on phones); ⌘T to open the open session's terminal (the inspector's Terminal tab on tablets, the terminal screen on phones); ⌘. to send Esc to the open session; ⌘⇧M to cycle its permission mode through default, accept edits and plan (never auto, which needs its confirmation); ⌘A / ⌘D to allow or deny the oldest pending tool permission of the open session; ⌘↑ / ⌘↓ (and ⌥⌘↑ / ⌥⌘↓) to open the previous / next session of the list from inside a session, without wrapping and keeping the list as the screen "back" returns to; ⌘⇧O to open the open session's session sheet (its More options); ⌘L to focus its message input; and ⌘/ to open a translated **Keyboard shortcuts** sheet listing all of them, closed by Esc or ⌘/ again. ⌘A, ⌘D, ⌘↑ and ⌘↓ MUST do nothing while a text field is focused.
+With a hardware keyboard, on every layout (phones and tablets, iOS and Android; on Android Ctrl stands for ⌘ and only shortcuts on letters, digits, arrows, Enter and Esc reach the app), besides ⌘N (new session), ⌘, (settings) and ⌘⏎ (send now), the app SHALL offer: ⌘1 to ⌘9 to open the nth session of the list in its current order; ⌘K or ⌘F to focus the session search (returning to the list on phones); ⌘T to open the open session's terminal (the inspector's Terminal tab on tablets, the terminal screen on phones); ⌘. to send Esc to the open session; ⌘⇧M to cycle its permission mode through default, accept edits and plan (never auto, which needs its confirmation); ⌘⇧Y / ⌘⇧N to allow or deny the oldest pending tool permission of the open session; ⌘↑ / ⌘↓ (and ⌥⌘↑ / ⌥⌘↓) to open the previous / next session of the list from inside a session, without wrapping and keeping the list as the screen "back" returns to; ⌘⇧O to open the open session's session sheet (its More options); ⌘L to focus its message input; and ⌘/ to open a translated **Keyboard shortcuts** sheet listing all of them, closed by Esc or ⌘/ again. ⌘⇧Y, ⌘⇧N, ⌘↑ and ⌘↓ MUST do nothing while a text field is focused. A permission MUST NOT be answered by a standard system shortcut: ⌘A (Select All) and ⌘D answer nothing.
 
 Esc SHALL go back: from a session to the list, from any other pushed screen one step back, and close the open sheet or menu first when there is one. While a text field is focused, Esc SHALL first close the composer's suggestions when they are open, else blur the field; the next Esc goes back. On the raw terminal screen Esc MUST NOT be taken (it belongs to the terminal); ⌘[ SHALL go back from any screen, the terminal included, even with a focused field.
 
@@ -219,8 +219,16 @@ While the session list is the visible screen (the phone's list, or the tablet's 
 - **THEN** the third session of the list opens
 
 #### Scenario: Answer from the keyboard
-- **WHEN** a tool permission is pending in the open session, no field is focused and the user presses ⌘A
+- **WHEN** a tool permission is pending in the open session, no field is focused and the user presses ⌘⇧Y
 - **THEN** the app sends `permission.respond` `allow` for that request
+
+#### Scenario: Deny from the keyboard
+- **WHEN** a tool permission is pending in the open session, no field is focused and the user presses ⌘⇧N
+- **THEN** the app sends `permission.respond` `deny` for that request
+
+#### Scenario: Select All never answers
+- **WHEN** a tool permission is pending in the open session, no field is focused and the user presses ⌘A or ⌘D
+- **THEN** no permission is answered
 
 #### Scenario: Select all keeps working
 - **WHEN** the composer is focused and the user presses ⌘A

@@ -370,7 +370,7 @@ Under the header, the session screen SHALL show a first context line with the ag
 - **THEN** the header shows the bell, the terminal button and the More options button on the right, as on iOS
 
 ### Requirement: Keyboard hints
-A hardware keyboard is in use while the composer is focused and the keyboard on screen is shorter than a software one, on any iOS device and on Android tablets. While it is, Return in the composer SHALL send the prompt (queued while the session is busy) instead of inserting a newline, Shift+Return SHALL insert a newline at the cursor (iOS and iPadOS), and ⌘⏎ keeps sending now. The composer SHALL show a hints row under the field: on tablets `⏎ queue`, `⌘⏎ send now`, `⇧⏎ new line` (iOS and iPadOS), `⌘1–9 session`, `⌘K search`, `⌘T terminal`, `⌘. esc`, `⌘⇧M mode`, `⌘/ shortcuts` and, while a tool permission waits in the session, `⌘A / ⌘D answer`; on phones the short row `⏎ queue`, `⇧⏎ new line` (iOS), `⌘⏎ send now`, `⌘/ shortcuts`.
+A hardware keyboard is in use while the composer is focused and the keyboard on screen is shorter than a software one, on any iOS device and on Android tablets. While it is, Return in the composer SHALL send the prompt (queued while the session is busy) instead of inserting a newline, Shift+Return SHALL insert a newline at the cursor (iOS and iPadOS), and ⌘⏎ keeps sending now. The composer SHALL show a hints row under the field: on tablets `⏎ queue`, `⌘⏎ send now`, `⇧⏎ new line` (iOS and iPadOS), `⌘1–9 session`, `⌘K search`, `⌘T terminal`, `⌘. esc`, `⌘⇧M mode`, `⌘/ shortcuts` and, while a tool permission waits in the session, `⌘⇧Y / ⌘⇧N answer`; on phones the short row `⏎ queue`, `⇧⏎ new line` (iOS), `⌘⏎ send now`, `⌘/ shortcuts`.
 
 With a software keyboard no hints row is shown and Return inserts a newline, unless the device's **Return key sends** setting (off by default) is on: then the software keyboard's return key is labeled Send and sends the prompt the same way. All labels MUST be translated.
 
@@ -396,7 +396,7 @@ With a software keyboard no hints row is shown and Return inserts a newline, unl
 
 #### Scenario: Pending permission
 - **WHEN** a tool permission is pending while the tablet hints row is visible
-- **THEN** the row also shows `⌘A / ⌘D answer`
+- **THEN** the row also shows `⌘⇧Y / ⌘⇧N answer`
 
 ### Requirement: Links in the conversation
 The conversation SHALL render markdown links and bare URLs (`http://`, `https://`, `mailto:`) as links in every kind of entry: assistant messages (including inline code and code blocks), user messages, thinking, system lines and the expanded tool call output, JSON and input fields. A tap on a link whose target uses `https`, `http` or `mailto` MUST open it with the system handler. A link with any other target (another scheme, or a file path used as a markdown link target) MUST NOT be opened: a tap opens the link menu instead. A long press on any link SHALL open a menu with "Open" (only for `https`, `http`, `mailto`), "Copy link" and "Share"; copying MUST give a brief confirmation. File paths such as `src/foo.ts:12` MUST NOT be detected as links, and trailing punctuation or an unmatched closing parenthesis after a bare URL MUST NOT be part of it. Text that contains no link stays selectable.

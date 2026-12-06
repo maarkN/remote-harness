@@ -11,7 +11,7 @@ test('tablet hints list the real shortcuts, the permission pair only while one w
   expect(quiet[0]).toEqual({ keys: '⏎', label: 'queue' })
   expect(quiet[2]).toEqual({ keys: '⇧⏎', label: 'new line' })
   const waiting = keyboardHints({ pendingPermission: true, tablet: true, os: 'ios' }, en)
-  expect(waiting.at(-1)).toEqual({ keys: '⌘A / ⌘D', label: 'answer' })
+  expect(waiting.at(-1)).toEqual({ keys: '⌘⇧Y / ⌘⇧N', label: 'answer' })
 })
 
 test('phones get the short row; Android has no ⇧⏎', () => {

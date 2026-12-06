@@ -1254,7 +1254,7 @@ const enUS = {
     terminal: 'Terminal',
     sendEsc: 'Send Esc to the session',
     mode: 'Next permission mode',
-    answer: 'Allow / deny the permission',
+    answer: 'Allow / deny the oldest permission',
     send: 'Send (queues while busy)',
     sendNow: 'Send now',
     blur: 'Leave the message field',

@@ -1250,7 +1250,7 @@ const esES = {
     terminal: 'Terminal',
     sendEsc: 'Enviar Esc a la sesión',
     mode: 'Siguiente modo de permisos',
-    answer: 'Permitir / denegar el permiso',
+    answer: 'Permitir / denegar el permiso más antiguo',
     send: 'Enviar (a la cola si está ocupada)',
     sendNow: 'Enviar ahora',
     blur: 'Salir del campo de mensaje',

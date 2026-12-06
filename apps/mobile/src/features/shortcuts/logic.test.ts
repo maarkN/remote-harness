@@ -1,6 +1,43 @@
 import { expect, test } from 'vitest'
 import { createI18n } from '@/core/i18n/create'
-import { adjacentSessionId, backAction, cycleMode, nthSessionId, shortcutSheet } from './logic'
+import {
+  ANSWER_SHORTCUTS,
+  adjacentSessionId,
+  answerGlyphs,
+  backAction,
+  cycleMode,
+  nthSessionId,
+  shortcutGlyph,
+  shortcutSheet,
+} from './logic'
+
+/** Apple's standard shortcuts on letters (HIG, Keyboards › Standard keyboard shortcuts), plus ⌘D. */
+const STANDARD_LETTER_SHORTCUTS = [
+  '⌘A ⇧⌘A ⌘B ⌘C ⇧⌘C ⌥⌘C ⌃⌘C ⌘D ⌥⌘D ⌃⌘D ⌘E ⌘F ⌥⌘F ⌃⌘F ⌘G ⇧⌘G ⌘H ⌥⌘H ⌘I ⌥⌘I ⌘J ⌘M ⌥⌘M ⌘N',
+  '⌘O ⌘P ⇧⌘P ⌘Q ⇧⌘Q ⌥⇧⌘Q ⌘S ⇧⌘S ⌘T ⌥⌘T ⌘U ⌘V ⇧⌘V ⌥⌘V ⌥⇧⌘V ⌃⌘V ⌘W ⇧⌘W ⌥⌘W ⌘X ⌘Z ⇧⌘Z',
+].flatMap((row) => row.split(' '))
+/** Same shortcut whatever the order the modifiers are written in. */
+const normalized = (glyph: string) => [...glyph].sort().join('')
+
+test('⌘⇧Y allows and ⌘⇧N denies the oldest tool permission', () => {
+  expect(ANSWER_SHORTCUTS.map((s) => [s.decision, shortcutGlyph(s)])).toEqual([
+    ['allow', '⌘⇧Y'],
+    ['deny', '⌘⇧N'],
+  ])
+  expect(answerGlyphs(' / ')).toBe('⌘⇧Y / ⌘⇧N')
+})
+
+test('no answer shortcut is a standard system shortcut, ⌘A and ⌘D included', () => {
+  const standard = new Set(STANDARD_LETTER_SHORTCUTS.map(normalized))
+  for (const shortcut of ANSWER_SHORTCUTS) {
+    expect(standard.has(normalized(shortcutGlyph(shortcut)))).toBe(false)
+  }
+  const glyphs = ANSWER_SHORTCUTS.map(shortcutGlyph)
+  expect(glyphs).not.toContain('⌘A')
+  expect(glyphs).not.toContain('⌘D')
+  // ⌘⏎ belongs to the composer's send now.
+  expect(ANSWER_SHORTCUTS.every((s) => s.modifiers.length > 1)).toBe(true)
+})
 
 test('cycleMode walks default → acceptEdits → plan → default and never reaches auto', () => {
   expect(cycleMode('default')).toBe('acceptEdits')
@@ -64,5 +101,8 @@ test('the shortcuts sheet has a translated label for every entry in every langua
     }
   }
   const en = shortcutSheet(createI18n('en-US').t)
-  expect(en.flatMap((g) => g.items.map((i) => i.keys))).toContain('⌘⇧O')
+  const keys = en.flatMap((g) => g.items.map((i) => i.keys))
+  expect(keys).toContain('⌘⇧O')
+  expect(keys).toContain('⌘⇧Y ⌘⇧N')
+  expect(keys.join(' ')).not.toMatch(/⌘A|⌘D/)
 })
