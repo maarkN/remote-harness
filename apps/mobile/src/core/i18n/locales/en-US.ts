@@ -9,6 +9,7 @@ const enUS = {
     close: 'Close',
     session: 'Session',
     readOnly: 'read-only',
+    back: 'Back',
   },
   demo: {
     tryTitle: 'Try the demo',
@@ -1359,7 +1360,6 @@ const enUS = {
       dark: 'Dark',
       light: 'Light',
     },
-    themeDone: 'Done',
     expandedList: 'Expanded session list',
     expandedListHint: 'Shows the last prompt, reply or tool under each session.',
     appIcon: {
@@ -1367,7 +1367,6 @@ const enUS = {
       row: 'App icon · {{icon}}',
       matchTheme: 'Match theme',
       original: 'Original',
-      done: 'Done',
     },
     profiles: 'Profiles',
     noProfiles: 'No profiles found on the computer.',

@@ -1,11 +1,10 @@
 import type { ModelInfo } from '@remote-harness/protocol'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ActivityIndicator, FlatList, Modal, Pressable, TextInput, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { ActivityIndicator, FlatList, Pressable, TextInput, View } from 'react-native'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { relativeTime } from '@/core/utils/time'
-import { Button, Heading, SheetFrame, Text } from '@/ui'
+import { Button, Sheet, Text } from '@/ui'
 import {
   creditsLeft,
   filterModels,
@@ -18,32 +17,24 @@ import { useModels, useProviderStatus } from './use-provider'
 
 /**
  * Searchable list of the profile's provider models (id, context and prices, capabilities, warnings
- * for models Claude Code may not work with) with the credits left and the catalog's age in the
- * footer. New session picks the start model with it; the session menu switches a running session.
+ * for models Claude Code may not work with) with the credits left and the catalog's age under it.
+ * The content of the model sheet and of New session's model screen (#649).
  */
-export function ModelPickerSheet({
-  visible,
+export function ModelPicker({
   profileId,
   selected,
   onChoose,
-  onClose,
 }: {
-  visible: boolean
   profileId: string
   selected: string | null
   onChoose: (modelId: string) => void
-  onClose: () => void
 }) {
   const { t } = useTranslation()
   const { colors } = useTheme()
   const styles = useStyles()
-  const insets = useSafeAreaInsets()
   const [query, setQuery] = useState('')
-  useEffect(() => {
-    if (visible) setQuery('')
-  }, [visible])
-  const models = useModels(visible ? profileId : null)
-  const status = useProviderStatus(visible ? profileId : null)
+  const models = useModels(profileId)
+  const status = useProviderStatus(profileId)
   const items = models.data ? filterModels(models.data.models, query) : []
   const left = creditsLeft(status.data?.credits)
   const footer =
@@ -61,67 +52,83 @@ export function ModelPickerSheet({
           .join(' · ')
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <SheetFrame
-        onClose={onClose}
-        style={styles.backdrop}
-        sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
-      >
-        <Heading>{t('modelPicker.title')}</Heading>
-        <TextInput
-          value={query}
-          onChangeText={setQuery}
-          placeholder={t('modelPicker.search')}
-          placeholderTextColor={colors.textMuted}
-          accessibilityLabel={t('modelPicker.search')}
-          autoCapitalize="none"
-          autoCorrect={false}
-          style={styles.input}
-        />
-        <Text size="xs" color="textMuted">
-          {t('modelPicker.pricesHint')}
-        </Text>
-        {models.isPending ? (
-          <View style={styles.center}>
-            <ActivityIndicator color={colors.accent} />
-          </View>
-        ) : models.isError ? (
-          <View style={styles.center}>
-            <Text size="sm" color="danger" style={styles.centerText}>
-              {t('modelPicker.error')}
-            </Text>
-            <Button
-              label={t('modelPicker.retry')}
-              variant="secondary"
-              compact
-              onPress={() => void models.refetch()}
-            />
-          </View>
-        ) : (
-          <FlatList
-            data={items}
-            keyExtractor={(model) => model.id}
-            style={styles.list}
-            contentContainerStyle={styles.content}
-            keyboardShouldPersistTaps="handled"
-            ListEmptyComponent={
-              <Text size="sm" color="textMuted" style={styles.centerText}>
-                {t('modelPicker.empty')}
-              </Text>
-            }
-            renderItem={({ item }) => (
-              <ModelRow model={item} selected={item.id === selected} onPress={() => onChoose(item.id)} />
-            )}
-          />
-        )}
-        {footer ? (
-          <Text size="xs" color="textMuted" numberOfLines={2}>
-            {footer}
+    <View style={styles.picker}>
+      <TextInput
+        value={query}
+        onChangeText={setQuery}
+        placeholder={t('modelPicker.search')}
+        placeholderTextColor={colors.textMuted}
+        accessibilityLabel={t('modelPicker.search')}
+        autoCapitalize="none"
+        autoCorrect={false}
+        style={styles.input}
+      />
+      <Text size="xs" color="textMuted">
+        {t('modelPicker.pricesHint')}
+      </Text>
+      {models.isPending ? (
+        <View style={styles.center}>
+          <ActivityIndicator color={colors.accent} />
+        </View>
+      ) : models.isError ? (
+        <View style={styles.center}>
+          <Text size="sm" color="danger" style={styles.centerText}>
+            {t('modelPicker.error')}
           </Text>
-        ) : null}
-        <Button label={t('common.cancel')} variant="ghost" onPress={onClose} />
-      </SheetFrame>
-    </Modal>
+          <Button
+            label={t('modelPicker.retry')}
+            variant="secondary"
+            compact
+            onPress={() => void models.refetch()}
+          />
+        </View>
+      ) : (
+        <FlatList
+          data={items}
+          keyExtractor={(model) => model.id}
+          style={styles.list}
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          automaticallyAdjustKeyboardInsets
+          ListEmptyComponent={
+            <Text size="sm" color="textMuted" style={styles.centerText}>
+              {t('modelPicker.empty')}
+            </Text>
+          }
+          renderItem={({ item }) => (
+            <ModelRow model={item} selected={item.id === selected} onPress={() => onChoose(item.id)} />
+          )}
+        />
+      )}
+      {footer ? (
+        <Text size="xs" color="textMuted" numberOfLines={2}>
+          {footer}
+        </Text>
+      ) : null}
+    </View>
+  )
+}
+
+/** The model picker in a sheet: the session menu switches a running session's model with it. */
+export function ModelPickerSheet({
+  visible,
+  profileId,
+  selected,
+  onChoose,
+  onClose,
+}: {
+  visible: boolean
+  profileId: string
+  selected: string | null
+  onChoose: (modelId: string) => void
+  onClose: () => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <Sheet visible={visible} onClose={onClose} title={t('modelPicker.title')} scroll={false}>
+      <ModelPicker profileId={profileId} selected={selected} onChoose={onChoose} />
+    </Sheet>
   )
 }
 
@@ -170,18 +177,7 @@ function ModelRow({
 }
 
 const useStyles = makeStyles((theme) => ({
-  backdrop: { flex: 1, backgroundColor: theme.colors.backdrop, justifyContent: 'flex-end' },
-  sheet: {
-    height: '85%',
-    backgroundColor: theme.colors.surface,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    paddingHorizontal: space.xl,
-    paddingTop: space.xl,
-    gap: space.sm,
-    borderTopWidth: 1,
-    borderColor: theme.colors.border,
-  },
+  picker: { flex: 1, gap: space.sm },
   input: {
     backgroundColor: theme.colors.surfaceRaised,
     borderColor: theme.colors.border,

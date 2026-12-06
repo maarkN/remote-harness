@@ -1,17 +1,16 @@
 import type { AccountLimits, SessionStatus } from '@remote-harness/protocol'
 import { ChevronRight } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next'
-import { Modal, Pressable, StyleSheet, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
-import { Button, SheetFrame, Text } from '@/ui'
+import { Sheet, Text } from '@/ui'
 import { activeWindow, formatPercent, formatReset, formatTokens, LEVEL_COLORS, statusLevel } from './logic'
 
 type Row = { key: string; label: string; value: string; percent: number | null }
 
 /**
  * Details of the status bar: tokens in use and when each limit resets. With `onDetails`, a last row
- * leads to the Session details sheet; `onDismiss` (iOS) tells when this sheet is fully gone.
+ * leads to the Session details sheet (it opens once this one is gone, `ui/sheet-queue.ts`).
  */
 export function StatusSheet({
   visible,
@@ -19,18 +18,15 @@ export function StatusSheet({
   limits,
   onClose,
   onDetails,
-  onDismiss,
 }: {
   visible: boolean
   status: SessionStatus | null
   limits: AccountLimits | undefined
   onClose: () => void
   onDetails?: () => void
-  onDismiss?: () => void
 }) {
   const { t, i18n } = useTranslation()
   const { colors } = useTheme()
-  const insets = useSafeAreaInsets()
   const styles = useStyles()
   const now = Date.now()
   const rows: Row[] = []
@@ -66,66 +62,46 @@ export function StatusSheet({
   }
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} onDismiss={onDismiss}>
-      <SheetFrame
-        onClose={onClose}
-        style={styles.backdrop}
-        sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
-      >
-        <Text weight="bold" accessibilityRole="header">
-          {t('sessionStatus.title')}
-        </Text>
-        <View style={styles.list}>
-          {rows.map((row) => (
-            <View key={row.key} style={styles.row}>
-              <Text size="xs" color="textMuted">
-                {row.label}
-              </Text>
-              <Text
-                size="sm"
-                color={row.percent === null ? 'text' : LEVEL_COLORS[statusLevel(row.percent)]}
-                selectable
-              >
-                {row.value}
-              </Text>
-            </View>
-          ))}
-        </View>
-        {onDetails ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('sessionStatus.details')}
-            accessibilityHint={t('sessionStatus.detailsHint')}
-            onPress={onDetails}
-            style={({ pressed }) => [styles.detailsRow, pressed && styles.pressed]}
-          >
-            <View style={styles.detailsText}>
-              <Text size="sm">{t('sessionStatus.details')}</Text>
-              <Text size="xs" color="textMuted">
-                {t('sessionStatus.detailsHint')}
-              </Text>
-            </View>
-            <ChevronRight size={16} color={colors.textDim} />
-          </Pressable>
-        ) : null}
-        <Button label={t('common.close')} variant="ghost" onPress={onClose} />
-      </SheetFrame>
-    </Modal>
+    <Sheet visible={visible} onClose={onClose} title={t('sessionStatus.title')} contentStyle={styles.content}>
+      <View style={styles.list}>
+        {rows.map((row) => (
+          <View key={row.key} style={styles.row}>
+            <Text size="xs" color="textMuted">
+              {row.label}
+            </Text>
+            <Text
+              size="sm"
+              color={row.percent === null ? 'text' : LEVEL_COLORS[statusLevel(row.percent)]}
+              selectable
+            >
+              {row.value}
+            </Text>
+          </View>
+        ))}
+      </View>
+      {onDetails ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('sessionStatus.details')}
+          accessibilityHint={t('sessionStatus.detailsHint')}
+          onPress={onDetails}
+          style={({ pressed }) => [styles.detailsRow, pressed && styles.pressed]}
+        >
+          <View style={styles.detailsText}>
+            <Text size="sm">{t('sessionStatus.details')}</Text>
+            <Text size="xs" color="textMuted">
+              {t('sessionStatus.detailsHint')}
+            </Text>
+          </View>
+          <ChevronRight size={16} color={colors.textDim} />
+        </Pressable>
+      ) : null}
+    </Sheet>
   )
 }
 
 const useStyles = makeStyles((theme) => ({
-  backdrop: { flex: 1, backgroundColor: theme.colors.backdrop, justifyContent: 'flex-end' },
-  sheet: {
-    backgroundColor: theme.colors.surface,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    paddingHorizontal: space.xl,
-    paddingTop: space.xl,
-    gap: space.sm,
-    borderTopWidth: 1,
-    borderColor: theme.colors.border,
-  },
+  content: { gap: space.sm },
   list: { paddingVertical: space.sm },
   row: {
     gap: space.xxs,

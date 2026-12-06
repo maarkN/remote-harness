@@ -2,11 +2,10 @@ import { router } from 'expo-router'
 import { Check, Pencil, Trash2 } from 'lucide-react-native'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native'
 import { computerName, useConnectionStore } from '@/core/connection'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
-import { Button, Card, Heading, IconButton, SheetFrame, Text } from '@/ui'
+import { Button, Card, Heading, IconButton, Sheet, Text } from '@/ui'
 import { clearCommandRecents } from '../autocomplete/recents-store'
 import { clearAllDrafts } from '../drafts/persistence'
 
@@ -107,35 +106,33 @@ function RenameSheet(props: {
   const { t } = useTranslation()
   const { colors } = useTheme()
   const styles = useStyles()
-  const insets = useSafeAreaInsets()
   return (
-    <Modal visible={props.value !== null} transparent animationType="slide" onRequestClose={props.onClose}>
-      <SheetFrame
-        onClose={props.onClose}
-        style={styles.backdrop}
-        sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
-      >
-        <Text weight="bold" accessibilityRole="header">
-          {t('settings.nameTitle')}
-        </Text>
+    <Sheet
+      visible={props.value !== null}
+      onClose={props.onClose}
+      title={t('settings.nameTitle')}
+      header={
         <Text size="xs" color="textMuted">
           {t('settings.nameHint', { host: props.value?.placeholder ?? '—' })}
         </Text>
-        <TextInput
-          value={props.value?.draft ?? ''}
-          onChangeText={props.onChange}
-          autoFocus
-          autoCorrect={false}
-          placeholder={props.value?.placeholder ?? ''}
-          placeholderTextColor={colors.textMuted}
-          style={styles.input}
-        />
+      }
+      footer={
         <View style={layout.actions}>
           <Button label={t('common.cancel')} variant="ghost" onPress={props.onClose} />
           <Button label={t('settings.save')} variant="primary" onPress={props.onSave} />
         </View>
-      </SheetFrame>
-    </Modal>
+      }
+    >
+      <TextInput
+        value={props.value?.draft ?? ''}
+        onChangeText={props.onChange}
+        autoFocus
+        autoCorrect={false}
+        placeholder={props.value?.placeholder ?? ''}
+        placeholderTextColor={colors.textMuted}
+        style={styles.input}
+      />
+    </Sheet>
   )
 }
 
@@ -149,16 +146,6 @@ const layout = StyleSheet.create({
 })
 
 const useStyles = makeStyles((theme) => ({
-  backdrop: { flex: 1, backgroundColor: theme.colors.backdrop, justifyContent: 'flex-end' },
-  sheet: {
-    backgroundColor: theme.colors.surface,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    padding: space.xl,
-    gap: space.md,
-    borderTopWidth: 1,
-    borderColor: theme.colors.border,
-  },
   input: {
     padding: space.md,
     borderRadius: radius.md,

@@ -2,12 +2,11 @@ import type { QueuedMessage } from '@remote-harness/protocol'
 import { ArrowUp, Pencil, X } from 'lucide-react-native'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Modal, TextInput, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { Alert, TextInput, View } from 'react-native'
 import { useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
-import { Button, IconButton, SheetFrame, Text } from '@/ui'
+import { Button, IconButton, Sheet, Text } from '@/ui'
 import { selectQueueFor, useQueueStore } from '../store'
 
 /**
@@ -135,7 +134,6 @@ function EditSheet({
   const { t } = useTranslation()
   const { colors } = useTheme()
   const styles = useStyles()
-  const insets = useSafeAreaInsets()
   const [text, setText] = useState('')
   // The field takes the item's text each time the sheet opens for a different prompt.
   const [forItem, setForItem] = useState<string | null>(null)
@@ -145,25 +143,11 @@ function EditSheet({
   }
   const canSave = item !== null && (text.trim().length > 0 || item.attachmentIds.length > 0)
   return (
-    <Modal visible={item !== null} transparent animationType="slide" onRequestClose={onCancel}>
-      <SheetFrame
-        onClose={onCancel}
-        style={styles.backdrop}
-        sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
-      >
-        <Text weight="bold" accessibilityRole="header">
-          {t('queue.editTitle')}
-        </Text>
-        <TextInput
-          value={text}
-          onChangeText={setText}
-          multiline
-          autoFocus
-          autoCapitalize="none"
-          autoCorrect={false}
-          placeholderTextColor={colors.textMuted}
-          style={styles.input}
-        />
+    <Sheet
+      visible={item !== null}
+      onClose={onCancel}
+      title={t('queue.editTitle')}
+      footer={
         <View style={styles.actions}>
           <Button label={t('common.cancel')} variant="ghost" onPress={onCancel} />
           <Button
@@ -173,8 +157,19 @@ function EditSheet({
             onPress={() => onSave(text)}
           />
         </View>
-      </SheetFrame>
-    </Modal>
+      }
+    >
+      <TextInput
+        value={text}
+        onChangeText={setText}
+        multiline
+        autoFocus
+        autoCapitalize="none"
+        autoCorrect={false}
+        placeholderTextColor={colors.textMuted}
+        style={styles.input}
+      />
+    </Sheet>
   )
 }
 
@@ -198,16 +193,6 @@ const useStyles = makeStyles((theme) => ({
   index: { width: 16, textAlign: 'right', marginTop: 2 },
   text: { flex: 1, gap: 2 },
   veil: { ...StyleSheetAbsoluteFill, borderRadius: radius.lg, opacity: 0.4 },
-  backdrop: { flex: 1, backgroundColor: theme.colors.backdrop, justifyContent: 'flex-end' },
-  sheet: {
-    backgroundColor: theme.colors.surface,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    padding: space.xl,
-    gap: space.md,
-    borderTopWidth: 1,
-    borderColor: theme.colors.border,
-  },
   input: {
     minHeight: 96,
     maxHeight: 220,

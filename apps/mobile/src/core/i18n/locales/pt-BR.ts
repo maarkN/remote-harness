@@ -7,6 +7,7 @@ const ptBR = {
     close: 'Fechar',
     session: 'Sessão',
     readOnly: 'somente leitura',
+    back: 'Voltar',
   },
   demo: {
     tryTitle: 'Experimentar a demonstração',
@@ -1353,7 +1354,6 @@ const ptBR = {
       dark: 'Escuro',
       light: 'Claro',
     },
-    themeDone: 'Concluído',
     expandedList: 'Lista de sessões expandida',
     expandedListHint: 'Mostra o último prompt, resposta ou ferramenta abaixo de cada sessão.',
     appIcon: {
@@ -1361,7 +1361,6 @@ const ptBR = {
       row: 'Ícone do app · {{icon}}',
       matchTheme: 'Seguir o tema',
       original: 'Original',
-      done: 'Concluído',
     },
     profiles: 'Perfis',
     noProfiles: 'Nenhum perfil encontrado no computador.',

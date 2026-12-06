@@ -1,12 +1,16 @@
 import type { Schedule, ScheduleTarget } from '@remote-harness/protocol'
+import { ChevronLeft } from 'lucide-react-native'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { makeStyles, radius, space } from '@/core/theme'
-import { Text } from '@/ui'
+import { StyleSheet } from 'react-native'
+import { space } from '@/core/theme'
+import { IconButton, Sheet } from '@/ui'
 import { ScheduleEditorForm } from './ScheduleEditorForm'
 
-/** The schedule editor in a sheet: a new schedule (`schedule` null) or an existing one. Mount it to show it. */
+/**
+ * The schedule editor in a sheet: a new schedule (`schedule` null) or an existing one. Mount it to
+ * show it. Templates open as a page of the same sheet, with a back button (#649).
+ */
 export function ScheduleEditorSheet({
   schedule,
   preset,
@@ -17,38 +21,29 @@ export function ScheduleEditorSheet({
   onClose: () => void
 }) {
   const { t } = useTranslation()
-  const insets = useSafeAreaInsets()
-  const styles = useStyles()
+  const [templatesOpen, setTemplatesOpen] = useState(false)
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.backdrop}>
-        <Pressable style={styles.fill} onPress={onClose} accessibilityLabel={t('common.close')} />
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}>
-          <Text weight="bold" accessibilityRole="header">
-            {schedule ? t('schedules.edit') : t('schedules.new')}
-          </Text>
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-            <ScheduleEditorForm schedule={schedule} preset={preset} onDone={onClose} onCancel={onClose} />
-          </ScrollView>
-        </View>
-      </KeyboardAvoidingView>
-    </Modal>
+    <Sheet
+      visible
+      onClose={onClose}
+      title={templatesOpen ? t('templates.title') : schedule ? t('schedules.edit') : t('schedules.new')}
+      headerLeft={
+        templatesOpen ? (
+          <IconButton icon={ChevronLeft} label={t('common.back')} onPress={() => setTemplatesOpen(false)} />
+        ) : undefined
+      }
+      contentStyle={styles.content}
+    >
+      <ScheduleEditorForm
+        schedule={schedule}
+        preset={preset}
+        templatesOpen={templatesOpen}
+        onTemplatesOpenChange={setTemplatesOpen}
+        onDone={onClose}
+        onCancel={onClose}
+      />
+    </Sheet>
   )
 }
 
-const useStyles = makeStyles((theme) => ({
-  backdrop: { flex: 1, backgroundColor: theme.colors.backdrop, justifyContent: 'flex-end' },
-  fill: { flex: 1 },
-  sheet: {
-    maxHeight: '90%',
-    backgroundColor: theme.colors.surface,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    paddingHorizontal: space.xl,
-    paddingTop: space.xl,
-    gap: space.sm,
-    borderTopWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  content: { paddingVertical: space.sm },
-}))
+const styles = StyleSheet.create({ content: { gap: space.sm } })

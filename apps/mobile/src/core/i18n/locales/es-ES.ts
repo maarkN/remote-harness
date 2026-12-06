@@ -7,6 +7,7 @@ const esES = {
     close: 'Cerrar',
     session: 'Sesión',
     readOnly: 'solo lectura',
+    back: 'Atrás',
   },
   demo: {
     tryTitle: 'Probar la demo',
@@ -1351,7 +1352,6 @@ const esES = {
       dark: 'Oscuro',
       light: 'Claro',
     },
-    themeDone: 'Listo',
     expandedList: 'Lista de sesiones expandida',
     expandedListHint: 'Muestra el último prompt, respuesta o herramienta debajo de cada sesión.',
     appIcon: {
@@ -1359,7 +1359,6 @@ const esES = {
       row: 'Icono de la app · {{icon}}',
       matchTheme: 'Seguir el tema',
       original: 'Original',
-      done: 'Listo',
     },
     profiles: 'Perfiles',
     noProfiles: 'No se ha encontrado ningún perfil en el ordenador.',

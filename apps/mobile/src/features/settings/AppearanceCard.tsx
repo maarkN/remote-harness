@@ -1,8 +1,7 @@
 import { Check, ChevronRight } from 'lucide-react-native'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Modal, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { Pressable, StyleSheet, Switch, View } from 'react-native'
 import {
   dark,
   light,
@@ -15,11 +14,11 @@ import {
   useThemeStore,
 } from '@/core/theme'
 import { setSessionDensity, useSessionDensityStore } from '@/features/sessions/density-store'
-import { Button, Card, Heading, SheetFrame, Text } from '@/ui'
+import { Card, Sheet, Text } from '@/ui'
 import { type ThemeRow, themeRowLabel, themeRows } from './theme-picker'
 
 /**
- * Settings → Appearance: a select row opening a modal with the scrollable theme list, and the session
+ * Settings → Appearance: a select row opening a sheet with the scrollable theme list, and the session
  * list's density (expanded rows preview the last activity).
  */
 export function AppearanceCard() {
@@ -76,27 +75,15 @@ function ThemeRowChevron() {
 
 function ThemePickerSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { t } = useTranslation()
-  const styles = useStyles()
-  const insets = useSafeAreaInsets()
   const preference = useThemeStore((s) => s.preference)
   const system = useThemeStore((s) => s.system)
   const rows = themeRows(preference, system, t)
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <SheetFrame
-        onClose={onClose}
-        style={styles.backdrop}
-        sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
-      >
-        <Heading>{t('settings.themeTitle')}</Heading>
-        <ScrollView style={layout.list} contentContainerStyle={layout.listContent}>
-          {rows.map((row) => (
-            <ThemeOptionRow key={row.choice} row={row} onPress={() => void setThemePreference(row.choice)} />
-          ))}
-        </ScrollView>
-        <Button label={t('settings.themeDone')} variant="ghost" onPress={onClose} />
-      </SheetFrame>
-    </Modal>
+    <Sheet visible={visible} onClose={onClose} title={t('settings.themeTitle')} contentStyle={layout.list}>
+      {rows.map((row) => (
+        <ThemeOptionRow key={row.choice} row={row} onPress={() => void setThemePreference(row.choice)} />
+      ))}
+    </Sheet>
   )
 }
 
@@ -139,8 +126,7 @@ const layout = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   spaced: { marginTop: space.md },
   pressed: { opacity: 0.7 },
-  list: { maxHeight: 420 },
-  listContent: { gap: space.xs },
+  list: { gap: space.xs },
   preview: { height: 40, flexDirection: 'row' },
   half: { flex: 1, paddingHorizontal: 6, gap: 3, justifyContent: 'center' },
   bar: { height: 5, borderRadius: 2 },
@@ -150,16 +136,6 @@ const layout = StyleSheet.create({
 })
 
 const useStyles = makeStyles((theme) => ({
-  backdrop: { flex: 1, backgroundColor: theme.colors.backdrop, justifyContent: 'flex-end' },
-  sheet: {
-    backgroundColor: theme.colors.surface,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    padding: space.xl,
-    gap: space.md,
-    borderTopWidth: 1,
-    borderColor: theme.colors.border,
-  },
   optionRow: {
     flexDirection: 'row',
     alignItems: 'center',

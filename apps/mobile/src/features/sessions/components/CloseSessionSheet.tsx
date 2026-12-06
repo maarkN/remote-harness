@@ -1,13 +1,12 @@
 import type { Session, WorktreeAction, WorktreeInfo } from '@remote-harness/protocol'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Modal, Switch, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { Alert, Switch, View } from 'react-native'
 import { useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
 import { shortPath } from '@/core/utils/time'
-import { Button, SheetFrame, Text } from '@/ui'
+import { Button, Sheet, Text } from '@/ui'
 import { closeOptions } from '../actions'
 import { agentLabel, sessionAgent } from '../agent'
 import { useSessionsStore } from '../store'
@@ -34,7 +33,6 @@ export function CloseSessionSheet({
   const { t } = useTranslation()
   const { colors } = useTheme()
   const styles = useStyles()
-  const insets = useSafeAreaInsets()
   const client = useDaemonClient()
   const [worktree, setWorktree] = useState<WorktreeInfo | null | 'loading'>('loading')
   const [deleteWorktree, setDeleteWorktree] = useState(mode === 'cleanup')
@@ -191,16 +189,14 @@ export function CloseSessionSheet({
     })
   }
 
+  // Mounted to show it; it cannot be closed while the close or the cleanup runs.
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onDone}>
-      <SheetFrame
-        onClose={busy ? undefined : onDone}
-        style={styles.backdrop}
-        sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
-      >
-        <Text weight="bold" accessibilityRole="header">
-          {mode === 'close' ? t('closeSession.title') : t('closeSession.cleanupTitle')}
-        </Text>
+    <Sheet
+      visible
+      onClose={onDone}
+      dismissible={!busy}
+      title={mode === 'close' ? t('closeSession.title') : t('closeSession.cleanupTitle')}
+      header={
         <Text size="sm" color="textMuted">
           {mode === 'close' ? (
             <>
@@ -217,86 +213,82 @@ export function CloseSessionSheet({
             t('closeSession.cleanupBody', { title })
           )}
         </Text>
-        {loading ? (
-          <Text size="xs" color="textMuted">
-            {t('closeSession.inspecting')}
-          </Text>
-        ) : info ? (
-          <View style={styles.worktree}>
-            {mode === 'close' ? (
-              <Switch
-                value={deleteWorktree}
-                onValueChange={setDeleteWorktree}
-                accessibilityLabel={t('closeSession.deleteWorktree')}
-                trackColor={{ true: colors.accent, false: colors.borderStrong }}
+      }
+      contentStyle={styles.body}
+      footer={
+        <View style={styles.footer}>
+          <View style={styles.actions}>
+            {buttons.map((button) => (
+              <Button
+                key={button.key}
+                label={button.label}
+                variant={button.variant}
+                loading={busy && button.key !== 'keep'}
+                disabled={busy}
+                onPress={button.onPress}
               />
-            ) : null}
-            <View style={styles.text}>
-              <Text size="sm">{t('closeSession.deleteWorktree')}</Text>
-              <Text size="xs" color="textMuted" numberOfLines={2}>
-                {info.branch
-                  ? t('closeSession.worktreeDetail', { path: shortPath(info.path), branch: info.branch })
-                  : shortPath(info.path)}
-              </Text>
-            </View>
+            ))}
+            <Button label={t('common.cancel')} variant="ghost" disabled={busy} onPress={onDone} />
           </View>
-        ) : null}
-        {failed && error ? (
-          <View style={styles.failure} accessibilityLiveRegion="polite">
-            <Text size="xs" weight="bold" color="danger">
-              {t('closeSession.cleanupFailed')}
-            </Text>
-            <Text size="xs" color="danger" selectable>
+          {error && !failed ? (
+            <Text size="xs" color="danger">
               {error}
             </Text>
-          </View>
-        ) : null}
-        {warn && !failed ? (
-          <View style={styles.warn}>
-            <Text size="xs" color="warning" accessibilityLabel={`${warn}. ${t('closeSession.warnTail')}`}>
-              ⚠{' '}
-              <Text size="xs" weight="bold" color="warning">
-                {warn}
-              </Text>
-              . {t('closeSession.warnTail')}
+          ) : null}
+        </View>
+      }
+    >
+      {loading ? (
+        <Text size="xs" color="textMuted">
+          {t('closeSession.inspecting')}
+        </Text>
+      ) : info ? (
+        <View style={styles.worktree}>
+          {mode === 'close' ? (
+            <Switch
+              value={deleteWorktree}
+              onValueChange={setDeleteWorktree}
+              accessibilityLabel={t('closeSession.deleteWorktree')}
+              trackColor={{ true: colors.accent, false: colors.borderStrong }}
+            />
+          ) : null}
+          <View style={styles.text}>
+            <Text size="sm">{t('closeSession.deleteWorktree')}</Text>
+            <Text size="xs" color="textMuted" numberOfLines={2}>
+              {info.branch
+                ? t('closeSession.worktreeDetail', { path: shortPath(info.path), branch: info.branch })
+                : shortPath(info.path)}
             </Text>
           </View>
-        ) : null}
-        <View style={styles.actions}>
-          {buttons.map((button) => (
-            <Button
-              key={button.key}
-              label={button.label}
-              variant={button.variant}
-              loading={busy && button.key !== 'keep'}
-              disabled={busy}
-              onPress={button.onPress}
-            />
-          ))}
-          <Button label={t('common.cancel')} variant="ghost" disabled={busy} onPress={onDone} />
         </View>
-        {error && !failed ? (
-          <Text size="xs" color="danger">
+      ) : null}
+      {failed && error ? (
+        <View style={styles.failure} accessibilityLiveRegion="polite">
+          <Text size="xs" weight="bold" color="danger">
+            {t('closeSession.cleanupFailed')}
+          </Text>
+          <Text size="xs" color="danger" selectable>
             {error}
           </Text>
-        ) : null}
-      </SheetFrame>
-    </Modal>
+        </View>
+      ) : null}
+      {warn && !failed ? (
+        <View style={styles.warn}>
+          <Text size="xs" color="warning" accessibilityLabel={`${warn}. ${t('closeSession.warnTail')}`}>
+            ⚠{' '}
+            <Text size="xs" weight="bold" color="warning">
+              {warn}
+            </Text>
+            . {t('closeSession.warnTail')}
+          </Text>
+        </View>
+      ) : null}
+    </Sheet>
   )
 }
 
 const useStyles = makeStyles((theme) => ({
-  backdrop: { flex: 1, backgroundColor: theme.colors.backdrop, justifyContent: 'flex-end' },
-  sheet: {
-    backgroundColor: theme.colors.surface,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    paddingHorizontal: space.xl,
-    paddingTop: space.xl,
-    gap: space.md,
-    borderTopWidth: 1,
-    borderColor: theme.colors.border,
-  },
+  body: { gap: space.md },
   worktree: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -318,5 +310,6 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: radius.md,
     backgroundColor: theme.colors.dangerSoft,
   },
+  footer: { gap: space.md },
   actions: { gap: space.sm },
 }))

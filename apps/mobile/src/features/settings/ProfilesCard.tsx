@@ -2,8 +2,7 @@ import type { Profile } from '@remote-harness/protocol'
 import { ChevronRight } from 'lucide-react-native'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Modal, Pressable, StyleSheet, Switch, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { Alert, Pressable, StyleSheet, Switch, View } from 'react-native'
 import { selectProfiles, useConnectionStore, useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
 import { makeStyles, radius, readableTextColor, space, useTheme } from '@/core/theme'
@@ -17,7 +16,7 @@ import { setMuted, useMuteStore } from '@/features/mute/store'
 import { creditsLeft, formatCredits, providerName } from '@/features/providers/logic'
 import { ProfileProviderChip } from '@/features/providers/ProfileProviderChip'
 import { useProviderStatus } from '@/features/providers/use-provider'
-import { AgentBadge, Button, Card, Heading, SheetFrame, Text } from '@/ui'
+import { AgentBadge, Card, Heading, Sheet, Text } from '@/ui'
 
 /** Settings → Profiles: badge · name · `Claude Code · ~/.claude · alias personal`; tap for details. */
 export function ProfilesCard() {
@@ -68,11 +67,19 @@ export function ProfilesCard() {
   )
 }
 
-function ProfileDetailsSheet({ profile, onClose }: { profile: Profile | null; onClose: () => void }) {
+function ProfileDetailsSheet({
+  profile: requested,
+  onClose,
+}: {
+  profile: Profile | null
+  onClose: () => void
+}) {
   const { t } = useTranslation()
+  // The last profile stays drawn while the sheet slides away.
+  const [last, setLast] = useState(requested)
+  if (requested && requested !== last) setLast(requested)
+  const profile = requested ?? last
   const { colors } = useTheme()
-  const styles = useStyles()
-  const insets = useSafeAreaInsets()
   const client = useDaemonClient()
   const muted = useMuteStore((s) => (profile ? s.profiles.includes(profile.id) : false))
   const toggle = (on: boolean) => {
@@ -82,46 +89,45 @@ function ProfileDetailsSheet({ profile, onClose }: { profile: Profile | null; on
     )
   }
   return (
-    <Modal visible={profile !== null} transparent animationType="slide" onRequestClose={onClose}>
-      <SheetFrame
-        onClose={onClose}
-        style={styles.backdrop}
-        sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
-      >
-        {profile ? (
-          <>
-            <View style={layout.header}>
-              <AgentBadge agent={profileAgent(profile)} />
-              <Text
-                weight="bold"
-                numberOfLines={1}
-                style={[
-                  layout.flex,
-                  { color: readableTextColor(profile.color, colors, true) ?? colors.text },
-                ]}
-              >
-                {profile.name}
-              </Text>
-            </View>
-            <DetailRow label={t('settings.profileAgent')} value={AGENT_NAMES[profileAgent(profile)]} />
-            <DetailRow label={t('settings.profileAlias')} value={profile.id} />
-            <DetailRow label={t('settings.profileConfigDir')} value={shortPath(profile.configDir)} />
-            <ProviderRows profile={profile} />
-            <View style={layout.between}>
-              <Text size="sm">{t('settings.profileNotifications')}</Text>
-              <Switch
-                value={!muted}
-                onValueChange={toggle}
-                accessibilityLabel={t('settings.profileNotifications')}
-                trackColor={{ true: colors.accent, false: colors.borderStrong }}
-              />
-            </View>
-            <AutoFollowRow profileId={profile.id} />
-          </>
-        ) : null}
-        <Button label={t('common.close')} variant="ghost" onPress={onClose} />
-      </SheetFrame>
-    </Modal>
+    <Sheet
+      visible={requested !== null}
+      onClose={onClose}
+      header={
+        profile ? (
+          <View style={layout.header}>
+            <AgentBadge agent={profileAgent(profile)} />
+            <Text
+              weight="bold"
+              accessibilityRole="header"
+              numberOfLines={1}
+              style={[layout.flex, { color: readableTextColor(profile.color, colors, true) ?? colors.text }]}
+            >
+              {profile.name}
+            </Text>
+          </View>
+        ) : null
+      }
+      contentStyle={layout.details}
+    >
+      {profile ? (
+        <>
+          <DetailRow label={t('settings.profileAgent')} value={AGENT_NAMES[profileAgent(profile)]} />
+          <DetailRow label={t('settings.profileAlias')} value={profile.id} />
+          <DetailRow label={t('settings.profileConfigDir')} value={shortPath(profile.configDir)} />
+          <ProviderRows profile={profile} />
+          <View style={layout.between}>
+            <Text size="sm">{t('settings.profileNotifications')}</Text>
+            <Switch
+              value={!muted}
+              onValueChange={toggle}
+              accessibilityLabel={t('settings.profileNotifications')}
+              trackColor={{ true: colors.accent, false: colors.borderStrong }}
+            />
+          </View>
+          <AutoFollowRow profileId={profile.id} />
+        </>
+      ) : null}
+    </Sheet>
   )
 }
 
@@ -199,13 +205,14 @@ const layout = StyleSheet.create({
   flex: { flex: 1 },
   pressed: { opacity: 0.7 },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  details: { gap: space.md },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   shrink: { flexShrink: 1 },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.md },
   value: { flexShrink: 1, textAlign: 'right' },
 })
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles(() => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -213,15 +220,5 @@ const useStyles = makeStyles((theme) => ({
     paddingVertical: space.sm,
     paddingHorizontal: space.xs,
     borderRadius: radius.md,
-  },
-  backdrop: { flex: 1, backgroundColor: theme.colors.backdrop, justifyContent: 'flex-end' },
-  sheet: {
-    backgroundColor: theme.colors.surface,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    padding: space.xl,
-    gap: space.md,
-    borderTopWidth: 1,
-    borderColor: theme.colors.border,
   },
 }))
