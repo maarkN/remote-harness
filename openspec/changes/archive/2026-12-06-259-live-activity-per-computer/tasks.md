@@ -22,5 +22,5 @@
 
 ## 5. Verification
 
-- [ ] 5.1 `pnpm turbo run typecheck test` (without the Go relay), Biome with `--error-on-warnings`, `npx expo export --platform ios`, prebuild and a simulator build
-- [ ] 5.2 PR test plan lists the device checks (one activity for three sessions, focus and alerts, minimal/compact symbols, limited island, light/dark/Always-On, redaction)
+- [x] 5.1 `pnpm turbo run typecheck test` (without the Go relay), Biome with `--error-on-warnings`, `npx expo export --platform ios`, prebuild and a simulator build
+- [x] 5.2 PR test plan lists the device checks (one activity for three sessions, focus and alerts, minimal/compact symbols, limited island, light/dark/Always-On, redaction)
