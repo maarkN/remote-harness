@@ -1,15 +1,6 @@
+import { AccessoryWidgetBackground, Button, HStack, Link, Spacer, Text, VStack } from '@expo/ui/swift-ui'
 import {
-  AccessoryWidgetBackground,
-  Button,
-  HStack,
-  Image,
-  Link,
-  Spacer,
-  Text,
-  VStack,
-} from '@expo/ui/swift-ui'
-import {
-  clipShape,
+  buttonStyle,
   containerBackground,
   font,
   foregroundStyle,
@@ -17,8 +8,9 @@ import {
   lineLimit,
   monospacedDigit,
   padding,
-  resizable,
   strokeBorder,
+  tint,
+  truncationMode,
   widgetURL,
 } from '@expo/ui/swift-ui/modifiers'
 import { createWidget, type WidgetEnvironment } from 'expo-widgets'
@@ -31,22 +23,75 @@ export const SESSIONS_WIDGET_NAME = 'SessionsWidget'
 /**
  * Home Screen and Lock Screen widget of the active computer. It runs in the widget runtime: only
  * `@expo/ui/swift-ui`, no app state and no imports used inside, so the texts arrive translated and
- * the theme colors in the snapshot (the literals below are the dark theme, used before the first
- * snapshot). Small: counts; medium: up to three sessions and Deny / Allow for the oldest pending
- * request; Lock Screen: counts and usage limits, in the system's vibrant rendering. The buttons'
- * `app:` targets make iOS run them in the app's process, which answers them (`push/background.ts`);
+ * the colors per system appearance in the snapshot (`palette` dark, `paletteLight` light; the
+ * literals below are the dark and light themes, used before the first snapshot). It follows the
+ * Home Screen's appearance, and where iOS removes its background (StandBy, tinted, clear) it uses
+ * the dark colors so nothing relies on it (#664). Small: counts; medium: up to three sessions or,
+ * while a tool permission waits, that request (session, tool with its short target, Deny and a
+ * prominent Allow); Lock Screen: counts and usage limits, in the system's vibrant rendering. No app
+ * icon, no text under 11 pt. Before the app published any snapshot it draws a sample of its content
+ * (the gallery preview; WidgetKit redacts it as the loading placeholder). The buttons' `app:`
+ * targets make iOS run them in the app's process, which answers them (`push/background.ts`);
  * Allow's `auth:` asks for Face ID or the passcode first on a locked device (see the expo-widgets patch).
  */
-function SessionsWidgetLayout(props: Partial<WidgetSnapshot>, environment: WidgetEnvironment) {
+function SessionsWidgetLayout(snapshot: Partial<WidgetSnapshot>, environment: WidgetEnvironment) {
   'widget'
   const family = environment.widgetFamily
-  const palette = props.palette
-  const background = palette ? palette.background : '#0D0D0D'
-  const text = palette ? palette.text : '#E8E6E3'
-  const textMuted = palette ? palette.textMuted : '#8A8784'
-  const accent = palette ? palette.accent : '#E8A33D'
-  const success = palette ? palette.success : '#7FB069'
-  const warning = palette ? palette.warning : '#F3DC7A'
+  // Before the first snapshot: a sample of what the widget shows (English, it cannot translate).
+  const sample: Partial<WidgetSnapshot> = {
+    kind: 'computer',
+    computer: 'Remote Harness',
+    waiting: 1,
+    running: 2,
+    sessions: [
+      {
+        id: 'a',
+        title: 'api-refactor',
+        state: 'waiting',
+        since: Date.now() - 120_000,
+        link: 'remoteharness://',
+      },
+      {
+        id: 'b',
+        title: 'docs-site',
+        state: 'running',
+        since: Date.now() - 600_000,
+        link: 'remoteharness://',
+      },
+      {
+        id: 'c',
+        title: 'release-notes',
+        state: 'running',
+        since: Date.now() - 900_000,
+        link: 'remoteharness://',
+      },
+    ],
+    labels: {
+      waiting: 'waiting',
+      running: 'working',
+      states: { pending: 'Permission', waiting: 'Waiting for you', running: 'Working', idle: 'Idle' },
+      request: '{tool} asks for permission',
+      allow: 'Allow',
+      deny: 'Deny',
+      answering: 'Sending…',
+      empty: 'No active sessions',
+      pair: 'Open Remote Harness to pair a computer',
+      updated: 'Updated {time}',
+      fiveHour: '5h',
+      weekly: 'Week',
+    },
+  }
+  const props = snapshot.kind ? snapshot : sample
+  // Without its background the system draws the widget on black or its own material: dark colors.
+  const background = (environment as { showsContainerBackground?: boolean }).showsContainerBackground
+  const light = environment.colorScheme === 'light' && background !== false
+  const palette = light ? props.paletteLight : props.palette
+  const backgroundColor = palette ? palette.background : light ? '#F3F3F1' : '#0D0D0D'
+  const text = palette ? palette.text : light ? '#1B1A19' : '#E8E6E3'
+  const textMuted = palette ? palette.textMuted : light ? '#66635F' : '#989592'
+  const accent = palette ? palette.accent : light ? '#925B09' : '#E8A33D'
+  const success = palette ? palette.success : light ? '#336E2E' : '#7FB069'
+  const warning = palette ? palette.warning : light ? '#7C5D0A' : '#F3DC7A'
   const labels = props.labels ?? null
   const waiting = props.waiting ?? 0
   const running = props.running ?? 0
@@ -89,15 +134,9 @@ function SessionsWidgetLayout(props: Partial<WidgetSnapshot>, environment: Widge
         {updatedAfter ? small(updatedAfter, textMuted) : null}
       </HStack>
     ) : null
-  const mark = (size: number) => (
-    <Image
-      assetName="LiveActivityIcon"
-      modifiers={[resizable(), frame({ width: size, height: size }), clipShape('roundedRectangle', size / 4)]}
-    />
-  )
+  // The computer's name, without the app icon (HIG: the widget is already the app's).
   const header = (
     <HStack spacing={6}>
-      {mark(18)}
       <Text modifiers={[font({ size: 12, weight: 'semibold' }), foregroundStyle(textMuted), lineLimit(1)]}>
         {props.computer || 'Remote Harness'}
       </Text>
@@ -120,8 +159,8 @@ function SessionsWidgetLayout(props: Partial<WidgetSnapshot>, environment: Widge
     return (
       <VStack spacing={0} modifiers={[clear, widgetURL(listLink)]}>
         <AccessoryWidgetBackground />
-        <Text modifiers={[font({ size: 22, weight: 'bold', design: 'monospaced' })]}>{`${waiting}`}</Text>
-        {labels ? <Text modifiers={[font({ size: 9 }), lineLimit(1)]}>{labels.waiting}</Text> : null}
+        <Text modifiers={[font({ size: 20, weight: 'bold', design: 'monospaced' })]}>{`${waiting}`}</Text>
+        {labels ? <Text modifiers={[font({ size: 11 }), lineLimit(1)]}>{labels.waiting}</Text> : null}
       </VStack>
     )
   }
@@ -143,7 +182,7 @@ function SessionsWidgetLayout(props: Partial<WidgetSnapshot>, environment: Widge
     <VStack
       alignment="leading"
       spacing={6}
-      modifiers={[containerBackground(background, 'widget'), widgetURL(listLink), foregroundStyle(text)]}
+      modifiers={[containerBackground(backgroundColor, 'widget'), widgetURL(listLink), foregroundStyle(text)]}
     >
       {content}
     </VStack>
@@ -180,7 +219,7 @@ function SessionsWidgetLayout(props: Partial<WidgetSnapshot>, environment: Widge
   const rows = sessions.map((session) => (
     <Link key={session.id} destination={session.link}>
       <HStack spacing={6}>
-        <Text modifiers={[font({ size: 10 }), foregroundStyle(stateColor(session.state))]}>●</Text>
+        <Text modifiers={[font({ size: 11 }), foregroundStyle(stateColor(session.state))]}>●</Text>
         <Text
           modifiers={[
             font({ size: 13, weight: session.state === 'pending' ? 'semibold' : 'regular' }),
@@ -206,38 +245,55 @@ function SessionsWidgetLayout(props: Partial<WidgetSnapshot>, environment: Widge
       </HStack>
     </Link>
   ))
-  const actions = request ? (
-    <HStack
-      spacing={8}
+  // While a tool permission waits, it takes the place of the session rows (no link next to Allow):
+  // which session asks and for what, then Deny and a prominent Allow, 12 pt apart.
+  const requestBlock = request ? (
+    <VStack
+      alignment="leading"
+      spacing={4}
       modifiers={[
-        padding({ horizontal: 8, vertical: 4 }),
+        padding({ horizontal: 10, vertical: 6 }),
         strokeBorder({ content: warning, style: { lineWidth: 1 }, shape: 'roundedRectangle' }),
       ]}
     >
-      <Text modifiers={[font({ size: 12, weight: 'semibold' }), foregroundStyle(warning), lineLimit(1)]}>
-        {request.text}
+      <Text modifiers={[font({ size: 13, weight: 'semibold' }), foregroundStyle(text), lineLimit(1)]}>
+        {request.session || request.text}
       </Text>
-      <Spacer />
+      <Text
+        modifiers={[
+          font({ size: 13, design: 'monospaced' }),
+          foregroundStyle(warning),
+          lineLimit(1),
+          truncationMode('middle'),
+        ]}
+      >
+        {request.line || request.text}
+      </Text>
       {answering ? (
         small(labels.answering, textMuted)
       ) : (
-        <HStack spacing={6}>
+        <HStack spacing={12}>
+          <Spacer />
           {/* biome-ignore lint/a11y/useValidAriaRole: SwiftUI button role, not an ARIA role */}
-          <Button label={labels.deny} role="destructive" target={`app:deny:${request.requestId}`} />
+          <Button
+            label={labels.deny}
+            role="destructive"
+            target={`app:deny:${request.requestId}`}
+            modifiers={[buttonStyle('bordered')]}
+          />
           <Button
             label={labels.allow}
             target={`app:auth:allow:${request.requestId}`}
-            modifiers={[foregroundStyle(success)]}
+            modifiers={[buttonStyle('borderedProminent'), tint(success)]}
           />
         </HStack>
       )}
-    </HStack>
+    </VStack>
   ) : null
 
   return card(
     <VStack alignment="leading" spacing={5}>
       <HStack spacing={6}>
-        {mark(18)}
         <Text modifiers={[font({ size: 12, weight: 'semibold' }), foregroundStyle(textMuted), lineLimit(1)]}>
           {props.computer || 'Remote Harness'}
         </Text>
@@ -248,9 +304,9 @@ function SessionsWidgetLayout(props: Partial<WidgetSnapshot>, environment: Widge
           {counts}
         </Text>
       </HStack>
-      {rows.length > 0 ? rows : small(labels.empty, textMuted)}
+      {requestBlock ?? (rows.length > 0 ? rows : small(labels.empty, textMuted))}
       <Spacer />
-      {actions ?? (
+      {requestBlock ? null : (
         <HStack spacing={6}>
           {limitLine ? small(limitLine, textMuted) : null}
           <Spacer />

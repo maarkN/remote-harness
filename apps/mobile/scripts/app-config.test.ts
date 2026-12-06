@@ -193,8 +193,8 @@ describe('widget gallery strings', () => {
   it('maps the English gallery texts to each language for the iOS extension', () => {
     expect(widgetGalleryStrings('pt-BR')).toBe(
       '"Sessions" = "Sessões";\n' +
-        '"Sessions waiting for you, sessions working and your usage limits." = ' +
-        '"Sessões esperando você, sessões trabalhando e seus limites de uso.";\n',
+        '"See which sessions wait for you or work, answer permissions and check your usage limits." = ' +
+        '"Veja as sessões que esperam por você ou trabalham, responda permissões e confira seus limites de uso.";\n',
     )
     expect(widgetGalleryStrings('en')).toContain('"Sessions" = "Sessions";')
   })
@@ -205,7 +205,7 @@ describe('widget gallery strings', () => {
     expect(en).not.toContain('_description')
     const es = widgetPickerStrings('es')
     expect(es).toContain('<string name="widget_sessions_medium_label">Sesiones (mediano)</string>')
-    expect(es).toContain('<string name="widget_sessionssmall_description">Sesiones que te esperan')
+    expect(es).toContain('<string name="widget_sessionssmall_description">Mira qué sesiones te esperan')
   })
 })
 

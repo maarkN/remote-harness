@@ -96,8 +96,11 @@ describe('buildWidgetSnapshot', () => {
       sessionId: 'ask',
       tool: 'Bash',
       text: 'Bash asks for permission',
+      // The session and the short target only (#664).
+      session: 'Title ask',
+      line: 'Bash · rm',
     })
-    // Session content beyond the title never lands in the snapshot.
+    // Session content beyond the title and the short target never lands in the snapshot.
     expect(JSON.stringify(snapshot)).not.toContain('rm -rf')
   })
 
@@ -224,5 +227,15 @@ describe('widget helpers', () => {
     const pt = widgetLabels(createI18n('pt-BR').t)
     expect(pt.request.replace('{tool}', 'Bash')).toBe('Bash pede permissão')
     expect(widgetLabels(createI18n('es-ES').t).allow).toBe('Permitir')
+  })
+})
+
+describe('widget palettes (#664)', () => {
+  test('the light palette travels with the snapshot when given', () => {
+    const light = { ...palette, background: '#F3F3F1', text: '#1B1A19' }
+    expect(
+      buildWidgetSnapshot({ ...base, sessions: [], pending: [], paletteLight: light }).paletteLight,
+    ).toEqual(light)
+    expect(buildWidgetSnapshot({ ...base, sessions: [], pending: [] })).not.toHaveProperty('paletteLight')
   })
 })

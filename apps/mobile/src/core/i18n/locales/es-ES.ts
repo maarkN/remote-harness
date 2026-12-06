@@ -656,7 +656,8 @@ const esES = {
   },
   widgets: {
     galleryName: 'Sesiones',
-    galleryDescription: 'Sesiones que te esperan, sesiones trabajando y tus límites de uso.',
+    galleryDescription:
+      'Mira qué sesiones te esperan o trabajan, responde permisos y consulta tus límites de uso.',
     smallName: 'Sesiones (pequeño)',
     mediumName: 'Sesiones (mediano)',
     waiting: 'esperando',
