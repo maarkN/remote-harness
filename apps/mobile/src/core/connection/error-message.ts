@@ -29,7 +29,8 @@ const MESSAGE_KEYS = {
 
 /**
  * User-facing text for a failed request: `byCode` overrides per error code, then the translated
- * text of the code; the message itself only for errors that are not the daemon's.
+ * text of the code. Anything else (a library's error, in English) reads as a translated "something
+ * went wrong" instead of its raw message (#661).
  */
 export function errorMessage(
   error: unknown,
@@ -39,5 +40,5 @@ export function errorMessage(
   if (error instanceof DaemonRequestError) {
     return byCode[error.code] ?? t(MESSAGE_KEYS[error.code])
   }
-  return error instanceof Error ? error.message : String(error)
+  return t('errors.unexpected')
 }

@@ -91,7 +91,7 @@ export function ScheduleEditorForm({
   // Why saving or deleting failed, under the form where it happened (#655).
   const [failure, setFailure] = useState<string | null>(null)
   const fail = (e: unknown) => {
-    const text = `${t('schedules.failed')}: ${errorMessage(e, t)}`
+    const text = errorMessage(e, t)
     setFailure(text)
     AccessibilityInfo.announceForAccessibility(text)
   }

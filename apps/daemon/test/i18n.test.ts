@@ -98,7 +98,7 @@ describe('catalogs', () => {
 
   test('createI18n returns the catalog of the locale', () => {
     expect(createI18n('es-ES')).toEqual({ locale: 'es-ES', m: CATALOGS['es-ES'] })
-    expect(messagesFor('en-US').push.sessionDone).toBe('Session finished')
+    expect(messagesFor('en-US').push.sessionDone).toBe('Session Finished')
     expect(messagesFor('en-US').claudeCode.denied).toBe('Denied by Remote Harness')
   })
 })

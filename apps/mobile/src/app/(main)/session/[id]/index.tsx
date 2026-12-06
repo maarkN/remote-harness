@@ -201,7 +201,9 @@ export default function SessionRoute() {
     toggleFollow: () => void setFollow(!following),
     toggleLiveFollow: () => {
       const change = liveFollowed ? unfollowSession(id) : followSession(id)
-      change.catch((error: unknown) => showFailure(t('sessionActions.failed'), promptErrorMessage(error, t)))
+      change.catch((error: unknown) =>
+        showFailure(t('liveFollow.changeFailed'), promptErrorMessage(error, t)),
+      )
     },
     close: () => {
       Keyboard.dismiss()

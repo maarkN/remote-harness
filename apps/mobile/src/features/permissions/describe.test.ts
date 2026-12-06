@@ -30,7 +30,7 @@ test('a handed-over request keeps its title and a plain summary', () => {
   })
   const plan = { tool: 'ExitPlanMode', input: {}, interaction: { kind: 'plan' as const, plan: null } }
   expect(handoverSummary(plan, en, '')).toEqual({
-    title: 'Plan ready for review',
+    title: 'Plan Ready for Review',
     detail: 'The plan is shown in the terminal.',
   })
   expect(handoverSummary({ tool: 'Bash', input: { command: 'rm -rf dist' } }, en, '').detail).toBe(

@@ -153,11 +153,11 @@ test('keyCommandTitles: one translated title per shortcut with a modifier, in ev
   const title = (input: string, flags: number) =>
     en.find((c) => c.input === input && c.modifierFlags === flags)?.title
   expect(title('f', 1)).toBe('Find')
-  expect(title('g', 1)).toBe('Older match')
-  expect(title('g', 3)).toBe('Newer match')
+  expect(title('g', 1)).toBe('Older Match')
+  expect(title('g', 3)).toBe('Newer Match')
   expect(title('3', 1)).toBe('Session 3')
   expect(title('y', 3)).toBe('Allow the oldest permission')
-  expect(title('f', 8)).toBe('Search sessions')
+  expect(title('f', 8)).toBe('Search Sessions')
 })
 
 test('keyCommandTitles: no Option or Control titles where those modifiers do not exist (Android)', () => {

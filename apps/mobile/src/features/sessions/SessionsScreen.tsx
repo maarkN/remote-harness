@@ -358,7 +358,8 @@ export function SessionsScreen({
   const liveEnabled = useLiveStatusSettings((s) => s.enabled)
   const liveFollow = (session: Session) =>
     followSupported && liveEnabled && session.state !== 'ended' ? followed.includes(session.id) : null
-  const fail = (error: unknown) => showFailure(t('sessionActions.failed'), errorMessage(error, t))
+  // Each failure says which action failed (#661); the reason says how to fix it.
+  const failed = (title: string) => (error: unknown) => showFailure(title, errorMessage(error, t))
 
   const act = useStableCallback((session: Session, action: SwipeKey) => {
     setActionsFor(action === 'more' ? session : null)
@@ -373,11 +374,12 @@ export function SessionsScreen({
         if (!client) return
         client
           .request({ type: 'session.resume', profileId: session.profileId, sessionId: session.id })
-          .then(() => openSession(session.id), fail)
+          .then(() => openSession(session.id), failed(t('sessionActions.resumeFailed')))
         break
       case 'mute':
       case 'unmute':
-        if (client) setMuted(client, 'session', session.id, action === 'mute').catch(fail)
+        if (client)
+          setMuted(client, 'session', session.id, action === 'mute').catch(failed(t('mute.changeFailed')))
         break
       case 'pin':
       case 'unpin':
@@ -397,10 +399,10 @@ export function SessionsScreen({
         void copyText(session.cwd, t('sessionActions.pathCopied'), { toast: true })
         break
       case 'followLive':
-        followSession(session.id).catch(fail)
+        followSession(session.id).catch(failed(t('liveFollow.changeFailed')))
         break
       case 'unfollowLive':
-        unfollowSession(session.id).catch(fail)
+        unfollowSession(session.id).catch(failed(t('liveFollow.changeFailed')))
         break
       case 'more':
         break
