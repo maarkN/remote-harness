@@ -12,7 +12,7 @@ import { SubagentRows } from '@/features/subagents/SubagentRows'
 import { TerminalScreen } from '@/features/terminal/TerminalScreen'
 import { IconButton, Text } from '@/ui'
 import { INSPECTOR_TABS, inspectorTabLabel, resizedInspectorWidth } from './logic'
-import { setInspectorOpen, setInspectorTab, setInspectorWidth, useInspectorStore } from './store'
+import { setInspectorTab, setInspectorWidth, toggleInspector, useInspectorStore } from './store'
 
 /**
  * Tablet inspector: Terminal (the pane mirror), Subagents (count in the tab) and Details of the
@@ -71,9 +71,13 @@ export function InspectorPane({ sessionId, mode }: { sessionId: string; mode: Ex
           )
         })}
         <View style={styles.spacer} />
-        {mode === 'overlay' ? (
-          <IconButton icon={X} size={16} label={t('common.close')} onPress={() => setInspectorOpen(false)} />
-        ) : null}
+        {/* Closes the side sheet, or hides the third column until it is shown again (#653). */}
+        <IconButton
+          icon={X}
+          size={16}
+          label={mode === 'overlay' ? t('common.close') : t('tablet.hideInspector')}
+          onPress={() => toggleInspector(mode)}
+        />
       </View>
       {!session ? (
         <Text size="sm" color="textMuted" style={styles.empty}>

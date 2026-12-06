@@ -102,6 +102,8 @@ export function shortcutSheet(t: TFunction): ShortcutGroup[] {
         { keys: '⌘N', label: t('shortcuts.newSession') },
         { keys: '⌘,', label: t('shortcuts.settings') },
         { keys: '⌘/', label: t('shortcuts.help') },
+        { keys: '⌃⌘S', label: t('shortcuts.sidebar') },
+        { keys: '⌥⌘I', label: t('shortcuts.inspector') },
       ],
     },
     {

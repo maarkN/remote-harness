@@ -16,6 +16,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { ConnectionProvider, useConnectionStore } from '@/core/connection'
 import { restoreLanguagePreference, useLanguageStore } from '@/core/i18n'
+import { restorePanes } from '@/core/layout/panes-store'
 import { restoreThemePreference, ThemeProvider, useTheme } from '@/core/theme'
 import { useBackgroundUpdates } from '@/core/updates'
 import { restoreCommandRecents } from '@/features/autocomplete/recents-store'
@@ -93,6 +94,7 @@ export default function RootLayout() {
     void restoreAppIconPreference()
     void restoreSessionSort()
     void restoreSessionDensity()
+    void restorePanes()
     void restoreSessionPrefs()
     void restorePushSettings()
     void restoreOpenAfterCreateSettings()

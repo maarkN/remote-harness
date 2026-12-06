@@ -1,19 +1,20 @@
 import { Redirect, router, Stack, usePathname } from 'expo-router'
-import { Menu } from 'lucide-react-native'
+import { PanelLeft } from 'lucide-react-native'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StyleSheet, TextInput, View } from 'react-native'
 import { useShallow } from 'zustand/react/shallow'
 import { useConnectionStore } from '@/core/connection'
 import { useLanguageStore } from '@/core/i18n'
-import { keys, onKeyCommand } from '@/core/keyboard/key-commands'
-import { edgeSwipeEnabled, inspectorMode, sidebarMode, useLayout } from '@/core/layout'
+import { keys, onKeyCommand, useKeyCommand } from '@/core/keyboard/key-commands'
+import { edgeSwipeEnabled, inspectorMode, paneShown, sidebarMode, togglePane, useLayout } from '@/core/layout'
+import { setPanesHidden, usePanesStore } from '@/core/layout/panes-store'
 import { space, useTheme } from '@/core/theme'
 import { useAssistantSessions } from '@/features/assistant/use-assistant-sessions'
 import { isScreenshotBuild } from '@/features/demo/demo-mode'
 import { ShakeToReport } from '@/features/error-reports/components/ShakeToReport'
 import { InspectorPane } from '@/features/inspector/InspectorPane'
-import { setInspectorOpen, useInspectorStore } from '@/features/inspector/store'
+import { setInspectorOpen, toggleInspector, useInspectorStore } from '@/features/inspector/store'
 import { useLiveFollow } from '@/features/live-status/use-live-follow'
 import { useLiveStatus } from '@/features/live-status/use-live-status'
 import { NoticeBanner } from '@/features/notices/NoticeBanner'
@@ -95,6 +96,9 @@ export default function MainLayout() {
   const inspector = inspectorMode(layout)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const inspectorOpen = useInspectorStore((s) => s.open)
+  // Columns hidden on a wide screen, remembered on the device (#653).
+  const sidebarHidden = usePanesStore((s) => s.sidebarHidden)
+  const inspectorHidden = usePanesStore((s) => s.inspectorHidden)
   const inspectorWidth = useInspectorStore((s) => s.width)
   useShellKeyCommands(pathname)
   useSessionShortcuts(selectedSessionId, layout)
@@ -108,6 +112,42 @@ export default function MainLayout() {
     if (sidebar === 'overlay') setSidebarOpen(pathname === '/')
   }, [sidebar, pathname])
 
+  // The sidebar toggle (#653) sits at the leading edge of the list and a session's conversation at
+  // every regular width: it slides the list over the conversation in tablet portrait and hides or
+  // shows the column beside it otherwise. It replaces the back button there (Esc and ⌘[ still go
+  // back); deeper screens keep theirs. In portrait the swipe from the left edge opens the list
+  // instead of going back.
+  const overlayEdge = sidebar === 'overlay'
+  const sidebarShown = paneShown(sidebar, sidebarHidden, sidebarOpen)
+  const toggleSidebar = () => {
+    const next = togglePane(sidebar, { hidden: sidebarHidden, open: sidebarOpen })
+    if (next.open !== sidebarOpen) setSidebarOpen(next.open)
+    if (next.hidden !== sidebarHidden) setPanesHidden({ sidebarHidden: next.hidden })
+  }
+  const sidebarButton =
+    sidebar === 'none'
+      ? {}
+      : headerLeftAction(
+          <IconButton
+            icon={PanelLeft}
+            label={sidebarShown ? t('tablet.hideSidebar') : t('tablet.sidebar')}
+            onPress={toggleSidebar}
+          />,
+        )
+  // ⌃⌘S toggles the list, ⌥⌘I the inspector (no Option on Android, so no inspector shortcut there).
+  const controlCmd = keys.keyModifierControlCommand as number | undefined
+  const optionCmd = keys.keyModifierOptionCommand as number | undefined
+  useKeyCommand(
+    { input: 's', modifierFlags: controlCmd ?? 0 },
+    toggleSidebar,
+    sidebar !== 'none' && !!controlCmd,
+  )
+  useKeyCommand(
+    { input: 'i', modifierFlags: optionCmd ?? 0 },
+    () => toggleInspector(inspector),
+    inspector !== 'none' && !!optionCmd,
+  )
+
   if (!credentials) return <Redirect href={languageChosen || isScreenshotBuild() ? '/pair' : '/language'} />
 
   const sidebarContent = (
@@ -116,22 +156,19 @@ export default function MainLayout() {
         <ListTitle />
         <SessionListActions />
       </View>
-      <SessionsScreen pendingBySession={pending} selectedSessionId={selectedSessionId} interactive />
+      {/* A hidden column (#653) keeps its state but leaves the arrow keys alone. */}
+      <SessionsScreen
+        pendingBySession={pending}
+        selectedSessionId={selectedSessionId}
+        interactive={sidebar !== 'inline' || !sidebarHidden}
+      />
     </>
   )
-  // On the list and a session's conversation, ☰ replaces the back button and the swipe from the
-  // left edge opens the list instead of going back. Deeper screens keep both.
-  const overlayEdge = sidebar === 'overlay'
-  const menuButton = overlayEdge
-    ? headerLeftAction(
-        <IconButton icon={Menu} label={t('tablet.sidebar')} onPress={() => setSidebarOpen(true)} />,
-      )
-    : {}
-
   return (
     <MasterDetailLayout
       sidebar={sidebar === 'none' ? null : sidebarContent}
       sidebarMode={sidebar}
+      sidebarHidden={sidebar === 'inline' && sidebarHidden}
       sidebarOpen={sidebarOpen}
       sidebarEdgeSwipe={edgeSwipeEnabled(sidebar, sidebarOpen, pathname)}
       onOpenSidebar={() => setSidebarOpen(true)}
@@ -142,7 +179,7 @@ export default function MainLayout() {
         ) : null
       }
       inspectorMode={inspector}
-      inspectorOpen={inspector === 'inline' || inspectorOpen}
+      inspectorOpen={paneShown(inspector, inspectorHidden, inspectorOpen)}
       inspectorWidth={inspectorWidth}
       onCloseInspector={() => setInspectorOpen(false)}
     >
@@ -154,7 +191,7 @@ export default function MainLayout() {
             headerTitle: () => <ListTitle />,
             headerBackVisible: false,
             gestureEnabled: !overlayEdge,
-            ...menuButton,
+            ...sidebarButton,
           }}
         />
         <Stack.Screen name="settings/index" options={{ title: t('nav.settings') }} />
@@ -180,7 +217,7 @@ export default function MainLayout() {
         <Stack.Screen name="assistant/[action]" options={{ title: t('assistantLink.title') }} />
         <Stack.Screen
           name="session/[id]/index"
-          options={{ title: '', gestureEnabled: !overlayEdge, ...menuButton }}
+          options={{ title: '', gestureEnabled: !overlayEdge, ...sidebarButton }}
         />
         <Stack.Screen name="session/[id]/terminal" options={{ title: t('nav.terminal') }} />
         <Stack.Screen name="session/[id]/changes" options={{ title: t('nav.changes') }} />

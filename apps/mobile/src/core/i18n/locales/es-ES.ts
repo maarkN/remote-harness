@@ -1204,6 +1204,9 @@ const esES = {
   },
   tablet: {
     sidebar: 'Mostrar sesiones',
+    hideSidebar: 'Ocultar sesiones',
+    showInspector: 'Mostrar el inspector',
+    hideInspector: 'Ocultar el inspector',
     inspector: 'Inspector',
     terminal: 'Terminal',
     subagents: 'Subagentes',
@@ -1274,6 +1277,8 @@ const esES = {
     newSession: 'Nueva sesión',
     settings: 'Ajustes',
     help: 'Mostrar esta lista',
+    sidebar: 'Mostrar / ocultar la lista de sesiones',
+    inspector: 'Mostrar / ocultar el inspector',
     focusInput: 'Escribir un mensaje',
     moreOptions: 'Más opciones',
     terminal: 'Terminal',

@@ -1208,6 +1208,9 @@ const enUS = {
   },
   tablet: {
     sidebar: 'Show sessions',
+    hideSidebar: 'Hide sessions',
+    showInspector: 'Show the inspector',
+    hideInspector: 'Hide the inspector',
     inspector: 'Inspector',
     terminal: 'Terminal',
     subagents: 'Subagents',
@@ -1281,6 +1284,8 @@ const enUS = {
     newSession: 'New session',
     settings: 'Settings',
     help: 'Show this list',
+    sidebar: 'Show / hide the session list',
+    inspector: 'Show / hide the inspector',
     focusInput: 'Write a message',
     moreOptions: 'More options',
     terminal: 'Terminal',

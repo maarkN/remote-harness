@@ -18,6 +18,7 @@ export { SIDEBAR_WIDTH }
 export function MasterDetailLayout({
   sidebar,
   sidebarMode,
+  sidebarHidden = false,
   sidebarOpen = false,
   sidebarEdgeSwipe = false,
   onOpenSidebar,
@@ -31,6 +32,11 @@ export function MasterDetailLayout({
 }: {
   sidebar: ReactNode | null
   sidebarMode: PaneMode
+  /**
+   * The inline column is hidden (#653). It stays mounted (out of the layout), so the list keeps its
+   * search, filters and scroll position for when it comes back.
+   */
+  sidebarHidden?: boolean
   sidebarOpen?: boolean
   /** The overlay sidebar opens with a swipe from the left edge (see `edgeSwipeEnabled`). */
   sidebarEdgeSwipe?: boolean
@@ -38,6 +44,7 @@ export function MasterDetailLayout({
   onCloseSidebar?: () => void
   inspector?: ReactNode | null
   inspectorMode?: PaneMode
+  /** The inspector shows: the side sheet is open, or the third column is not hidden (#653). */
   inspectorOpen?: boolean
   inspectorWidth?: number
   onCloseInspector?: () => void
@@ -47,12 +54,17 @@ export function MasterDetailLayout({
   const { colors } = useTheme()
   const showInlineSidebar = sidebarMode === 'inline' && sidebar
   const showOverlaySidebar = sidebarMode === 'overlay' && sidebar
-  const showInlineInspector = inspectorMode === 'inline' && inspector
+  const showInlineInspector = inspectorMode === 'inline' && inspector && inspectorOpen
   const showOverlayInspector = inspectorMode === 'overlay' && inspector && inspectorOpen
   return (
     <View style={styles.row}>
       {showInlineSidebar ? (
-        <SafeAreaView edges={['top', 'left']} style={[styles.sidebar, { borderRightColor: colors.border }]}>
+        <SafeAreaView
+          edges={['top', 'left']}
+          style={[styles.sidebar, { borderRightColor: colors.border }, sidebarHidden && styles.hidden]}
+          accessibilityElementsHidden={sidebarHidden}
+          importantForAccessibility={sidebarHidden ? 'no-hide-descendants' : 'auto'}
+        >
           {sidebar}
         </SafeAreaView>
       ) : null}
@@ -102,6 +114,7 @@ const styles = StyleSheet.create({
   row: { flex: 1, flexDirection: 'row' },
   sidebar: { width: SIDEBAR_WIDTH, borderRightWidth: 1 },
   detail: { flex: 1 },
+  hidden: { display: 'none' },
   inspector: { borderLeftWidth: 1 },
   backdrop: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   overlayRight: { position: 'absolute', top: 0, bottom: 0, right: 0, borderLeftWidth: 1 },
