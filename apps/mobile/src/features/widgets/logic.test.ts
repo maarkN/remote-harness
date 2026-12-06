@@ -208,10 +208,13 @@ describe('widget helpers', () => {
     expect(markAnswering(snapshot, 'other')).toBe(snapshot)
   })
 
-  test('button targets run in the app and parse back', () => {
-    expect(widgetTarget('allow', 'r:1')).toBe('app:allow:r:1')
+  test('button targets run in the app and parse back; Allow asks for the unlock', () => {
+    expect(widgetTarget('allow', 'r:1')).toBe('app:auth:allow:r:1')
+    expect(widgetTarget('deny', 'r:1')).toBe('app:deny:r:1')
+    expect(parseWidgetTarget(widgetTarget('allow', 'r:1'))).toEqual({ decision: 'allow', requestId: 'r:1' })
     expect(parseWidgetTarget('app:deny:r:1')).toEqual({ decision: 'deny', requestId: 'r:1' })
-    expect(parseWidgetTarget('allow:r1')).toBeNull()
+    expect(parseWidgetTarget('auth:allow:r1')).toBeNull()
+    expect(parseWidgetTarget('app:allow:r1')).toBeNull()
     expect(parseWidgetTarget('app:open:r1')).toBeNull()
   })
 

@@ -1,4 +1,4 @@
-import { Button, HStack, Image, Link, ProgressView, Spacer, Text, VStack } from '@expo/ui/swift-ui'
+import { Button, HStack, Image, ProgressView, Spacer, Text, VStack } from '@expo/ui/swift-ui'
 import {
   activityBackgroundTint,
   clipShape,
@@ -33,9 +33,10 @@ import { createLiveActivity } from 'expo-widgets'
  * total); the right side says how long ago the phone was notified (and, waiting, the turn's working
  * time; done, when it finished), all self-updating `Text` dates, so no extra pushes.
  * Nothing spins: widgets don't animate an indeterminate `ProgressView`, so progress is only the
- * ticking timer and, with a todo list, a determinate bar. The Deny and Allow buttons carry
- * `deny:<requestId>` / `allow:<requestId>` as their target; the app answers them. Open is a link to
- * the session (a button would run in the background and could not open the app).
+ * ticking timer and, with a todo list, a determinate bar. While waiting, Deny and Allow are the only
+ * controls (tapping the card opens the session): `deny:<requestId>` / `auth:allow:<requestId>` as
+ * their target, which the app answers; `auth:` makes iOS ask for Face ID or the passcode before an
+ * Allow on a locked phone, like the notification's Allow (see the expo-widgets patch).
  */
 function SessionActivityLayout(props: LiveStatusProps) {
   'widget'
@@ -61,11 +62,10 @@ function SessionActivityLayout(props: LiveStatusProps) {
   const tasks = props.tasks ?? ''
   const current = props.current ?? ''
   const progress = props.progress ?? null
-  // Newer daemons: the phrase (or the opted-in task), the card labels, the notify time and the link.
+  // Newer daemons: the phrase (or the opted-in task), the card labels and the notify time.
   const labels = props.labels ?? null
   const doing = props.task || props.activity || ''
   const notifiedAt = props.notifiedAt ?? 0
-  const link = props.link ?? ''
   const changedAt = props.changedAt ?? 0
   const waiting = state === 'waiting'
   // "{time} ago" / "há {time}": the words around the live relative time.
@@ -265,23 +265,21 @@ function SessionActivityLayout(props: LiveStatusProps) {
         ))}
       </HStack>
     ) : null
+  // Two controls only, apart enough not to hit the wrong one (HIG, Live Activities).
   const actions = pending ? (
-    <HStack spacing={10}>
+    <HStack spacing={12}>
       {/* biome-ignore lint/a11y/useValidAriaRole: SwiftUI button role, not an ARIA role */}
       <Button
         label={pending.deny}
         role="destructive"
         target={`deny:${pending.requestId}`}
-        modifiers={[controlSize('small')]}
+        modifiers={[controlSize('regular')]}
       />
       <Button
         label={pending.allow}
-        target={`allow:${pending.requestId}`}
-        modifiers={[controlSize('small'), foregroundStyle(success)]}
+        target={`auth:allow:${pending.requestId}`}
+        modifiers={[controlSize('regular'), foregroundStyle(success)]}
       />
-      {labels && link ? (
-        <Link label={labels.open} destination={link} modifiers={[foregroundStyle(textMuted)]} />
-      ) : null}
     </HStack>
   ) : null
   const hintText =
