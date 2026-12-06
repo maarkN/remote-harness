@@ -3,15 +3,16 @@ import { router, useIsFocused } from 'expo-router'
 import { ImagePlus } from 'lucide-react-native'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Platform, type TextInput } from 'react-native'
+import { type GestureResponderEvent, Platform, type TextInput } from 'react-native'
 import { useShallow } from 'zustand/react/shallow'
 import { selectProfiles, useConnectionStore } from '@/core/connection/connection-store'
 import { keys, useKeyCommand } from '@/core/keyboard/key-commands'
 import { useLayout } from '@/core/layout'
 import { useBackHandler } from '@/core/platform/use-back-handler'
 import { useKeyboardHeight } from '@/core/platform/use-keyboard-height'
+import { useTheme } from '@/core/theme'
 import { shortPath } from '@/core/utils/time'
-import { IconButton } from '@/ui'
+import { IconButton, pressAnchor, showChoices } from '@/ui'
 import { AttachmentChips } from '../attachments/components/AttachmentChips'
 import { remainingSlots } from '../attachments/limits'
 import { type ImageSource, useImagePicker } from '../attachments/use-image-picker'
@@ -55,6 +56,7 @@ type Props = {
 /** Prompt composer with `@` file and `/` command suggestions. */
 export function SmartComposer({ sessionId, prompt, disabled, autoFocus, onTemplates }: Props) {
   const { t } = useTranslation()
+  const theme = useTheme()
   const input = useRef<TextInput>(null)
   // Only on mount: a session opened once with `autoFocus` shouldn't re-focus on later re-renders.
   // biome-ignore lint/correctness/useExhaustiveDependencies: intentionally mount-only.
@@ -117,16 +119,22 @@ export function SmartComposer({ sessionId, prompt, disabled, autoFocus, onTempla
       prompt.setError(e instanceof Error ? e.message : String(e))
     }
   }
-  const attach = () => {
+  const attach = (event: GestureResponderEvent) => {
     if (remainingSlots(prompt.attachments.length) === 0) {
       prompt.setError(t('attachments.limit', { count: MAX_ATTACHMENTS }))
       return
     }
-    Alert.alert(t('attachments.chooseTitle'), undefined, [
-      { text: t('attachments.camera'), onPress: () => void pickFrom('camera') },
-      { text: t('attachments.library'), onPress: () => void pickFrom('library') },
-      { text: t('common.cancel'), style: 'cancel' },
-    ])
+    // The native action sheet, pointing at the button on iPad (#655).
+    showChoices({
+      title: t('attachments.chooseTitle'),
+      choices: [
+        { label: t('attachments.camera'), onPress: () => void pickFrom('camera') },
+        { label: t('attachments.library'), onPress: () => void pickFrom('library') },
+      ],
+      cancelLabel: t('common.cancel'),
+      anchor: pressAnchor(event),
+      theme,
+    })
   }
 
   const send = async (mode: 'auto' | 'now' = 'auto') => {

@@ -7,7 +7,7 @@ import { makeStyles, space, useTheme } from '@/core/theme'
 import { shortPath } from '@/core/utils/time'
 import { DiffView } from '@/features/conversation/components/DiffView'
 import { useSessionsStore } from '@/features/sessions/store'
-import { Badge, type BadgeTone, Button, Screen, Text } from '@/ui'
+import { Badge, type BadgeTone, Button, LoadingRow, Screen, Text } from '@/ui'
 import { CommitPanel } from './CommitPanel'
 import { changeTotals, STATUS_LETTER, selectedPaths, startsCollapsed, unifiedDiffLines } from './logic'
 import { type FileDiff, useChanges } from './use-changes'
@@ -44,7 +44,7 @@ export function ChangesScreen({ sessionId }: { sessionId: string }) {
     <View style={styles.header}>
       {!supported ? <Text color="textMuted">{t('changes.unsupported')}</Text> : null}
       {error ? <Text color="danger">{error}</Text> : null}
-      {supported && changes === null && !error ? <Text color="textMuted">{t('changes.loading')}</Text> : null}
+      {supported && changes === null && !error ? <LoadingRow label={t('changes.loading')} /> : null}
       {changes && changes.root === null ? <Text color="textMuted">{t('changes.notGit')}</Text> : null}
       {changes?.root ? (
         <>
@@ -193,11 +193,7 @@ function FileRow({
             </Text>
           ) : null}
           {lines.length > 0 ? <DiffView lines={lines} /> : null}
-          {diff?.loading ? (
-            <Text size="xs" color="textMuted">
-              {t('changes.loading')}
-            </Text>
-          ) : null}
+          {diff?.loading ? <LoadingRow label={t('changes.loadingDiff')} /> : null}
           {diff && !diff.loading && rest > 0 ? (
             <Button
               label={t('changes.showRest', { count: rest })}

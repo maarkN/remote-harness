@@ -1,15 +1,25 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert } from 'react-native'
 import { useConnectionStore } from '@/core/connection'
+import { showStatus } from '@/core/feedback/status-store'
 
-/** Tells the user once that another device revoked this one on a computer (that computer is gone). */
+/**
+ * Says once that another device revoked this one on a computer (that computer is gone for it),
+ * without an alert (#655): when other computers remain, the transient status once the app moved on
+ * to one of them; when none does, the pairing screen shows it as a card (`RevokedCard`).
+ */
 export function useRevokedNotice(): void {
   const { t } = useTranslation()
   const revokedFrom = useConnectionStore((s) => s.revokedFrom)
+  // Still on the revoked computer until forgetting it lands.
+  const forgetting = useConnectionStore((s) => s.status === 'unauthorized')
+  const another = useConnectionStore((s) => s.credentials !== null)
   useEffect(() => {
-    if (!revokedFrom) return
-    Alert.alert(t('computers.revokedTitle'), t('computers.revokedBody', { name: revokedFrom }))
+    if (!revokedFrom || forgetting || !another) return
+    showStatus({
+      message: t('computers.revokedTitle'),
+      detail: t('computers.revokedBody', { name: revokedFrom }),
+    })
     useConnectionStore.getState().dismissRevoked()
-  }, [revokedFrom, t])
+  }, [revokedFrom, forgetting, another, t])
 }

@@ -1,6 +1,6 @@
 import { type BarcodeScanningResult, CameraView, useCameraPermissions } from 'expo-camera'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
-import { ChevronRight, CirclePlay, Keyboard, QrCode, Rocket } from 'lucide-react-native'
+import { ChevronRight, CirclePlay, Keyboard, QrCode, Rocket, X } from 'lucide-react-native'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import {
@@ -18,7 +18,7 @@ import { useConnectionStore } from '@/core/connection'
 import { keyboardBehavior } from '@/core/platform/platform'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { isScreenshotBuild, startDemo } from '@/features/demo/demo-mode'
-import { BarButton, Button, Card, headerLeftAction, Screen, Text } from '@/ui'
+import { BarButton, Button, Card, Heading, headerLeftAction, IconButton, Screen, Text } from '@/ui'
 import { ConfirmCodeStep } from './ConfirmCodeStep'
 import { type ParsedPairingCode, pairingCodeFromRoute, parsePairingLink } from './parse-pairing-url'
 import { usePairing } from './use-pairing'
@@ -34,6 +34,8 @@ export function PairScreen() {
   const [mode, setMode] = useState<Mode>('scan')
   const { pair, confirm, cancel, pending, busy, error, setError } = usePairing()
   const pairAgain = useConnectionStore((s) => s.pairAgain)
+  // Another device removed this one from its last computer (#655): said here, not in an alert.
+  const revokedFrom = useConnectionStore((s) => s.revokedFrom)
   // Only before the first pairing, so the demo never mixes with real computers.
   const canDemo = useConnectionStore((s) => s.computers.length === 0)
   const locked = useRef(false)
@@ -125,6 +127,23 @@ export function PairScreen() {
           <Text color="textMuted">
             <Trans i18nKey="pairing.intro" components={{ cmd: <Text color="accentText" /> }} />
           </Text>
+          {revokedFrom ? (
+            <Card accent={colors.warning}>
+              <View style={styles.revoked}>
+                <View style={styles.flex}>
+                  <Heading>{t('computers.revokedTitle')}</Heading>
+                  <Text size="sm" color="textMuted">
+                    {t('computers.revokedBody', { name: revokedFrom })}
+                  </Text>
+                </View>
+                <IconButton
+                  icon={X}
+                  label={t('common.dismiss')}
+                  onPress={() => useConnectionStore.getState().dismissRevoked()}
+                />
+              </View>
+            </Card>
+          ) : null}
           {pairAgain ? (
             <Card accent={colors.warning}>
               <Text color="warning">
@@ -331,6 +350,7 @@ const useStyles = makeStyles((theme) => ({
   content: { padding: space.lg, gap: space.lg },
   tabs: { flexDirection: 'row', gap: space.sm },
   guide: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  revoked: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
   gap: { gap: space.md },
   cameraFrame: {
     aspectRatio: 1,

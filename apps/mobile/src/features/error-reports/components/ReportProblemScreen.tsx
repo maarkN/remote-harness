@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Linking, Platform, ScrollView, Share, Switch, TextInput, View } from 'react-native'
 import { useDaemonClient } from '@/core/connection'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
-import { Button, Screen, Text } from '@/ui'
+import { Button, LoadingRow, Screen, Text } from '@/ui'
 import { bundleReport, type ComputerLog } from '../bundle'
 import { currentContext } from '../capture'
 import { canSend } from '../consent'
@@ -189,11 +189,7 @@ export function ReportProblemScreen() {
             />
           </View>
         ) : null}
-        {logs.status === 'loading' ? (
-          <Text size="xs" color="textMuted">
-            {t('errorReports.problem.logsLoading')}
-          </Text>
-        ) : null}
+        {logs.status === 'loading' ? <LoadingRow label={t('errorReports.problem.logsLoading')} /> : null}
         {logs.status === 'failed' ? (
           <Text size="xs" color="warning">
             {t('errorReports.problem.logsUnavailable')}
