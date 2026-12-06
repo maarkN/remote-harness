@@ -3,12 +3,12 @@ import type { Href } from 'expo-router'
 import type { ConnectionStatus } from '@/core/connection/daemon-client'
 import type { TFunction } from '@/core/i18n/create'
 import { AGENT_NAMES, type AgentId } from '@/core/theme/agents'
-import type { ColorScheme } from '@/core/theme/palettes'
-import { resolveThemeName, type ThemePreference } from '@/core/theme/resolve'
+import type { ThemeFamily } from '@/core/theme/resolve'
 import type { UpdateChannel } from '@/core/updates'
 import type { VoiceLanguage } from '@/features/voice/language'
 import type { AppIconPreference } from './app-icon'
 import { appIconRows } from './app-icon-picker'
+import { themeFamilyName } from './theme-picker'
 
 export type SettingsSectionKey =
   | 'computer'
@@ -28,7 +28,7 @@ export type SettingsSection = { key: SettingsSectionKey; title: string; summary:
 export type SettingsSnapshot = {
   demo: boolean
   computer: { name: string | null; status: ConnectionStatus }
-  appearance: { theme: ThemePreference; system: ColorScheme; icon: AppIconPreference }
+  appearance: { theme: ThemeFamily; icon: AppIconPreference }
   /** The agent of each profile. */
   profiles: readonly AgentId[]
   sessions: { openAfterCreate: boolean; returnSends: boolean; templates: number }
@@ -75,7 +75,7 @@ export function sectionSummary(key: SettingsSectionKey, s: SettingsSnapshot, t: 
       return t('settings.sections.devicesHint')
     case 'appearance':
       return join([
-        t(`settings.themes.${resolveThemeName(s.appearance.theme, s.appearance.system)}`),
+        themeFamilyName(s.appearance.theme, t),
         appIconRows(s.appearance.icon, t).find((row) => row.selected)?.label,
       ])
     case 'profiles': {

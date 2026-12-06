@@ -50,7 +50,7 @@ export function NoticeBanner() {
 
   if (!notice) return null
   const Icon = ICONS[notice.kind]
-  const color = notice.kind === 'finished' ? colors.success : colors.warning
+  const color = notice.kind === 'finished' ? colors.success : colors.accentText
   const open = () => {
     dismiss(notice.id)
     openSession(notice.sessionId)

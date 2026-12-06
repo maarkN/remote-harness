@@ -1,29 +1,56 @@
 import { describe, expect, test } from 'vitest'
 import { THEME_NAMES } from './palettes'
-import { isThemePreference, resolveThemeName, THEME_PREFERENCES } from './resolve'
+import {
+  FAMILY_THEMES,
+  isThemeFamily,
+  migrateThemePreference,
+  resolveThemeName,
+  THEME_FAMILIES,
+} from './resolve'
 
-describe('resolveThemeName', () => {
-  test('system follows the phone: dark mode gets dark, light mode gets light', () => {
-    expect(resolveThemeName('system', 'dark')).toBe('dark')
-    expect(resolveThemeName('system', 'light')).toBe('light')
+describe('resolveThemeName (#667)', () => {
+  test('the phone picks the half of the family', () => {
+    expect(resolveThemeName('remoteHarness', 'dark')).toBe('dark')
+    expect(resolveThemeName('remoteHarness', 'light')).toBe('light')
+    expect(resolveThemeName('catppuccin', 'dark')).toBe('mocha')
+    expect(resolveThemeName('catppuccin', 'light')).toBe('latte')
+    expect(resolveThemeName('dracula', 'dark')).toBe('dracula')
+    expect(resolveThemeName('dracula', 'light')).toBe('light')
   })
 
-  test.each(THEME_NAMES)('an explicit %s ignores the system scheme', (name) => {
-    expect(resolveThemeName(name, 'dark')).toBe(name)
-    expect(resolveThemeName(name, 'light')).toBe(name)
+  test('every palette belongs to a family, each half in its own appearance', () => {
+    const halves = THEME_FAMILIES.flatMap((family) => [
+      FAMILY_THEMES[family].dark,
+      FAMILY_THEMES[family].light,
+    ])
+    for (const name of THEME_NAMES) expect(halves).toContain(name)
   })
 })
 
-describe('isThemePreference', () => {
-  test('accepts system and every theme name', () => {
-    expect(THEME_PREFERENCES).toEqual(['system', ...THEME_NAMES])
-    for (const value of THEME_PREFERENCES) expect(isThemePreference(value)).toBe(true)
+describe('migrateThemePreference', () => {
+  test('a family stays as it is', () => {
+    for (const family of THEME_FAMILIES) expect(migrateThemePreference(family)).toBe(family)
   })
 
-  test('rejects anything else (older or corrupted saved values)', () => {
-    expect(isThemePreference(null)).toBe(false)
-    expect(isThemePreference('')).toBe(false)
-    expect(isThemePreference('solarized')).toBe(false)
-    expect(isThemePreference(1)).toBe(false)
+  test('what earlier versions saved becomes its family', () => {
+    expect(migrateThemePreference('system')).toBe('remoteHarness')
+    expect(migrateThemePreference('dark')).toBe('remoteHarness')
+    expect(migrateThemePreference('light')).toBe('remoteHarness')
+    expect(migrateThemePreference('mocha')).toBe('catppuccin')
+    expect(migrateThemePreference('latte')).toBe('catppuccin')
+    expect(migrateThemePreference('dracula')).toBe('dracula')
+  })
+
+  test('anything else is no choice (the default applies)', () => {
+    expect(migrateThemePreference(null)).toBeNull()
+    expect(migrateThemePreference('')).toBeNull()
+    expect(migrateThemePreference('solarized')).toBeNull()
+    expect(migrateThemePreference('toString')).toBeNull()
+    expect(migrateThemePreference(1)).toBeNull()
+  })
+
+  test('isThemeFamily only accepts the three families', () => {
+    expect(isThemeFamily('catppuccin')).toBe(true)
+    expect(isThemeFamily('mocha')).toBe(false)
   })
 })

@@ -34,8 +34,8 @@ export function PermissionCard({ request, busy, onAllow, onAlways, onDeny }: Pro
   return (
     <View style={styles.card}>
       <View style={styles.header}>
-        <ShieldAlert size={16} color={colors.warning} />
-        <Heading color="warning" style={styles.flex} numberOfLines={1}>
+        <ShieldAlert size={16} color={colors.accentText} />
+        <Heading color="accentText" style={styles.flex} numberOfLines={1}>
           {d.title}
         </Heading>
         <Text size="xs" color={timer.urgent ? 'danger' : 'textMuted'}>
@@ -96,7 +96,7 @@ const useStyles = makeStyles((theme) => ({
     gap: space.xs,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: theme.colors.warning,
+    borderColor: theme.colors.accent,
     backgroundColor: theme.colors.surface,
   },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.sm },

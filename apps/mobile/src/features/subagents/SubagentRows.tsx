@@ -51,7 +51,7 @@ export function SubagentRows({
             <View style={styles.text}>
               <Text numberOfLines={1}>{subagentLabel(sub, subagents, t)}</Text>
               {detail ? (
-                <Text size="xs" color={live ? 'accentText' : 'textMuted'} numberOfLines={1}>
+                <Text size="xs" color={live ? 'text' : 'textMuted'} numberOfLines={1}>
                   {detail}
                 </Text>
               ) : null}
@@ -76,7 +76,7 @@ const useStyles = makeStyles((theme) => ({
     borderColor: theme.colors.border,
     backgroundColor: theme.colors.background,
   },
-  live: { borderColor: theme.colors.accent },
+  live: { borderColor: theme.colors.textMuted },
   pressed: { opacity: 0.7 },
   text: { flex: 1, gap: 2 },
 }))

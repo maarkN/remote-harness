@@ -5,15 +5,16 @@ import { appIconPreviewKey, appIconRowLabel, appIconRows } from './app-icon-pick
 const en = createI18n('en-US').t
 
 describe('appIconPreviewKey', () => {
-  test('matchTheme previews the resolved theme', () => {
+  test('matchTheme previews the icon of the family (#667)', () => {
     expect(appIconPreviewKey('matchTheme', 'dracula')).toBe('dracula')
-    // With the System theme Match theme keeps the original icon (#665).
-    expect(appIconPreviewKey('matchTheme', 'dracula', true)).toBe('original')
+    expect(appIconPreviewKey('matchTheme', 'catppuccin')).toBe('mocha')
+    // Remote Harness keeps the original icon, with its own light and dark variants (#665).
+    expect(appIconPreviewKey('matchTheme', 'remoteHarness')).toBe('original')
   })
 
   test('every other choice previews itself', () => {
     expect(appIconPreviewKey('original', 'dracula')).toBe('original')
-    expect(appIconPreviewKey('mocha', 'dracula')).toBe('mocha')
+    expect(appIconPreviewKey('latte', 'dracula')).toBe('latte')
   })
 })
 

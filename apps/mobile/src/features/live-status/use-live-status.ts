@@ -7,7 +7,7 @@ import { useConnectionStore } from '@/core/connection'
 import { DaemonRequestError } from '@/core/connection/daemon-client'
 import type { TFunction } from '@/core/i18n/create'
 import { devicePlatform } from '@/core/platform/platform'
-import { currentTheme } from '@/core/theme'
+import { currentThemeChoice } from '@/core/theme'
 import { useMuteStore } from '../mute/store'
 import { loadMessaging } from '../push/firebase'
 import { relayFor } from '../push/push-relay'
@@ -118,7 +118,7 @@ export function useLiveStatus() {
       void entry.instance.update(props).catch(() => undefined)
     }
     const palettesOf = (entry: Pick<Tracked, 'palette' | 'paletteLight'>): LivePalettes => {
-      const current = livePalettes(currentTheme())
+      const current = livePalettes(currentThemeChoice())
       return {
         palette: entry.palette ?? current.palette,
         paletteLight: entry.paletteLight ?? current.paletteLight,
@@ -231,7 +231,7 @@ export function useLiveStatus() {
         else void register(session.id, palettesOf(existing))
         return
       }
-      const palettes = livePalettes(currentTheme())
+      const palettes = livePalettes(currentThemeChoice())
       const entry: Tracked = {
         instance: null,
         title: profileName(session.profileId),
@@ -336,7 +336,7 @@ export function useLiveStatus() {
           startedAt: now,
           changedAt: now,
           endedAt: doneAt,
-          ...livePalettes(currentTheme()),
+          ...livePalettes(currentThemeChoice()),
           state: session.state,
           remote: false,
           subscription: null,

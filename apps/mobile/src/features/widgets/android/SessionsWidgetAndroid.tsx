@@ -37,13 +37,13 @@ export function SessionsSmallWidget({ snapshot }: Props) {
         <Count
           value={snapshot.waiting}
           label={labels.waiting}
-          color={snapshot.waiting > 0 ? palette.warning : palette.textMuted}
+          color={snapshot.waiting > 0 ? palette.accent : palette.textMuted}
           muted={palette.textMuted}
         />
         <Count
           value={snapshot.running}
           label={labels.running}
-          color={snapshot.running > 0 ? palette.accent : palette.textMuted}
+          color={snapshot.running > 0 ? palette.text : palette.textMuted}
           muted={palette.textMuted}
         />
       </FlexWidget>
@@ -91,7 +91,7 @@ export function SessionsMediumWidget({ snapshot }: Props) {
             flexDirection: 'row',
             alignItems: 'center',
             borderWidth: 1,
-            borderColor: hex(palette.warning),
+            borderColor: hex(palette.accent),
             borderRadius: 10,
             paddingHorizontal: 8,
             paddingVertical: 4,
@@ -101,7 +101,7 @@ export function SessionsMediumWidget({ snapshot }: Props) {
           <FlexWidget style={{ flex: 1 }}>
             <TextWidget
               text={request.text}
-              style={{ fontSize: 12, fontWeight: '600', color: hex(palette.warning) }}
+              style={{ fontSize: 12, fontWeight: '600', color: hex(palette.accent) }}
               maxLines={1}
               truncate="END"
             />
@@ -224,9 +224,9 @@ function SessionRow({ session, snapshot }: { session: WidgetSession; snapshot: W
   const { palette, labels } = snapshot
   const color =
     session.state === 'pending' || session.state === 'waiting'
-      ? palette.warning
+      ? palette.accent
       : session.state === 'running'
-        ? palette.accent
+        ? palette.text
         : palette.textMuted
   return (
     <FlexWidget

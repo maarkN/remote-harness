@@ -154,6 +154,7 @@ describe('live status reducer', () => {
       task: '',
       notifiedAt: 0,
       summary: '',
+      steps: 2,
       link: '',
       labels: {
         working: 'working',

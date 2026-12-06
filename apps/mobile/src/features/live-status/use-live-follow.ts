@@ -5,7 +5,7 @@ import { Platform } from 'react-native'
 import { useConnectionStore } from '@/core/connection'
 import type { Hello } from '@/core/connection/daemon-client'
 import { devicePlatform } from '@/core/platform/platform'
-import { currentTheme } from '@/core/theme'
+import { currentThemeChoice } from '@/core/theme'
 import { loadMessaging } from '../push/firebase'
 import { relayFor } from '../push/push-relay'
 import { setFollowed, useLiveFollowStore } from './follow-store'
@@ -26,7 +26,7 @@ async function followDevice(): Promise<LiveFollowDevice | null> {
   return {
     platform,
     fcmToken,
-    ...livePalettes(currentTheme()),
+    ...livePalettes(currentThemeChoice()),
     showTask: useLiveStatusSettings.getState().showTask,
     ...(relay ? { relay } : {}),
     ...(startToken ? { startToken } : {}),

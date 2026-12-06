@@ -30,7 +30,11 @@ import { createLiveActivity, type LiveActivityEnvironment } from 'expo-widgets'
  * only icon is the session's agent glyph (`Agent-<id>` from the widget extension's asset catalog,
  * #471) or, without an agent in the props, the transparent app mark (`LiveActivityIcon`, a template
  * image tinted with the accent); color encodes only the state (border, state pill, timer, progress
- * bar, current glyph, Dynamic Island symbols and keyline). The big timer counts the time in the
+ * bar, current glyph, Dynamic Island symbols and keyline), the accent only for a session that waits
+ * for the user, working in the text color (#667). In the Dynamic Island a working session shows the
+ * app mark with one wave more per step of the turn (`LiveActivityWaves1…3`), and the other states
+ * an hourglass with a clock, a double check or a folder with a check (template images: SF Symbols
+ * has no such symbols). The big timer counts the time in the
  * current state (working: the turn; waiting: the wait); once done, the phrase "Finished after
  * 12 min" takes its place (closed: the frozen total); the right side carries the summary of the
  * other sessions (else, waiting, the turn's working time; done, when it finished), all
@@ -53,10 +57,9 @@ function SessionActivityLayout(props: LiveStatusProps, environment: LiveActivity
   const textMuted = palette ? palette.textMuted : light ? '#66635F' : '#989592'
   const accent = palette ? palette.accent : light ? '#925B09' : '#E8A33D'
   const success = palette ? palette.success : light ? '#336E2E' : '#7FB069'
-  const warning = palette ? palette.warning : light ? '#7C5D0A' : '#F3DC7A'
   const state = props.state
   const stateColor =
-    state === 'waiting' ? warning : state === 'done' ? success : state === 'closed' ? textMuted : accent
+    state === 'waiting' ? accent : state === 'done' ? success : state === 'closed' ? textMuted : text
   const working = state === 'working'
   const finished = state === 'done' || state === 'closed'
   const endedAt = props.endedAt ?? null
@@ -114,6 +117,17 @@ function SessionActivityLayout(props: LiveStatusProps, environment: LiveActivity
         frame({ width: size, height: size }),
         ...(hasAgent ? [] : [foregroundStyle(accent)]),
       ]}
+    />
+  )
+  // The working mark (#667): one wave more per step of the turn, one again after three (`liveWaves`
+  // in the protocol, repeated here: nothing is imported into the widget); the full mark without steps.
+  // A Live Activity only animates when its content changes, so each update lights the next wave.
+  const steps = props.steps ?? 0
+  const waves = steps >= 1 ? ((Math.floor(steps) - 1) % 3) + 1 : 3
+  const wavingMark = (size: number) => (
+    <Image
+      assetName={`LiveActivityWaves${waves}`}
+      modifiers={[resizable(), frame({ width: size, height: size }), foregroundStyle(text)]}
     />
   )
   const timerStyle = (size: number) => [
@@ -309,17 +323,20 @@ function SessionActivityLayout(props: LiveStatusProps, environment: LiveActivity
   const totalText = hint && state === 'done' ? small(hint) : null
   // The Dynamic Island's small views carry the state by symbol, or while working by a short timer
   // that fits the 28 pt circle when the island is limited in width (iOS 27, #663).
-  const stateSymbol =
+  const stateImage =
     state === 'waiting'
-      ? 'hand.raised.fill'
+      ? 'StateWaiting'
       : state === 'done'
-        ? 'checkmark'
+        ? 'StateIdle'
         : state === 'closed'
-          ? 'xmark'
+          ? 'StateEnded'
           : null
   const islandState = (size: number, maxWidth: number) =>
-    stateSymbol ? (
-      <Image systemName={stateSymbol} size={size} color={stateColor} />
+    stateImage ? (
+      <Image
+        assetName={stateImage}
+        modifiers={[resizable(), frame({ width: size, height: size }), foregroundStyle(stateColor)]}
+      />
     ) : (
       <Text
         timerInterval={{ lower: new Date(timerStart), upper: new Date(timerStart + timerWeek) }}
@@ -437,11 +454,11 @@ function SessionActivityLayout(props: LiveStatusProps, environment: LiveActivity
         {actions}
       </VStack>
     ),
-    compactLeading: mark(20),
+    compactLeading: working ? wavingMark(20) : mark(20),
     compactTrailing: islandState(14, 44),
     compactTrailingLimited: islandState(12, 26),
-    minimal: islandState(13, 30),
-    minimalLimited: islandState(11, 24),
+    minimal: working ? wavingMark(18) : islandState(13, 30),
+    minimalLimited: working ? wavingMark(16) : islandState(11, 24),
     // Read by the patched `expo-widgets` (older builds ignore them): the island's keyline, the Lock
     // Screen's system action, and the session the tap opens (the one shown, not the first one).
     keylineTint: stateColor,

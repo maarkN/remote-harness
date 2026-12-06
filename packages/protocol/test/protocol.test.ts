@@ -7,6 +7,7 @@ import {
   LiveStatusPropsSchema,
   liveNotificationText,
   liveTurnDuration,
+  liveWaves,
   ProfileSchema,
   parseClientMessage,
   parseServerMessage,
@@ -818,6 +819,7 @@ describe('client messages', () => {
       task: 'Implementing the login screen',
       notifiedAt: 4,
       summary: '2 working · 1 waiting',
+      steps: 5,
       link: 'claude-remote://session/s1',
       labels: {
         working: 'working',
@@ -849,6 +851,27 @@ describe('client messages', () => {
     expect(liveTurnDuration(65 * 60_000)).toBe('1 h 05 min')
     expect(liveTurnDuration(2 * 3_600_000)).toBe('2 h')
     expect(liveTurnDuration(-5)).toBe('0 s')
+  })
+
+  test('the working mark lights one more wave per step, then starts over (#667)', () => {
+    expect([1, 2, 3, 4, 5, 6, 7].map(liveWaves)).toEqual([1, 2, 3, 1, 2, 3, 1])
+    // No steps (older daemons, the app's own updates): the full mark.
+    expect(liveWaves(0)).toBe(3)
+    expect(liveWaves(-1)).toBe(3)
+    expect(liveWaves(Number.NaN)).toBe(3)
+  })
+
+  test('steps default to 0 for older senders', () => {
+    const props = LiveStatusPropsSchema.parse({
+      title: 'Work',
+      state: 'working',
+      status: 'Working',
+      step: '',
+      tools: '',
+      startedAt: 1,
+    })
+    expect(props.steps).toBe(0)
+    expect(LiveStatusPropsSchema.safeParse({ ...props, steps: -1 }).success).toBe(false)
   })
 
   test('the Android title starts with the agent name when the props carry one', () => {
@@ -911,6 +934,7 @@ describe('client messages', () => {
       task: '',
       notifiedAt: 0,
       summary: '',
+      steps: 0,
       link: '',
       labels: null,
     })
