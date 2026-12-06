@@ -206,6 +206,19 @@ export function extendTimeline(previous: Timeline, entries: readonly TranscriptE
   return { entries, items, toolItems, results, notifications }
 }
 
+/**
+ * The key of the item that shows the entry `entryKey`: its own item, or the tool call or workflow
+ * card that holds it as result or run notification. Null when the entry is not in the timeline.
+ */
+export function timelineKeyOf(items: readonly TimelineItem[], entryKey: string): string | null {
+  for (const item of items) {
+    if (item.key === entryKey) return item.key
+    if ((item.type === 'tool' || item.type === 'workflow') && item.result?.key === entryKey) return item.key
+    if (item.type === 'workflow' && item.notification?.key === entryKey) return item.key
+  }
+  return null
+}
+
 /** Whether `a` comes strictly after `b` in transcript order (line cursor, then index). */
 function isAfter(a: TranscriptEntry, b: TranscriptEntry): boolean {
   return a.cursor > b.cursor || (a.cursor === b.cursor && a.index > b.index)

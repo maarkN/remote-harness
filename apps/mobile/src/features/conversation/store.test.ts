@@ -6,8 +6,10 @@ import { nodeDatabase } from '@/core/storage/history/node-sqlite.testing'
 import { migrate } from '@/core/storage/history/schema'
 import {
   loadOlder,
+  loadUntil,
   selectStream,
   setTranscriptHistory,
+  streamReady,
   subscribeTranscript,
   useTranscriptStore,
 } from './store'
@@ -144,6 +146,64 @@ describe('transcript store', () => {
     const state = selectStream('s')(useTranscriptStore.getState())
     expect(state.entries.map((e) => e.cursor)).toEqual([10, 20, 50])
     expect(state.hasMore).toBe(false)
+  })
+
+  test('a second load while one runs waits for it instead of asking again', async () => {
+    const f = fakeClient()
+    f.reply(page([entry(50)], true), page([entry(40)], true))
+    subscribeTranscript(f.client, 's')
+    await tick()
+    await Promise.all([loadOlder(f.client, 's'), loadOlder(f.client, 's')])
+    expect(f.requests.filter((r) => r.type === 'session.history')).toHaveLength(1)
+    expect(selectStream('s')(useTranscriptStore.getState()).loadingOlder).toBe(false)
+  })
+
+  test('loads pages of 200 until an older entry is in the conversation', async () => {
+    const f = fakeClient()
+    f.reply(page([entry(900)], true), page([entry(600)], true), page([entry(300)], true))
+    subscribeTranscript(f.client, 's')
+    await tick()
+    expect(await loadUntil(f.client, 's', 450)).toBe(true)
+    const history = f.requests.filter((r) => r.type === 'session.history')
+    expect(history).toEqual([
+      expect.objectContaining({ before: 900, limit: 200 }),
+      expect.objectContaining({ before: 600, limit: 200 }),
+    ])
+    expect(selectStream('s')(useTranscriptStore.getState()).entries.map((e) => e.cursor)).toEqual([
+      300, 600, 900,
+    ])
+    // Already loaded: nothing to ask.
+    expect(await loadUntil(f.client, 's', 700)).toBe(true)
+    expect(f.requests.filter((r) => r.type === 'session.history')).toHaveLength(2)
+  })
+
+  test('a jump asked before the first page waits for it', async () => {
+    const f = fakeClient()
+    const reached = loadUntil(f.client, 's', 450)
+    await tick()
+    expect(f.requests).toEqual([])
+    f.reply(page([entry(900)], true), page([entry(300)], true))
+    subscribeTranscript(f.client, 's')
+    expect(await reached).toBe(true)
+    expect(f.requests.filter((r) => r.type === 'session.history')).toEqual([
+      expect.objectContaining({ before: 900, limit: 200 }),
+    ])
+  })
+
+  test('stops when the transcript starts after the entry or a load fails', async () => {
+    const f = fakeClient()
+    f.reply(page([entry(90)], true), page([entry(80)], false))
+    subscribeTranscript(f.client, 's')
+    await tick()
+    expect(await loadUntil(f.client, 's', 10)).toBe(false)
+    const g = fakeClient()
+    g.reply({ type: 'transcript.page', sessionId: 't', entries: [entry(90)], hasMore: true, lineCount: 100 })
+    subscribeTranscript(g.client, 't')
+    await tick()
+    // No reply queued for the next page: the request fails.
+    expect(await loadUntil(g.client, 't', 10)).toBe(false)
+    // A conversation whose first page never comes: nothing to load from.
+    expect(await streamReady('missing', 10)).toBe(false)
   })
 
   test('a closed conversation keeps its last 500 entries and says there is more', async () => {

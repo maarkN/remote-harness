@@ -185,7 +185,7 @@ The composer SHALL show the attach and mic buttons, and no Send button, while th
 - **THEN** the mic (stop) button stays visible
 
 ### Requirement: Session options menu
-Tapping the session title in the header, the More options button (⋮) or the folder in the row below the header SHALL open the same **session sheet**: a summary of the session on top (agent badge, title, profile, folder, state) with a close button, the session's actions as a grid of icon buttons with a short label under each, the session details (see "Session details"), and "Close session" set apart at the bottom in the danger color. The grid SHALL hold "View terminal", "Run command…" when the computer accepts shell commands, "Change model…" when the session's profile has a provider, "Subagents (N)" / "Subagents (N · M running)" when the session has subagents, the keyboard shortcuts toggle, the hands-free toggle when the app can speak, "Prompt templates…", "Schedule a prompt…" when the computer keeps schedules, "Conversation history", "Review changes", the follow-output toggle and the live status toggle when the computer can follow, in that order. Each cell SHALL be a button whose accessible label is the full action ("Hide keyboard shortcuts", "Stop following output"); a toggle's cell SHALL be highlighted while it is on, and the Subagents cell SHALL show an accent dot while any subagent runs. Choosing a cell SHALL close the sheet and run the action. "Change model…" SHALL open the model picker and send `/model <id>` to the session as a prompt delivered now. "Prompt templates…" SHALL open the templates picker, whose pick is appended to the prompt draft. In a read-only session, "View terminal", "Change model…", the shortcuts toggle, hands-free, "Prompt templates…", "Schedule a prompt…" and "Close session" MUST be disabled and the sheet MUST say why; "Conversation history", "Review changes", the follow toggle and "Subagents" stay enabled. The More options button SHALL show an accent dot while any subagent runs. On tablets the sheet SHALL be centered and at most 560 pt wide. Icons come from the app's icon set and colors from the theme. All labels MUST be translated.
+Tapping the session title in the header, the More options button (⋮) or the folder in the row below the header SHALL open the same **session sheet**: a summary of the session on top (agent badge, title, profile, folder, state) with a close button, the session's actions as a grid of icon buttons with a short label under each, the session details (see "Session details"), and "Close session" set apart at the bottom in the danger color. The grid SHALL hold "View terminal", "Run command…" when the computer accepts shell commands, "Change model…" when the session's profile has a provider, "Subagents (N)" / "Subagents (N · M running)" when the session has subagents, the keyboard shortcuts toggle, the hands-free toggle when the app can speak, "Prompt templates…", "Schedule a prompt…" when the computer keeps schedules, "Find in conversation", "Conversation history", "Review changes", the follow-output toggle and the live status toggle when the computer can follow, in that order. Each cell SHALL be a button whose accessible label is the full action ("Hide keyboard shortcuts", "Stop following output"); a toggle's cell SHALL be highlighted while it is on, and the Subagents cell SHALL show an accent dot while any subagent runs. Choosing a cell SHALL close the sheet and run the action. "Change model…" SHALL open the model picker and send `/model <id>` to the session as a prompt delivered now. "Prompt templates…" SHALL open the templates picker, whose pick is appended to the prompt draft. "Find in conversation" SHALL open the find bar (see "Find in conversation"). In a read-only session, "View terminal", "Change model…", the shortcuts toggle, hands-free, "Prompt templates…", "Schedule a prompt…" and "Close session" MUST be disabled and the sheet MUST say why; "Find in conversation", "Conversation history", "Review changes", the follow toggle and "Subagents" stay enabled. The More options button SHALL show an accent dot while any subagent runs. On tablets the sheet SHALL be centered and at most 560 pt wide. Icons come from the app's icon set and colors from the theme. All labels MUST be translated.
 
 #### Scenario: Open the terminal
 - **WHEN** the user picks "Terminal" in the sheet of a controllable session
@@ -202,6 +202,10 @@ Tapping the session title in the header, the More options button (⋮) or the fo
 #### Scenario: Insert a template
 - **WHEN** the user picks "Templates" in a controllable session and chooses a template
 - **THEN** the template's filled text is appended to the composer and nothing is sent
+
+#### Scenario: Find from the sheet
+- **WHEN** the user picks "Find" in the sheet of a read-only session
+- **THEN** the sheet closes and the find bar opens above the conversation
 
 #### Scenario: Read-only session
 - **WHEN** the user opens the sheet of a session without a tmux pane
@@ -366,7 +370,7 @@ Under the header, the session screen SHALL show a first context line with the ag
 - **THEN** the header shows the bell, the terminal button and the More options button on the right, as on iOS
 
 ### Requirement: Keyboard hints
-A hardware keyboard is in use while the composer is focused and the keyboard on screen is shorter than a software one, on any iOS device and on Android tablets. While it is, Return in the composer SHALL send the prompt (queued while the session is busy) instead of inserting a newline, Shift+Return SHALL insert a newline at the cursor (iOS and iPadOS), and ⌘⏎ keeps sending now. The composer SHALL show a hints row under the field: on tablets `⏎ queue`, `⌘⏎ send now`, `⇧⏎ new line` (iOS and iPadOS), `⌘1–9 session`, `⌘K search`, `⌘T terminal`, `⌘. esc`, `⌘⇧M mode`, `⌘/ shortcuts` and, while a tool permission waits in the session, `⌘A / ⌘D answer`; on phones the short row `⏎ queue`, `⇧⏎ new line` (iOS), `⌘⏎ send now`, `⌘/ shortcuts`.
+A hardware keyboard is in use while the composer is focused and the keyboard on screen is shorter than a software one, on any iOS device and on Android tablets. While it is, Return in the composer SHALL send the prompt (queued while the session is busy) instead of inserting a newline, Shift+Return SHALL insert a newline at the cursor (iOS and iPadOS), and ⌘⏎ keeps sending now. The composer SHALL show a hints row under the field: on tablets `⏎ queue`, `⌘⏎ send now`, `⇧⏎ new line` (iOS and iPadOS), `⌘1–9 session`, `⌘K search`, `⌘T terminal`, `⌘. esc`, `⌘⇧M mode`, `⌘/ shortcuts` and, while a tool permission waits in the session, `⌘⇧Y / ⌘⇧N answer`; on phones the short row `⏎ queue`, `⇧⏎ new line` (iOS), `⌘⏎ send now`, `⌘/ shortcuts`.
 
 With a software keyboard no hints row is shown and Return inserts a newline, unless the device's **Return key sends** setting (off by default) is on: then the software keyboard's return key is labeled Send and sends the prompt the same way. All labels MUST be translated.
 
@@ -392,7 +396,7 @@ With a software keyboard no hints row is shown and Return inserts a newline, unl
 
 #### Scenario: Pending permission
 - **WHEN** a tool permission is pending while the tablet hints row is visible
-- **THEN** the row also shows `⌘A / ⌘D answer`
+- **THEN** the row also shows `⌘⇧Y / ⌘⇧N answer`
 
 ### Requirement: Links in the conversation
 The conversation SHALL render markdown links and bare URLs (`http://`, `https://`, `mailto:`) as links in every kind of entry: assistant messages (including inline code and code blocks), user messages, thinking, system lines and the expanded tool call output, JSON and input fields. A tap on a link whose target uses `https`, `http` or `mailto` MUST open it with the system handler. A link with any other target (another scheme, or a file path used as a markdown link target) MUST NOT be opened: a tap opens the link menu instead. A long press on any link SHALL open a menu with "Open" (only for `https`, `http`, `mailto`), "Copy link" and "Share"; copying MUST give a brief confirmation. File paths such as `src/foo.ts:12` MUST NOT be detected as links, and trailing punctuation or an unmatched closing parenthesis after a bare URL MUST NOT be part of it. Text that contains no link stays selectable.
@@ -614,3 +618,22 @@ While a conversation has no entries, its list SHALL say why: the subscription's 
 #### Scenario: Empty subagent
 - **WHEN** a subagent's conversation is open and its first page arrived empty
 - **THEN** it shows "No messages yet"
+
+### Requirement: Find in conversation
+"Find in conversation" SHALL open a find bar above the conversation with a text field, the position of the current match ("3/12", "3/50+" while the daemon has more pages, "No matches"), a previous button (the next older match), a next button (the next newer match) and a close button. Its matches SHALL be the session's entries whose searchable text contains every word of the query as a whole word, case- and accent-insensitive, from the loaded entries, the device's history cache and the daemon's `transcript.search` for that session, merged without duplicates (same entry key) and ordered newest first; when the computer cannot be reached, the loaded entries and the cache answer alone. A new query SHALL go to its newest match. Going to a match SHALL load older pages of the conversation until the match's entry is loaded, scroll the conversation to it and outline it; going past the oldest known match SHALL ask the daemon for its next page first. Opening a session from a search hit SHALL open the find bar with the search's query, on that hit. Closing the bar SHALL remove the outline. All labels MUST be translated.
+
+#### Scenario: Previous and next
+- **WHEN** the user finds "pool" in a conversation that mentions it in three entries
+- **THEN** the bar shows "1/3" with the newest entry outlined, and previous moves to the older entries, "2/3" then "3/3"
+
+#### Scenario: Match outside the loaded pages
+- **WHEN** the daemon reports a match older than the loaded entries and the user moves to it
+- **THEN** older pages are loaded until it is in the conversation, and the conversation scrolls to it
+
+#### Scenario: More pages on the daemon
+- **WHEN** the daemon's first page has 50 matches and a next page
+- **THEN** the bar counts "1/50+", and moving past the 50th match loads the next page
+
+#### Scenario: Offline find
+- **WHEN** the computer is unreachable and the user finds a word of a cached entry
+- **THEN** the cached entry is a match and the conversation scrolls to it

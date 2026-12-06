@@ -30,6 +30,35 @@ export function adjacentSessionId(
   return ids[index + delta] ?? null
 }
 
+export type ShortcutModifier = 'command' | 'shift'
+export type AnswerShortcut = {
+  decision: 'allow' | 'deny'
+  input: string
+  modifiers: readonly ShortcutModifier[]
+}
+
+/**
+ * ⌘⇧Y / ⌘⇧N answer the oldest pending tool permission of the open session: y/n as in a terminal,
+ * two modifiers so no reflex runs a command on the computer, and outside Apple's standard shortcuts
+ * (⌘A is Select All). ⌘⏎ is taken by the composer's send now; on Android ⌘⇧ is Ctrl+Shift.
+ */
+export const ANSWER_SHORTCUTS: readonly AnswerShortcut[] = [
+  { decision: 'allow', input: 'y', modifiers: ['command', 'shift'] },
+  { decision: 'deny', input: 'n', modifiers: ['command', 'shift'] },
+]
+
+/** How the app writes a shortcut: ⌘, then ⇧, then the key (⌘⇧M). */
+export function shortcutGlyph(shortcut: { input: string; modifiers: readonly ShortcutModifier[] }): string {
+  const command = shortcut.modifiers.includes('command') ? '⌘' : ''
+  const shift = shortcut.modifiers.includes('shift') ? '⇧' : ''
+  return `${command}${shift}${shortcut.input.toUpperCase()}`
+}
+
+/** The allow and deny keys in that order, joined by `separator` (`⌘⇧Y / ⌘⇧N`). */
+export function answerGlyphs(separator: string): string {
+  return ANSWER_SHORTCUTS.map(shortcutGlyph).join(separator)
+}
+
 /** What Esc / ⌘[ do: leave the focused field, go to the list (from a session), one screen back, or nothing. */
 export type BackAction = 'blur' | 'list' | 'back' | null
 
@@ -74,7 +103,7 @@ export function shortcutSheet(t: TFunction): ShortcutGroup[] {
         { keys: '⌘T', label: t('shortcuts.terminal') },
         { keys: '⌘.', label: t('shortcuts.sendEsc') },
         { keys: '⌘⇧M', label: t('shortcuts.mode') },
-        { keys: '⌘A ⌘D', label: t('shortcuts.answer') },
+        { keys: answerGlyphs(' '), label: t('shortcuts.answer') },
       ],
     },
     {

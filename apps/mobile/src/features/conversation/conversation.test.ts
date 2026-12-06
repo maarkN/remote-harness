@@ -11,6 +11,7 @@ import {
   systemText,
   taskStatusText,
   taskTone,
+  timelineKeyOf,
 } from './timeline'
 
 const en = createI18n('en-US').t
@@ -66,6 +67,14 @@ describe('timeline', () => {
     expect(items.map((i) => i.type)).toEqual(['user', 'tool', 'tool'])
     expect(items[1]).toMatchObject({ use: { toolUseId: 'a' }, result: { toolUseId: 'a' } })
     expect(items[2]).toMatchObject({ use: null, result: { toolUseId: 'orphan' } })
+  })
+
+  test('finds the item showing an entry, a tool result inside its call', () => {
+    const items = buildTimeline([e.user(0, 'oi'), e.use(1, 'a'), e.result(2, 'a'), e.result(3, 'orphan')])
+    expect(timelineKeyOf(items, 'u0:0')).toBe('u0:0')
+    expect(timelineKeyOf(items, 'r2:0')).toBe('t1:0')
+    expect(timelineKeyOf(items, 'r3:0')).toBe('r3:0')
+    expect(timelineKeyOf(items, 'nope')).toBeNull()
   })
 
   test('merges without duplicates in cursor order', () => {

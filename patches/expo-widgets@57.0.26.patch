@@ -127,11 +127,51 @@ index 5f34eb2b67a0c2389c8ad8e09c71aa391a0c65ef..83fe5f8363cd94625d0a4068917814e6
    func getPushToken() throws -> String? {
      guard #available(iOS 16.1, *) else { throw LiveActivitiesNotSupportedException() }
  
+diff --git a/ios/Widgets/AppIntent.swift b/ios/Widgets/AppIntent.swift
+index 972fa4f190d5da8f961218bcbe2436964ac34acf..3526dc978981362be7c0adbf4cb2ddd02e8a57e5 100644
+--- a/ios/Widgets/AppIntent.swift
++++ b/ios/Widgets/AppIntent.swift
+@@ -128,3 +128,35 @@ struct LiveActivityUserInteraction: LiveActivityIntent {
+     return .result()
+   }
+ }
++
++/// `LiveActivityUserInteraction` for a button that must not run on a locked device (a permission's
++/// Allow): iOS asks for Face ID, Touch ID or the passcode first. Picked by the `auth:` target marker.
++@available(iOS 16.0, *)
++struct AuthenticatedLiveActivityUserInteraction: LiveActivityIntent {
++  // title is not used for non-discoverable intents, but it is required
++  static var title: LocalizedStringResource = "User Interaction"
++  static var isDiscoverable: Bool = false
++  static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
++
++  @Parameter(title: "source")
++  var source: String?
++
++  @Parameter(title: "target")
++  var target: String?
++
++  init() {}
++  init(source: String?, target: String?) {
++    self.source = source
++    self.target = target
++  }
++
++  func perform() async throws -> some IntentResult {
++    WidgetsEvents.shared.sendNotification(type: .userEvent, data: [
++      "source": source as Any,
++      "target": target as Any,
++      "timestamp": Int(Date().timeIntervalSince1970 * 1000)
++    ])
++
++    return .result()
++  }
++}
 diff --git a/ios/Widgets/Buttons.swift b/ios/Widgets/Buttons.swift
-index 55fb9b3d5fa04d38ab8c2a8b3de7f7656afc401e..9210986b4db9541d936231609dd528ddb9c2949f 100644
+index 55fb9b3d5fa04d38ab8c2a8b3de7f7656afc401e..028bcf8eaa874fe040a72d691edd7db29382478c 100644
 --- a/ios/Widgets/Buttons.swift
 +++ b/ios/Widgets/Buttons.swift
-@@ -9,29 +9,48 @@ final class ButtonProps: ExpoUI.ButtonProps {
+@@ -9,31 +9,70 @@ final class ButtonProps: ExpoUI.ButtonProps {
    @Field var environmentString: String?
  }
  
@@ -139,6 +179,17 @@ index 55fb9b3d5fa04d38ab8c2a8b3de7f7656afc401e..9210986b4db9541d936231609dd528dd
 +/// not running (`LiveActivityIntent`), so the app hears about them; other targets stay in the widget
 +/// extension, where the layout's button handler runs.
 +let appProcessTargetPrefix = "app:"
++
++/// Targets with this marker (first on a Live Activity, right after `app:` on a widget) run only on an
++/// unlocked device: iOS asks for Face ID, Touch ID or the passcode first.
++let unlockTargetPrefix = "auth:"
++
++/// Whether an app-process target asks for the unlock (`auth:…` or `app:auth:…`).
++func targetRequiresUnlock(_ target: String?) -> Bool {
++  guard let target else { return false }
++  let rest = target.hasPrefix(appProcessTargetPrefix) ? target.dropFirst(appProcessTargetPrefix.count) : Substring(target)
++  return rest.hasPrefix(unlockTargetPrefix)
++}
 +
  @available(iOS 17.0, *)
  struct WidgetButtonView: ExpoSwiftUI.View {
@@ -159,13 +210,22 @@ index 55fb9b3d5fa04d38ab8c2a8b3de7f7656afc401e..9210986b4db9541d936231609dd528dd
 -          Label(title: { Text(label) }, icon: { Image(systemName: systemImage) })
 -        } else {
 -          Text(label)
--        }
 +    if props.target?.hasPrefix(appProcessTargetPrefix) == true {
-+      SwiftUI.Button(
-+        role: props.role?.toNativeRole(),
-+        intent: LiveActivityUserInteraction(source: props.source, target: props.target)
-+      ) {
-+        label
++      if targetRequiresUnlock(props.target) {
++        SwiftUI.Button(
++          role: props.role?.toNativeRole(),
++          intent: AuthenticatedLiveActivityUserInteraction(source: props.source, target: props.target)
++        ) {
++          label
+         }
+       } else {
+-        Children()
++        SwiftUI.Button(
++          role: props.role?.toNativeRole(),
++          intent: LiveActivityUserInteraction(source: props.source, target: props.target)
++        ) {
++          label
++        }
 +      }
 +    } else {
 +      SwiftUI.Button(
@@ -175,6 +235,58 @@ index 55fb9b3d5fa04d38ab8c2a8b3de7f7656afc401e..9210986b4db9541d936231609dd528dd
 +          target: props.target,
 +          entryIndex: props.entryIndex,
 +          environmentString: props.environmentString
++        )
++      ) {
++        label
+       }
+     }
+   }
++
++  @ViewBuilder
++  private var label: some View {
++    if let label = props.label {
++      if let systemImage = props.systemImage {
++        Label(title: { Text(label) }, icon: { Image(systemName: systemImage) })
++      } else {
++        Text(label)
++      }
++    } else {
++      Children()
++    }
++  }
+ }
+ 
+ @available(iOS 17.0, *)
+@@ -41,22 +80,36 @@ struct LiveActivityButtonView: ExpoSwiftUI.View {
+   @ObservedObject var props: ButtonProps
+ 
+   var body: some View {
+-    SwiftUI.Button(
+-      role: props.role?.toNativeRole(),
+-      intent: LiveActivityUserInteraction(
+-        source: props.source,
+-        target: props.target
+-      )
+-    ) {
+-      if let label = props.label {
+-        if let systemImage = props.systemImage {
+-          Label(title: { Text(label) }, icon: { Image(systemName: systemImage) })
+-        } else {
+-          Text(label)
+-        }
++    if targetRequiresUnlock(props.target) {
++      SwiftUI.Button(
++        role: props.role?.toNativeRole(),
++        intent: AuthenticatedLiveActivityUserInteraction(source: props.source, target: props.target)
++      ) {
++        label
++      }
++    } else {
++      SwiftUI.Button(
++        role: props.role?.toNativeRole(),
++        intent: LiveActivityUserInteraction(
++          source: props.source,
++          target: props.target
 +        )
 +      ) {
 +        label

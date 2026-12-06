@@ -55,6 +55,7 @@ describe('sessionMenu', () => {
       ['terminal', false],
       ['toggleKeyBar', false],
       ['templates', false],
+      ['find', false],
       ['history', false],
       ['changes', false],
       ['toggleFollow', false],
@@ -133,11 +134,18 @@ describe('sessionMenu', () => {
     expect(item(false)?.disabled).toBe(true)
   })
 
-  test('"Prompt templates…" sits right before the history and is disabled when read-only', () => {
+  test('"Prompt templates…" sits right before find and the history and is disabled when read-only', () => {
     const items = (controllable: boolean) =>
       sessionMenu({ controllable, keyBarVisible: false, following: false }, en).items
     const keys = items(true).map((i) => i.key)
-    expect(keys.indexOf('templates')).toBe(keys.indexOf('history') - 1)
+    expect(keys.indexOf('templates')).toBe(keys.indexOf('find') - 1)
+    expect(keys.indexOf('find')).toBe(keys.indexOf('history') - 1)
+    // Find only reads the conversation: enabled in a read-only session too.
+    expect(items(false).find((i) => i.key === 'find')).toEqual({
+      key: 'find',
+      label: 'Find in conversation',
+      disabled: false,
+    })
     expect(items(true).find((i) => i.key === 'templates')).toEqual({
       key: 'templates',
       label: 'Prompt templates…',
@@ -196,6 +204,7 @@ describe('sessionSheet (#563)', () => {
       'toggleHandsFree',
       'templates',
       'schedule',
+      'find',
       'history',
       'changes',
       'toggleFollow',
@@ -209,6 +218,7 @@ describe('sessionSheet (#563)', () => {
     expect(cell('toggleKeyBar')).toMatchObject({ short: 'Shortcuts', label: 'Hide keyboard shortcuts' })
     expect(cell('subagents')).toMatchObject({ short: 'Subagents', label: 'Subagents (2 · 1 running)' })
     expect(cell('runCommand')?.short).toBe('Command')
+    expect(cell('find')).toMatchObject({ short: 'Find', label: 'Find in conversation' })
   })
 
   test('toggles carry their state; actions do not', () => {

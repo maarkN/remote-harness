@@ -263,16 +263,25 @@ export function parseActivityMap(raw: string | null): ActivityMap {
 }
 
 /**
- * The decision behind a Live Activity button target (`allow:<requestId>` / `deny:<requestId>`), or
- * `null` for any other interaction.
+ * Marker of a button target iOS performs only on an unlocked device (Face ID, Touch ID or the
+ * passcode first; see the expo-widgets patch). Allow always carries it.
+ */
+export const UNLOCK_TARGET_PREFIX = 'auth:'
+
+/**
+ * The decision behind a Live Activity button target (`auth:allow:<requestId>` / `deny:<requestId>`),
+ * or `null` for any other interaction. An Allow without the unlock marker is refused: it could have
+ * run on a locked phone.
  */
 export function liveAction(target: string): { requestId: string; decision: 'allow' | 'deny' } | null {
-  const match = /^(allow|deny):(.+)$/.exec(target)
+  const unlocked = target.startsWith(UNLOCK_TARGET_PREFIX)
+  const match = /^(allow|deny):(.+)$/.exec(unlocked ? target.slice(UNLOCK_TARGET_PREFIX.length) : target)
   if (!match?.[1] || !match[2]) return null
+  if (match[1] === 'allow' && !unlocked) return null
   return { requestId: match[2], decision: match[1] === 'allow' ? 'allow' : 'deny' }
 }
 
-/** Button targets the widget emits for a pending permission. */
+/** Button targets the widget emits for a pending permission; Allow asks for the unlock. */
 export function liveActionTarget(decision: 'allow' | 'deny', requestId: string): string {
-  return `${decision}:${requestId}`
+  return decision === 'allow' ? `${UNLOCK_TARGET_PREFIX}allow:${requestId}` : `deny:${requestId}`
 }

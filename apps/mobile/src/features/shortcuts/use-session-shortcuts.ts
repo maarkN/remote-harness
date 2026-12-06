@@ -14,7 +14,7 @@ import { useSessionPrefsStore } from '@/features/sessions/prefs-store'
 import { requestSearchFocus } from '@/features/sessions/search-focus'
 import { useSessionSortStore } from '@/features/sessions/sort-store'
 import { useSessionsStore } from '@/features/sessions/store'
-import { adjacentSessionId, cycleMode, nthSessionId } from './logic'
+import { ANSWER_SHORTCUTS, adjacentSessionId, cycleMode, nthSessionId, type ShortcutModifier } from './logic'
 import { requestComposerFocus, requestSessionMenu } from './store'
 
 const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const
@@ -36,10 +36,10 @@ function oldestToolPermission(sessionId: string) {
 /**
  * Hardware keyboard shortcuts of the shell: ⌘1–9 open the nth session, ⌘K / ⌘F focus the search,
  * ⌘T opens the terminal (the inspector's tab on tablets), ⌘. sends Esc, ⌘⇧M cycles the permission
- * mode, ⌘A / ⌘D answer the oldest pending tool permission, ⌘↑ / ⌘↓ (⌥⌘↑ / ⌥⌘↓) step to the
- * previous / next session, ⌘⇧O opens the session's More options and ⌘L focuses its composer.
- * ⌘A, ⌘D, ⌘↑ and ⌘↓ never act while typing. Stores are read when a key fires, so the listeners are
- * registered once.
+ * mode, ⌘⇧Y / ⌘⇧N allow / deny the oldest pending tool permission (never ⌘A, which is Select All),
+ * ⌘↑ / ⌘↓ (⌥⌘↑ / ⌥⌘↓) step to the previous / next session, ⌘⇧O opens the session's More options
+ * and ⌘L focuses its composer. ⌘⇧Y, ⌘⇧N, ⌘↑ and ⌘↓ never act while typing. Stores are read when a
+ * key fires, so the listeners are registered once.
  */
 export function useSessionShortcuts(selectedSessionId: string | null, layout: LayoutClass): void {
   const selected = useRef(selectedSessionId)
@@ -49,6 +49,7 @@ export function useSessionShortcuts(selectedSessionId: string | null, layout: La
 
   useEffect(() => {
     const cmd = keys.keyModifierCommand
+    const flags: Record<ShortcutModifier, number> = { command: cmd, shift: keys.keyModifierShift }
     const client = () => useConnectionStore.getState().client
     const typing = () => TextInput.State.currentlyFocusedInput() != null
 
@@ -112,8 +113,15 @@ export function useSessionShortcuts(selectedSessionId: string | null, layout: La
           () => undefined,
         )
       }),
-      onKeyCommand({ input: 'a', modifierFlags: cmd }, () => answer('allow')),
-      onKeyCommand({ input: 'd', modifierFlags: cmd }, () => answer('deny')),
+      ...ANSWER_SHORTCUTS.map((shortcut) =>
+        onKeyCommand(
+          {
+            input: shortcut.input,
+            modifierFlags: shortcut.modifiers.reduce((all, m) => all | flags[m], 0),
+          },
+          () => answer(shortcut.decision),
+        ),
+      ),
       onKeyCommand({ input: keys.keyInputUpArrow, modifierFlags: cmd }, step(-1, false)),
       onKeyCommand({ input: keys.keyInputDownArrow, modifierFlags: cmd }, step(1, false)),
       ...(optionCmd

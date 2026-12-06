@@ -1,4 +1,4 @@
-import { TRANSCRIPT_SEARCH_SNIPPET_CHARS } from '@remote-harness/protocol'
+import { TRANSCRIPT_SEARCH_SNIPPET_CHARS } from './domain.ts'
 
 /** `[start, end)` offsets of a matched word, in UTF-16 code units of the text it was found in. */
 export type MatchRange = { start: number; end: number }

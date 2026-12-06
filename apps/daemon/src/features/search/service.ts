@@ -1,10 +1,16 @@
 import { type FileHandle, open } from 'node:fs/promises'
-import { searchText, TRANSCRIPT_SEARCH_LIMIT, type TranscriptSearchHit } from '@remote-harness/protocol'
+import {
+  matchRanges,
+  queryTerms,
+  searchText,
+  snippetAround,
+  TRANSCRIPT_SEARCH_LIMIT,
+  type TranscriptSearchHit,
+} from '@remote-harness/protocol'
 import { DaemonError } from '../../core/errors.ts'
 import type { SessionStore } from '../sessions/store.ts'
 import type { SessionRecord } from '../sessions/types.ts'
 import type { TranscriptFormat } from '../transcript/format.ts'
-import { matchRanges, queryTerms, snippetAround } from './match.ts'
 
 /** Transcripts read for one page at most, so a word no transcript has cannot keep a request busy. */
 export const MAX_TRANSCRIPTS_PER_PAGE = 20
