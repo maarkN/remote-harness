@@ -9,6 +9,7 @@ import {
   nthSessionId,
   shortcutGlyph,
   shortcutSheet,
+  toggleShortcutsSheet,
 } from './logic'
 
 /** Apple's standard shortcuts on letters (HIG, Keyboards › Standard keyboard shortcuts), plus ⌘D. */
@@ -105,4 +106,10 @@ test('the shortcuts sheet has a translated label for every entry in every langua
   expect(keys).toContain('⌘⇧O')
   expect(keys).toContain('⌘⇧Y ⌘⇧N')
   expect(keys.join(' ')).not.toMatch(/⌘A|⌘D/)
+})
+
+test('⌘/ closes its own sheet and never opens over another one', () => {
+  expect(toggleShortcutsSheet(false, false)).toBe(true)
+  expect(toggleShortcutsSheet(true, true)).toBe(false)
+  expect(toggleShortcutsSheet(false, true)).toBe(false)
 })

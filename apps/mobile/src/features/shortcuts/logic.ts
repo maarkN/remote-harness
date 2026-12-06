@@ -79,6 +79,15 @@ export function backAction(pathname: string, key: 'escape' | 'bracket', typing: 
 export type ShortcutEntry = { keys: string; label: string }
 export type ShortcutGroup = { title: string; items: ShortcutEntry[] }
 
+/**
+ * ⌘/ toggles the shortcuts sheet, but never opens it over another sheet (#649): with one up it does
+ * nothing. Returns whether the shortcuts sheet should be open.
+ */
+export function toggleShortcutsSheet(open: boolean, otherSheetUp: boolean): boolean {
+  if (open) return false
+  return !otherSheetUp
+}
+
 /** Content of the ⌘/ sheet: every shortcut the app has, by group. */
 export function shortcutSheet(t: TFunction): ShortcutGroup[] {
   return [

@@ -1,7 +1,7 @@
 import type { SessionStatus } from '@remote-harness/protocol'
 import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Keyboard, Platform, Pressable, StyleSheet, View } from 'react-native'
+import { Keyboard, Pressable, StyleSheet, View } from 'react-native'
 import { makeStyles, radius, space } from '@/core/theme'
 import { Text } from '@/ui'
 import { useLimitsStore } from './limits-store'
@@ -34,17 +34,9 @@ export function StatusBar({
   const styles = useStyles()
   const limits = useLimitsStore((s) => s.byProfile[profileId])
   const [open, setOpen] = useState(false)
-  // iOS cannot present the details sheet while this one is still being dismissed: the handoff waits
-  // for the modal's `onDismiss` (iOS only). Android dialogs are independent, so it opens at once.
-  const [detailsPending, setDetailsPending] = useState(false)
+  // The details sheet waits for this one to be gone (`ui/sheet-queue.ts`).
   const requestDetails = () => {
     setOpen(false)
-    if (Platform.OS === 'ios') setDetailsPending(true)
-    else onDetails?.()
-  }
-  const onDismissed = () => {
-    if (!detailsPending) return
-    setDetailsPending(false)
     onDetails?.()
   }
   const items = statusItems(status, limits, Date.now())
@@ -116,7 +108,6 @@ export function StatusBar({
         limits={limits}
         onClose={() => setOpen(false)}
         onDetails={onDetails ? requestDetails : undefined}
-        onDismiss={onDismissed}
       />
     </>
   )

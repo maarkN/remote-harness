@@ -1,9 +1,8 @@
 import type { Profile } from '@remote-harness/protocol'
 import { useTranslation } from 'react-i18next'
-import { Modal, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { makeStyles, radius, space } from '@/core/theme'
-import { Button, Heading, SheetFrame } from '@/ui'
+import { StyleSheet } from 'react-native'
+import { space } from '@/core/theme'
+import { Sheet } from '@/ui'
 import type { SessionFilter, SessionSort, StateFilter } from '../filter'
 import { SessionFilterChips } from './SessionFilterChips'
 
@@ -28,44 +27,20 @@ export function SessionFiltersSheet({
   onClose: () => void
 }) {
   const { t } = useTranslation()
-  const styles = useStyles()
-  const insets = useSafeAreaInsets()
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <SheetFrame
-        onClose={onClose}
-        style={styles.backdrop}
-        sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
-      >
-        <Heading style={styles.title}>{t('sessions.filters')}</Heading>
-        <View style={styles.chips}>
-          <SessionFilterChips
-            profiles={profiles}
-            filter={filter}
-            sort={sort}
-            onChangeFilter={onChangeFilter}
-            onToggleState={onToggleState}
-            onChangeSort={onChangeSort}
-          />
-        </View>
-        <Button label={t('common.close')} variant="ghost" onPress={onClose} />
-      </SheetFrame>
-    </Modal>
+    <Sheet visible={visible} onClose={onClose} title={t('sessions.filters')} contentStyle={styles.chips}>
+      <SessionFilterChips
+        profiles={profiles}
+        filter={filter}
+        sort={sort}
+        onChangeFilter={onChangeFilter}
+        onToggleState={onToggleState}
+        onChangeSort={onChangeSort}
+      />
+    </Sheet>
   )
 }
 
-const useStyles = makeStyles((theme) => ({
-  backdrop: { flex: 1, backgroundColor: theme.colors.backdrop, justifyContent: 'flex-end' },
-  sheet: {
-    backgroundColor: theme.colors.surface,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    paddingHorizontal: space.lg,
-    paddingTop: space.lg,
-    gap: space.md,
-    borderTopWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  title: { paddingBottom: space.xxs },
+const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
-}))
+})

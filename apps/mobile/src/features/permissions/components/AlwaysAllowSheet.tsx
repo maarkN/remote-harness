@@ -1,10 +1,10 @@
 import type { PermissionRequestInfo, RuleScope } from '@remote-harness/protocol'
 import { useEffect, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { Modal, TextInput, View } from 'react-native'
+import { TextInput, View } from 'react-native'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { shortPath } from '@/core/utils/time'
-import { Button, Card, Text } from '@/ui'
+import { Button, Card, Sheet, Text } from '@/ui'
 
 type Props = {
   request: PermissionRequestInfo | null
@@ -28,51 +28,17 @@ export function AlwaysAllowSheet({ request, cwd, profileName, onCancel, onConfir
   }, [request])
 
   return (
-    <Modal
+    <Sheet
       visible={request !== null}
-      animationType="slide"
-      presentationStyle="pageSheet"
-      onRequestClose={onCancel}
-    >
-      <View style={styles.sheet}>
-        <Text size="lg" weight="bold">
-          {t('permissions.alwaysSheet.title')}
-        </Text>
+      onClose={onCancel}
+      title={t('permissions.alwaysSheet.title')}
+      header={
         <Text color="textMuted" size="sm">
           <Trans i18nKey="permissions.alwaysSheet.intro" components={{ code: <Text color="accentText" /> }} />
         </Text>
-
-        <View style={styles.field}>
-          <Text size="xs" color="textMuted">
-            {t('permissions.alwaysSheet.rule')}
-          </Text>
-          <TextInput
-            value={rule}
-            onChangeText={setRule}
-            autoCapitalize="none"
-            autoCorrect={false}
-            style={styles.input}
-          />
-        </View>
-
-        <Text size="xs" color="textMuted">
-          {t('permissions.alwaysSheet.scope')}
-        </Text>
-        <View style={styles.scopes}>
-          <ScopeOption
-            selected={scope === 'project'}
-            title={t('permissions.alwaysSheet.project')}
-            detail={`${shortPath(cwd)}/.claude/settings.local.json`}
-            onPress={() => setScope('project')}
-          />
-          <ScopeOption
-            selected={scope === 'profile'}
-            title={t('permissions.alwaysSheet.profile', { name: profileName })}
-            detail={t('permissions.alwaysSheet.profileDetail')}
-            onPress={() => setScope('profile')}
-          />
-        </View>
-
+      }
+      contentStyle={styles.body}
+      footer={
         <View style={styles.actions}>
           <Button label={t('common.cancel')} flex onPress={onCancel} />
           <Button
@@ -83,8 +49,39 @@ export function AlwaysAllowSheet({ request, cwd, profileName, onCancel, onConfir
             onPress={() => onConfirm({ rule: rule.trim(), scope })}
           />
         </View>
+      }
+    >
+      <View style={styles.field}>
+        <Text size="xs" color="textMuted">
+          {t('permissions.alwaysSheet.rule')}
+        </Text>
+        <TextInput
+          value={rule}
+          onChangeText={setRule}
+          autoCapitalize="none"
+          autoCorrect={false}
+          style={styles.input}
+        />
       </View>
-    </Modal>
+
+      <Text size="xs" color="textMuted">
+        {t('permissions.alwaysSheet.scope')}
+      </Text>
+      <View style={styles.scopes}>
+        <ScopeOption
+          selected={scope === 'project'}
+          title={t('permissions.alwaysSheet.project')}
+          detail={`${shortPath(cwd)}/.claude/settings.local.json`}
+          onPress={() => setScope('project')}
+        />
+        <ScopeOption
+          selected={scope === 'profile'}
+          title={t('permissions.alwaysSheet.profile', { name: profileName })}
+          detail={t('permissions.alwaysSheet.profileDetail')}
+          onPress={() => setScope('profile')}
+        />
+      </View>
+    </Sheet>
   )
 }
 
@@ -108,10 +105,10 @@ function ScopeOption(props: { selected: boolean; title: string; detail: string; 
 }
 
 const useStyles = makeStyles((theme) => ({
-  sheet: { flex: 1, backgroundColor: theme.colors.background, padding: space.xl, gap: space.md },
+  body: { gap: space.md },
   field: { gap: space.xs },
   input: {
-    backgroundColor: theme.colors.surface,
+    backgroundColor: theme.colors.background,
     borderColor: theme.colors.accent,
     borderWidth: 1,
     borderRadius: radius.md,
@@ -122,5 +119,5 @@ const useStyles = makeStyles((theme) => ({
   },
   scopes: { gap: space.sm },
   option: { gap: space.xs, alignItems: 'flex-start' },
-  actions: { flexDirection: 'row', gap: space.sm, marginTop: 'auto' },
+  actions: { flexDirection: 'row', gap: space.sm },
 }))

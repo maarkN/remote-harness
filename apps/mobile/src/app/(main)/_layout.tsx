@@ -26,12 +26,12 @@ import { SessionListActions } from '@/features/sessions/components/SessionListAc
 import { trackPathname } from '@/features/sessions/open-session'
 import { SessionsScreen } from '@/features/sessions/SessionsScreen'
 import { KeyboardShortcutsSheet } from '@/features/shortcuts/KeyboardShortcutsSheet'
-import { backAction } from '@/features/shortcuts/logic'
+import { backAction, toggleShortcutsSheet } from '@/features/shortcuts/logic'
 import { setShortcutsSheetOpen, useShortcutsStore } from '@/features/shortcuts/store'
 import { useSessionShortcuts } from '@/features/shortcuts/use-session-shortcuts'
 import { useDaemonSync } from '@/features/sync/use-daemon-sync'
 import { useWidgets } from '@/features/widgets/use-widgets'
-import { IconButton, MasterDetailLayout, stackScreenOptions } from '@/ui'
+import { IconButton, MasterDetailLayout, sheetPresented, stackScreenOptions } from '@/ui'
 
 /**
  * The list is always the bottom of the stack, also when a link (Live Activity, notification) opens
@@ -41,7 +41,7 @@ import { IconButton, MasterDetailLayout, stackScreenOptions } from '@/ui'
 export const unstable_settings = { anchor: 'index' }
 
 /**
- * ⌘N, ⌘, and ⌘/ (the shortcuts sheet); Esc leaves a focused field, then goes back (a session to the
+ * ⌘N, ⌘, and ⌘/ (the shortcuts sheet, never over another sheet); Esc leaves a focused field, then goes back (a session to the
  * list, other screens one step); ⌘[ goes back even from a field and from the terminal, which keeps
  * Esc for tmux. Registered first, so sheets and menus mounted later take Esc before it.
  */
@@ -62,7 +62,7 @@ function useShellKeyCommands(pathname: string) {
       onKeyCommand({ input: 'n', modifierFlags: cmd }, () => router.push('/new')),
       onKeyCommand({ input: ',', modifierFlags: cmd }, () => router.push('/settings')),
       onKeyCommand({ input: '/', modifierFlags: cmd }, () =>
-        setShortcutsSheetOpen(!useShortcutsStore.getState().sheetOpen),
+        setShortcutsSheetOpen(toggleShortcutsSheet(useShortcutsStore.getState().sheetOpen, sheetPresented())),
       ),
       onKeyCommand({ input: keys.keyInputEscape }, back('escape')),
       onKeyCommand({ input: '[', modifierFlags: cmd }, back('bracket')),
@@ -171,7 +171,8 @@ export default function MainLayout() {
         />
         <Stack.Screen name="settings/voice" options={{ title: t('settings.sections.voice') }} />
         <Stack.Screen name="settings/app" options={{ title: t('settings.sections.app') }} />
-        <Stack.Screen name="new" options={{ title: t('nav.newSession'), presentation: 'modal' }} />
+        {/* New session has its own stack inside the modal (its pickers are pushed there, #649). */}
+        <Stack.Screen name="new" options={{ presentation: 'modal', headerShown: false }} />
         <Stack.Screen name="report" options={{ title: t('errorReports.problem.title') }} />
         <Stack.Screen name="permissions" options={{ title: t('systemPermissions.title') }} />
         <Stack.Screen name="permission-rules" options={{ title: t('permissionRules.title') }} />

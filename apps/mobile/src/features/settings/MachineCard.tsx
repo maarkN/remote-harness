@@ -2,11 +2,10 @@ import { router } from 'expo-router'
 import { Pencil } from 'lucide-react-native'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Modal, StyleSheet, TextInput, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { Alert, StyleSheet, TextInput, View } from 'react-native'
 import { useConnectionStore } from '@/core/connection'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
-import { Badge, Button, Card, Heading, IconButton, SheetFrame, Text } from '@/ui'
+import { Badge, Button, Card, Heading, IconButton, Sheet, Text } from '@/ui'
 import { clearCommandRecents } from '../autocomplete/recents-store'
 import { clearAllDrafts } from '../drafts/persistence'
 import { setMachineAlias, useMachineAlias, useMachineName } from './machine-store'
@@ -20,7 +19,6 @@ export function MachineCard() {
   const { t } = useTranslation()
   const { colors } = useTheme()
   const styles = useStyles()
-  const insets = useSafeAreaInsets()
   const credentials = useConnectionStore((s) => s.credentials)
   const hello = useConnectionStore((s) => s.hello)
   const status = useConnectionStore((s) => s.status)
@@ -104,27 +102,16 @@ export function MachineCard() {
           <Button label={t('settings.forgetButton')} variant="danger" compact onPress={forget} />
         )}
       </View>
-      <Modal visible={editing} transparent animationType="slide" onRequestClose={() => setEditing(false)}>
-        <SheetFrame
-          onClose={() => setEditing(false)}
-          style={styles.backdrop}
-          sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
-        >
-          <Text weight="bold" accessibilityRole="header">
-            {t('settings.nameTitle')}
-          </Text>
+      <Sheet
+        visible={editing}
+        onClose={() => setEditing(false)}
+        title={t('settings.nameTitle')}
+        header={
           <Text size="xs" color="textMuted">
             {t('settings.nameHint', { host: hello?.host ?? '—' })}
           </Text>
-          <TextInput
-            value={draft}
-            onChangeText={setDraft}
-            autoFocus
-            autoCorrect={false}
-            placeholder={hello?.host ?? ''}
-            placeholderTextColor={colors.textMuted}
-            style={styles.input}
-          />
+        }
+        footer={
           <View style={layout.actions}>
             <Button label={t('common.cancel')} variant="ghost" onPress={() => setEditing(false)} />
             <Button
@@ -136,8 +123,18 @@ export function MachineCard() {
               }}
             />
           </View>
-        </SheetFrame>
-      </Modal>
+        }
+      >
+        <TextInput
+          value={draft}
+          onChangeText={setDraft}
+          autoFocus
+          autoCorrect={false}
+          placeholder={hello?.host ?? ''}
+          placeholderTextColor={colors.textMuted}
+          style={styles.input}
+        />
+      </Sheet>
     </Card>
   )
 }
@@ -150,16 +147,6 @@ const layout = StyleSheet.create({
 })
 
 const useStyles = makeStyles((theme) => ({
-  backdrop: { flex: 1, backgroundColor: theme.colors.backdrop, justifyContent: 'flex-end' },
-  sheet: {
-    backgroundColor: theme.colors.surface,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    padding: space.xl,
-    gap: space.md,
-    borderTopWidth: 1,
-    borderColor: theme.colors.border,
-  },
   input: {
     padding: space.md,
     borderRadius: radius.md,

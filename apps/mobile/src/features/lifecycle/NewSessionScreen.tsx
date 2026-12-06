@@ -1,6 +1,6 @@
 import { SESSION_NAME_MAX } from '@remote-harness/protocol'
 import { useQuery } from '@tanstack/react-query'
-import { router } from 'expo-router'
+import { router, useFocusEffect } from 'expo-router'
 import {
   ChevronRight,
   Folder,
@@ -9,7 +9,7 @@ import {
   GitBranch,
   LayoutTemplate,
 } from 'lucide-react-native'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Alert,
@@ -31,20 +31,16 @@ import {
   useDaemonClient,
   useIsConnected,
 } from '@/core/connection'
-import { keyboardBehavior } from '@/core/platform/platform'
+import { keyboardBehavior, keyboardOffset } from '@/core/platform/platform'
 import { fontSize, makeStyles, radius, readableTextColor, space, useTheme } from '@/core/theme'
 import { AGENT_NAMES } from '@/core/theme/agents'
 import { relativeTime, shortPath } from '@/core/utils/time'
 import { useDebounced } from '@/core/utils/use-debounced'
 import { appendToDraft } from '@/features/commands/logic'
-import { keyboardOffset } from '@/features/conversation/autocorrect'
 import { providerName } from '@/features/providers/logic'
-import { ModelPickerSheet } from '@/features/providers/ModelPickerSheet'
 import { ProfileProviderChip } from '@/features/providers/ProfileProviderChip'
 import { useSessionsStore } from '@/features/sessions/store'
-import { TemplatesSheet } from '@/features/templates/TemplatesSheet'
 import { AgentBadge, Button, Card, Chip, decorative, Screen, Text } from '@/ui'
-import { DirectoryPickerSheet } from './DirectoryPickerSheet'
 import {
   completeDirectory,
   directoryToBrowse,
@@ -62,11 +58,12 @@ import {
   recentDetail,
   worktreeCarryOver,
 } from './new-session'
+import { takePick } from './new-session-picks'
 import { useOpenAfterCreateSettings } from './open-after-create-store'
-import { RecentFoldersSheet } from './RecentFoldersSheet'
 import { inlineRecent } from './recent'
 import { INSPECT_BEFORE_START_MS, planStart, startErrorMessage, withTimeout } from './start-plan'
 import { useDirectories, useDirectoriesSupported } from './use-directories'
+import { useRecentProjects } from './use-recent-projects'
 
 /** Folder suggestions shown under the directory field. */
 const MAX_SUGGESTIONS = 8
@@ -88,7 +85,6 @@ export function NewSessionScreen() {
   const [name, setName] = useState('')
   // First prompt (#430): the agent runs it as soon as it starts; only for CLIs that take one.
   const [firstPrompt, setFirstPrompt] = useState('')
-  const [templatesOpen, setTemplatesOpen] = useState(false)
   const [worktree, setWorktree] = useState(false)
   const [busy, setBusy] = useState(false)
   // Set synchronously so a second tap during the inspection or the launch is ignored.
@@ -96,7 +92,6 @@ export function NewSessionScreen() {
   const [error, setError] = useState<string | null>(null)
   // Model picked for a profile with a provider; cleared when the profile changes.
   const [model, setModel] = useState<string | null>(null)
-  const [modelPicking, setModelPicking] = useState(false)
   const selectedProfile = profiles.find((p) => p.id === profileId) ?? null
   const provider = providerName(selectedProfile)
   const openAfterCreate = useOpenAfterCreateSettings((s) => s.enabled)
@@ -122,14 +117,7 @@ export function NewSessionScreen() {
     if (!profileId && profiles[0]) setProfileId(profiles[0].id)
   }, [profileId, profiles])
 
-  const projects = useQuery({
-    queryKey: useComputerQueryKey(['projects', profileId]),
-    enabled: Boolean(client && connected && profileId),
-    queryFn: async () => {
-      const reply = await client!.request({ type: 'projects.list', profileId: profileId! })
-      return reply.type === 'projects.results' ? reply.items : []
-    },
-  })
+  const projects = useRecentProjects(profileId)
 
   // Which git checkout the directory belongs to and who already works in it. Older daemons answer
   // with an error: no warning and no worktree option (they would ignore `worktree`).
@@ -162,8 +150,6 @@ export function NewSessionScreen() {
   // Cheap probe so an older daemon hides "Browse" before it is tapped.
   useDirectories({ path: '~', limit: 1 })
   const [focused, setFocused] = useState(false)
-  const [picking, setPicking] = useState(false)
-  const [allRecent, setAllRecent] = useState(false)
   // Where the form starts in the window: the keyboard offset that keeps the Start footer above it.
   const anchor = useRef<View>(null)
   const [windowY, setWindowY] = useState<number | null>(null)
@@ -171,8 +157,26 @@ export function NewSessionScreen() {
   const { rows: recentRows, more: hiddenRecent } = inlineRecent(recent)
   const chooseRecent = (dir: string) => {
     setCwd(dir)
-    setAllRecent(false)
     Keyboard.dismiss()
+  }
+  // A picker pushed inside the modal (#649) hands its choice back when the form shows again.
+  useFocusEffect(
+    useCallback(() => {
+      const pick = takePick()
+      if (pick?.kind === 'cwd') setCwd(pick.cwd)
+      if (pick?.kind === 'model') setModel(pick.model)
+      if (pick?.kind === 'template') setFirstPrompt((current) => appendToDraft(current, pick.text))
+    }, []),
+  )
+  const openPicker = (
+    href:
+      | { pathname: '/new/recent'; params: { profileId: string; selected: string } }
+      | { pathname: '/new/browse'; params: { path: string } }
+      | { pathname: '/new/templates'; params: { cwd: string; branch: string } }
+      | { pathname: '/new/model'; params: { profileId: string; selected: string } },
+  ) => {
+    Keyboard.dismiss()
+    router.push(href)
   }
   const typed = splitDirectoryInput(cwd)
   const debouncedQuery = splitDirectoryInput(useDebounced(cwd, 250))
@@ -330,7 +334,15 @@ export function NewSessionScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={t('newSession.model')}
-                onPress={() => setModelPicking(true)}
+                onPress={() =>
+                  openPicker({
+                    pathname: '/new/model',
+                    params: {
+                      profileId: selectedProfile.id,
+                      selected: model ?? selectedProfile.provider?.model ?? '',
+                    },
+                  })
+                }
                 style={({ pressed }) => [styles.modelRow, pressed && styles.pressed]}
               >
                 <View style={styles.flex}>
@@ -369,7 +381,9 @@ export function NewSessionScreen() {
                   compact
                   variant="secondary"
                   icon={<FolderSearch size={16} color={colors.text} />}
-                  onPress={() => setPicking(true)}
+                  onPress={() =>
+                    openPicker({ pathname: '/new/browse', params: { path: directoryToBrowse(cwd) } })
+                  }
                 />
               ) : null}
             </View>
@@ -453,10 +467,12 @@ export function NewSessionScreen() {
                     compact
                     variant="secondary"
                     icon={<LayoutTemplate size={16} color={colors.text} />}
-                    onPress={() => {
-                      Keyboard.dismiss()
-                      setTemplatesOpen(true)
-                    }}
+                    onPress={() =>
+                      openPicker({
+                        pathname: '/new/templates',
+                        params: { cwd: trimmedCwd, branch: branch ?? '' },
+                      })
+                    }
                   />
                 </View>
               </>
@@ -502,7 +518,9 @@ export function NewSessionScreen() {
             {hiddenRecent ? (
               <Pressable
                 accessibilityRole="button"
-                onPress={() => setAllRecent(true)}
+                onPress={() =>
+                  profileId && openPicker({ pathname: '/new/recent', params: { profileId, selected: cwd } })
+                }
                 style={({ pressed }) => [styles.seeAll, pressed && styles.pressed]}
               >
                 <Text size="sm" color="accentText" style={styles.flex}>
@@ -585,42 +603,6 @@ export function NewSessionScreen() {
           </View>
         </KeyboardAvoidingView>
       </View>
-      <RecentFoldersSheet
-        visible={allRecent}
-        items={recent}
-        selected={cwd}
-        onChoose={chooseRecent}
-        onClose={() => setAllRecent(false)}
-      />
-      {directoriesSupported ? (
-        <DirectoryPickerSheet
-          visible={picking}
-          initialPath={directoryToBrowse(cwd)}
-          onChoose={(path) => {
-            setCwd(path)
-            setPicking(false)
-          }}
-          onClose={() => setPicking(false)}
-        />
-      ) : null}
-      <TemplatesSheet
-        visible={templatesOpen}
-        context={{ branch, cwd: trimmedCwd }}
-        onPick={(text) => setFirstPrompt((current) => appendToDraft(current, text))}
-        onClose={() => setTemplatesOpen(false)}
-      />
-      {provider && profileId ? (
-        <ModelPickerSheet
-          visible={modelPicking}
-          profileId={profileId}
-          selected={model ?? selectedProfile?.provider?.model ?? null}
-          onChoose={(id) => {
-            setModel(id)
-            setModelPicking(false)
-          }}
-          onClose={() => setModelPicking(false)}
-        />
-      ) : null}
     </Screen>
   )
 }

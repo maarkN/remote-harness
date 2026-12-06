@@ -1,9 +1,8 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FlatList, Modal, Pressable, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { FlatList, Pressable, View } from 'react-native'
 import { makeStyles, radius, space } from '@/core/theme'
-import { Button, Heading, SheetFrame, Text } from '@/ui'
+import { Button, Sheet, Text } from '@/ui'
 import { type PromptHistoryItem, promptHistory } from '../prompt-history'
 import type { StreamState } from '../store'
 
@@ -22,7 +21,6 @@ export function PromptHistorySheet({
   onClose: () => void
 }) {
   const { t } = useTranslation()
-  const insets = useSafeAreaInsets()
   const styles = useStyles()
   // Built only while the sheet is open: it stays mounted, and the entries change on every arrival.
   const prompts = useMemo(
@@ -31,76 +29,64 @@ export function PromptHistorySheet({
   )
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <SheetFrame
-        onClose={onClose}
-        style={styles.backdrop}
-        sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
-      >
-        <Heading>{t('promptHistory.title')}</Heading>
+    <Sheet
+      visible={visible}
+      onClose={onClose}
+      title={t('promptHistory.title')}
+      header={
         <Text size="xs" color="textMuted">
           {t('promptHistory.hint')}
         </Text>
-        <FlatList
-          data={prompts}
-          keyExtractor={(item) => item.key}
-          style={styles.list}
-          contentContainerStyle={styles.content}
-          renderItem={({ item }) => (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => onPick(item)}
-              style={({ pressed }) => [styles.prompt, pressed && styles.pressed]}
-            >
-              <Text size="sm" numberOfLines={3}>
-                {item.text}
-              </Text>
-            </Pressable>
-          )}
-          ListEmptyComponent={
-            <Text size="sm" color="textMuted" style={styles.center}>
-              {t('promptHistory.empty')}
+      }
+      scroll={false}
+    >
+      <FlatList
+        data={prompts}
+        keyExtractor={(item) => item.key}
+        style={styles.list}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        renderItem={({ item }) => (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => onPick(item)}
+            style={({ pressed }) => [styles.prompt, pressed && styles.pressed]}
+          >
+            <Text size="sm" numberOfLines={3}>
+              {item.text}
             </Text>
-          }
-          ListFooterComponent={
-            <View style={styles.footer}>
-              {stream.hasMore ? (
-                <Button
-                  label={stream.loadingOlder ? t('promptHistory.loading') : t('promptHistory.loadEarlier')}
-                  variant="secondary"
-                  compact
-                  loading={stream.loadingOlder}
-                  disabled={stream.loadingOlder}
-                  onPress={onLoadEarlier}
-                />
-              ) : prompts.length > 0 ? (
-                <Text size="xs" color="textMuted" style={styles.center}>
-                  {t('promptHistory.start')}
-                </Text>
-              ) : null}
-            </View>
-          }
-        />
-        <Button label={t('common.close')} variant="ghost" onPress={onClose} />
-      </SheetFrame>
-    </Modal>
+          </Pressable>
+        )}
+        ListEmptyComponent={
+          <Text size="sm" color="textMuted" style={styles.center}>
+            {t('promptHistory.empty')}
+          </Text>
+        }
+        ListFooterComponent={
+          <View style={styles.footer}>
+            {stream.hasMore ? (
+              <Button
+                label={stream.loadingOlder ? t('promptHistory.loading') : t('promptHistory.loadEarlier')}
+                variant="secondary"
+                compact
+                loading={stream.loadingOlder}
+                disabled={stream.loadingOlder}
+                onPress={onLoadEarlier}
+              />
+            ) : prompts.length > 0 ? (
+              <Text size="xs" color="textMuted" style={styles.center}>
+                {t('promptHistory.start')}
+              </Text>
+            ) : null}
+          </View>
+        }
+      />
+    </Sheet>
   )
 }
 
 const useStyles = makeStyles((theme) => ({
-  backdrop: { flex: 1, backgroundColor: theme.colors.backdrop, justifyContent: 'flex-end' },
-  sheet: {
-    maxHeight: '80%',
-    backgroundColor: theme.colors.surface,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    paddingHorizontal: space.xl,
-    paddingTop: space.xl,
-    gap: space.sm,
-    borderTopWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  list: { flexGrow: 0 },
+  list: { flex: 1 },
   content: { gap: space.sm, paddingVertical: space.sm },
   prompt: {
     padding: space.md,

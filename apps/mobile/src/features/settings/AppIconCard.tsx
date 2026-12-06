@@ -1,10 +1,9 @@
 import { Check, ChevronRight } from 'lucide-react-native'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Image, type ImageSourcePropType, Modal, Pressable, ScrollView, StyleSheet } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { Image, type ImageSourcePropType, Pressable, StyleSheet } from 'react-native'
 import { makeStyles, radius, resolveThemeName, space, useTheme, useThemeStore } from '@/core/theme'
-import { Button, Card, Heading, SheetFrame, Text } from '@/ui'
+import { Card, Sheet, Text } from '@/ui'
 import type { AppIconPreference } from './app-icon'
 import { type AppIconRow, appIconPreviewKey, appIconRowLabel, appIconRows } from './app-icon-picker'
 import { setAppIconPreference, useAppIconStore } from './app-icon-store'
@@ -19,7 +18,7 @@ const PREVIEWS: Record<Exclude<AppIconPreference, 'matchTheme'>, ImageSourceProp
   latte: require('../../../assets/app-icon/latte.png'),
 }
 
-/** Settings → App icon: a select row opening a modal with the scrollable icon list. */
+/** Settings → App icon: a select row opening a sheet with the scrollable icon list. */
 export function AppIconCard() {
   const { t } = useTranslation()
   const preference = useAppIconStore((s) => s.preference)
@@ -50,30 +49,14 @@ function AppIconRowChevron() {
 
 function AppIconPickerSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { t } = useTranslation()
-  const styles = useStyles()
-  const insets = useSafeAreaInsets()
   const preference = useAppIconStore((s) => s.preference)
   const rows = appIconRows(preference, t)
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <SheetFrame
-        onClose={onClose}
-        style={styles.backdrop}
-        sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
-      >
-        <Heading>{t('settings.appIcon.title')}</Heading>
-        <ScrollView style={layout.list} contentContainerStyle={layout.listContent}>
-          {rows.map((row) => (
-            <AppIconOptionRow
-              key={row.choice}
-              row={row}
-              onPress={() => void setAppIconPreference(row.choice)}
-            />
-          ))}
-        </ScrollView>
-        <Button label={t('settings.appIcon.done')} variant="ghost" onPress={onClose} />
-      </SheetFrame>
-    </Modal>
+    <Sheet visible={visible} onClose={onClose} title={t('settings.appIcon.title')} contentStyle={layout.list}>
+      {rows.map((row) => (
+        <AppIconOptionRow key={row.choice} row={row} onPress={() => void setAppIconPreference(row.choice)} />
+      ))}
+    </Sheet>
   )
 }
 
@@ -103,21 +86,10 @@ const layout = StyleSheet.create({
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   pressed: { opacity: 0.7 },
-  list: { maxHeight: 420 },
-  listContent: { gap: space.xs },
+  list: { gap: space.xs },
 })
 
 const useStyles = makeStyles((theme) => ({
-  backdrop: { flex: 1, backgroundColor: theme.colors.backdrop, justifyContent: 'flex-end' },
-  sheet: {
-    backgroundColor: theme.colors.surface,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    padding: space.xl,
-    gap: space.md,
-    borderTopWidth: 1,
-    borderColor: theme.colors.border,
-  },
   optionRow: {
     flexDirection: 'row',
     alignItems: 'center',

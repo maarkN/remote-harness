@@ -13,7 +13,7 @@ import { errorMessage } from '@/core/connection/error-message'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { Button, Chip, Text } from '@/ui'
 import { useSessionsStore } from '../sessions/store'
-import { TemplatesSheet } from '../templates/TemplatesSheet'
+import { TemplatesPicker } from '../templates/TemplatesSheet'
 import {
   emptyForm,
   formFrom,
@@ -45,12 +45,20 @@ const selectOpenSessions = (s: {
 export function ScheduleEditorForm({
   schedule,
   preset,
+  templatesOpen,
+  onTemplatesOpenChange,
   onDone,
   onCancel,
 }: {
   schedule: Schedule | null
   /** A new schedule's starting point (the session menu passes its session). */
   preset?: { target?: ScheduleTarget | null }
+  /**
+   * The templates picker shows instead of the fields (a page of the editor's sheet, #649); the
+   * fields keep what was typed meanwhile.
+   */
+  templatesOpen: boolean
+  onTemplatesOpenChange: (open: boolean) => void
   onDone: () => void
   onCancel: () => void
 }) {
@@ -71,7 +79,6 @@ export function ScheduleEditorForm({
       ? initialTarget
       : { kind: 'new', profileId: profiles[0]?.id ?? '', cwd: '', worktree: false },
   )
-  const [templatesOpen, setTemplatesOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const sessionCwd = useSessionsStore((s) => (sessionId ? (s.sessions[sessionId]?.cwd ?? null) : null))
 
@@ -124,6 +131,20 @@ export function ScheduleEditorForm({
   )
   const sessionIds = Object.keys(openSessions)
 
+  if (templatesOpen) {
+    return (
+      <TemplatesPicker
+        context={{ cwd: mode === 'new' ? draft.cwd.trim() || null : sessionCwd }}
+        currentText={form.prompt}
+        onPick={(text) => {
+          patch({ prompt: form.prompt.trim() ? `${form.prompt.trimEnd()}\n${text}` : text })
+          onTemplatesOpenChange(false)
+        }}
+        onClose={() => onTemplatesOpenChange(false)}
+      />
+    )
+  }
+
   return (
     <View style={styles.form}>
       {label(t('schedules.titleLabel'))}
@@ -153,7 +174,7 @@ export function ScheduleEditorForm({
           label={t('schedules.useTemplate')}
           variant="ghost"
           compact
-          onPress={() => setTemplatesOpen(true)}
+          onPress={() => onTemplatesOpenChange(true)}
         />
       </View>
 
@@ -303,14 +324,6 @@ export function ScheduleEditorForm({
           onPress={() => void save()}
         />
       </View>
-
-      <TemplatesSheet
-        visible={templatesOpen}
-        context={{ cwd: mode === 'new' ? draft.cwd.trim() || null : sessionCwd }}
-        currentText={form.prompt}
-        onPick={(text) => patch({ prompt: form.prompt.trim() ? `${form.prompt.trimEnd()}\n${text}` : text })}
-        onClose={() => setTemplatesOpen(false)}
-      />
     </View>
   )
 }
