@@ -1536,7 +1536,7 @@ const esES = {
     channels: { production: 'producción', development: 'desarrollo' },
     developmentTitle: '¿Recibir actualizaciones de desarrollo?',
     developmentBody:
-      'Se publican con cada merge en development: más nuevas, pero pueden fallar. Puedes volver a producción aquí cuando quieras.',
+      'Se publican con cada beta de la próxima versión: más nuevas, pero pueden fallar. Puedes volver a producción aquí cuando quieras.',
     developmentConfirm: 'Usar desarrollo',
     developmentStillRunning:
       'Todavía no hay actualización de producción para este build: la versión de desarrollo sigue funcionando hasta que se publique una.',

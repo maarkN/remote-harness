@@ -69,6 +69,11 @@ Tokens semânticos por tema em `apps/mobile/src/core/theme` (`palettes.ts`), lid
 - Ao concluir um change: `pnpm check` verde, depois `openspec archive NN-nome -y`.
 - Mudou um requisito? Atualize o spec do change antes do código.
 
+## Releases e OTA
+
+- Canal `production`: o merge do release em `main` publica o OTA (*OTA (production)*). Canal `development`: só uma **pre-release** publica, `gh release create vX.Y.Z-beta.N --target development --prerelease`; merges em `development` ficam fora do OTA.
+- O OTA só chega a um build com o mesmo runtime (fingerprint): mesmos `APPLE_TEAM_ID`, push relay e arquivos do Firebase byte a byte. Ao mexer nos workflows de OTA ou fazer builds de loja, leia `CONTRIBUTING.md` → *App updates over the air*.
+
 ## Glossário e decisões
 
 - `GLOSSARY.md` (raiz, em inglês) é a linguagem do domínio: use os termos dele em código, specs, issues e textos, e evite os listados em _Avoid_ (ex.: **connection relay** × **push relay**, **computer** × "machine"). Termo novo ou redefinido entra no glossário assim que for decidido; nada de detalhe de implementação lá.
