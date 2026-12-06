@@ -2,8 +2,8 @@
 export const HEADER_ACTION_SIZE = 32
 /** Between the bar's actions, so their touch areas don't run into each other (#648). */
 export const HEADER_ACTION_GAP = 12
-/** The session title never gets wider than this, even on a wide bar. */
-export const HEADER_TITLE_MAX = 200
+/** The session title grows with the bar up to this, a readable line on the widest iPad bar (#651). */
+export const HEADER_TITLE_MAX = 520
 /** Where a custom title starts: after the back button and its margin. */
 const TITLE_START = 72
 /** The bar's trailing margin and 12 pt or more between the title and the first action. */

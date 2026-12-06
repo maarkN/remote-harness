@@ -390,8 +390,8 @@ export function SessionsScreen({
         }
       }
       const session = item
-      const following =
-        followSupported && liveEnabled && session.state !== 'ended' && followed.includes(session.id)
+      const followOffered = followSupported && liveEnabled && session.state !== 'ended'
+      const following = followOffered && followed.includes(session.id)
       return (
         <SessionListItem
           session={session}
@@ -399,6 +399,7 @@ export function SessionsScreen({
           muted={mutedSessions.includes(session.id) || mutedProfiles.includes(session.profileId)}
           pinned={pinned.includes(session.id)}
           following={following}
+          followOffered={followOffered}
           pendingPermissions={pendingBySession[session.id] ?? 0}
           sharedCheckout={sharedCheckout[session.id] ?? 0}
           selected={session.id === selectedSessionId}
