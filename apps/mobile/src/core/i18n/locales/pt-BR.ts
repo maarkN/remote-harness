@@ -1498,6 +1498,7 @@ const ptBR = {
       returnSends: 'Return envia',
     },
     documentation: 'Documentação',
+    privacyPolicy: 'Política de privacidade',
     reportProblem: 'Relatar um problema',
   },
   errorReports: {
