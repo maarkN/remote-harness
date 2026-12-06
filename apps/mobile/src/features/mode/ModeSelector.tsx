@@ -2,12 +2,12 @@ import type { CodexPreset, PermissionMode, SelectableMode } from '@remote-harnes
 import * as Haptics from 'expo-haptics'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Modal, Pressable, View } from 'react-native'
+import { Alert, Modal, Pressable } from 'react-native'
 import { useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
 import { agentLabel } from '@/features/sessions/agent'
-import { Button, Text } from '@/ui'
+import { Button, SheetFrame, Text } from '@/ui'
 import {
   CODEX_PRESETS,
   codexPermissionsLabel,
@@ -83,36 +83,34 @@ export function ModeSelector({
         </Text>
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
-        <Pressable style={styles.backdrop} onPress={() => setOpen(false)}>
-          <View style={styles.sheet}>
-            <Text weight="bold">{t('mode.title')}</Text>
-            <Text size="xs" color="textMuted">
-              {t('mode.hint')}
-            </Text>
-            {SELECTABLE_MODES.map((m) => (
-              <Pressable
-                key={m}
-                disabled={busy}
-                onPress={() => choose(m)}
-                style={[styles.option, m === mode && styles.selected]}
-              >
-                <Text weight="medium" color={m === 'auto' ? 'danger' : 'text'}>
-                  {m === mode ? '● ' : '○ '}
-                  {t(`mode.labels.${m}`)}
-                </Text>
-                <Text size="xs" color="textDim">
-                  {t(`mode.hints.${m}`)}
-                </Text>
-              </Pressable>
-            ))}
-            <Button
-              label={busy ? t('mode.switching') : t('common.close')}
-              variant="ghost"
+        <SheetFrame onClose={() => setOpen(false)} style={styles.backdrop} sheetStyle={styles.sheet}>
+          <Text weight="bold">{t('mode.title')}</Text>
+          <Text size="xs" color="textMuted">
+            {t('mode.hint')}
+          </Text>
+          {SELECTABLE_MODES.map((m) => (
+            <Pressable
+              key={m}
               disabled={busy}
-              onPress={() => setOpen(false)}
-            />
-          </View>
-        </Pressable>
+              onPress={() => choose(m)}
+              style={[styles.option, m === mode && styles.selected]}
+            >
+              <Text weight="medium" color={m === 'auto' ? 'danger' : 'text'}>
+                {m === mode ? '● ' : '○ '}
+                {t(`mode.labels.${m}`)}
+              </Text>
+              <Text size="xs" color="textDim">
+                {t(`mode.hints.${m}`)}
+              </Text>
+            </Pressable>
+          ))}
+          <Button
+            label={busy ? t('mode.switching') : t('common.close')}
+            variant="ghost"
+            disabled={busy}
+            onPress={() => setOpen(false)}
+          />
+        </SheetFrame>
       </Modal>
     </>
   )
@@ -182,42 +180,40 @@ export function CodexPermissionsChip({
         </Text>
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
-        <Pressable style={styles.backdrop} onPress={() => setOpen(false)}>
-          <View style={styles.sheet}>
-            <Text weight="bold">{t('mode.codex.title')}</Text>
-            <Text size="xs" color="textMuted">
-              {t('mode.codex.hint')}
-            </Text>
-            <Text size="xs" color="textMuted">
-              {t('mode.approvalPolicy', { policy: policyText })}
-            </Text>
-            {CODEX_PRESETS.map((preset) => (
-              <Pressable
-                key={preset}
-                disabled={busy}
-                onPress={() => void apply(preset)}
-                style={[styles.option, preset === current && styles.selected]}
-              >
-                <Text weight="medium">
-                  {preset === current ? '● ' : '○ '}
-                  {t(`mode.codex.labels.${codexPresetKey(preset)}`)}
-                </Text>
-                <Text size="xs" color="textDim">
-                  {t(`mode.codex.hints.${codexPresetKey(preset)}`)}
-                </Text>
-              </Pressable>
-            ))}
-            <Text size="xs" color="textMuted">
-              {t('mode.codex.fullAccessNote')}
-            </Text>
-            <Button
-              label={busy ? t('mode.switching') : t('common.close')}
-              variant="ghost"
+        <SheetFrame onClose={() => setOpen(false)} style={styles.backdrop} sheetStyle={styles.sheet}>
+          <Text weight="bold">{t('mode.codex.title')}</Text>
+          <Text size="xs" color="textMuted">
+            {t('mode.codex.hint')}
+          </Text>
+          <Text size="xs" color="textMuted">
+            {t('mode.approvalPolicy', { policy: policyText })}
+          </Text>
+          {CODEX_PRESETS.map((preset) => (
+            <Pressable
+              key={preset}
               disabled={busy}
-              onPress={() => setOpen(false)}
-            />
-          </View>
-        </Pressable>
+              onPress={() => void apply(preset)}
+              style={[styles.option, preset === current && styles.selected]}
+            >
+              <Text weight="medium">
+                {preset === current ? '● ' : '○ '}
+                {t(`mode.codex.labels.${codexPresetKey(preset)}`)}
+              </Text>
+              <Text size="xs" color="textDim">
+                {t(`mode.codex.hints.${codexPresetKey(preset)}`)}
+              </Text>
+            </Pressable>
+          ))}
+          <Text size="xs" color="textMuted">
+            {t('mode.codex.fullAccessNote')}
+          </Text>
+          <Button
+            label={busy ? t('mode.switching') : t('common.close')}
+            variant="ghost"
+            disabled={busy}
+            onPress={() => setOpen(false)}
+          />
+        </SheetFrame>
       </Modal>
     </>
   )

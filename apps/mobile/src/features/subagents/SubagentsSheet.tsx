@@ -1,10 +1,10 @@
 import type { SubagentInfo } from '@remote-harness/protocol'
 import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
-import { Modal, Pressable, ScrollView, View } from 'react-native'
+import { Modal, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { makeStyles, radius, space } from '@/core/theme'
-import { Button, Text } from '@/ui'
+import { Button, SheetFrame, Text } from '@/ui'
 import { SubagentRows } from './SubagentRows'
 import { subagentCounts } from './sort'
 
@@ -30,24 +30,26 @@ export function SubagentsSheet({
   }
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose}>
-        <Pressable style={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}>
-          <View style={styles.header}>
-            <Text weight="bold" accessibilityRole="header">
-              {t('subagents.title')}
-            </Text>
-            <Text size="sm" color="textMuted">
-              {running > 0
-                ? t('subagents.summaryRunning', { count, running })
-                : t('subagents.summary', { count })}
-            </Text>
-          </View>
-          <ScrollView style={styles.list} contentContainerStyle={styles.rows}>
-            <SubagentRows subagents={subagents} onOpen={open} />
-          </ScrollView>
-          <Button label={t('common.close')} variant="ghost" onPress={onClose} />
-        </Pressable>
-      </Pressable>
+      <SheetFrame
+        onClose={onClose}
+        style={styles.backdrop}
+        sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
+      >
+        <View style={styles.header}>
+          <Text weight="bold" accessibilityRole="header">
+            {t('subagents.title')}
+          </Text>
+          <Text size="sm" color="textMuted">
+            {running > 0
+              ? t('subagents.summaryRunning', { count, running })
+              : t('subagents.summary', { count })}
+          </Text>
+        </View>
+        <ScrollView style={styles.list} contentContainerStyle={styles.rows}>
+          <SubagentRows subagents={subagents} onOpen={open} />
+        </ScrollView>
+        <Button label={t('common.close')} variant="ghost" onPress={onClose} />
+      </SheetFrame>
     </Modal>
   )
 }

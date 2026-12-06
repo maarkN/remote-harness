@@ -6,7 +6,7 @@ import { Alert, Modal, Pressable, StyleSheet, TextInput, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { computerName, useConnectionStore } from '@/core/connection'
 import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
-import { Button, Card, IconButton, Text } from '@/ui'
+import { Button, Card, IconButton, SheetFrame, Text } from '@/ui'
 import { clearCommandRecents } from '../autocomplete/recents-store'
 import { clearAllDrafts } from '../drafts/persistence'
 
@@ -110,29 +110,31 @@ function RenameSheet(props: {
   const insets = useSafeAreaInsets()
   return (
     <Modal visible={props.value !== null} transparent animationType="slide" onRequestClose={props.onClose}>
-      <Pressable style={styles.backdrop} onPress={props.onClose}>
-        <Pressable style={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}>
-          <Text weight="bold" accessibilityRole="header">
-            {t('settings.nameTitle')}
-          </Text>
-          <Text size="xs" color="textMuted">
-            {t('settings.nameHint', { host: props.value?.placeholder ?? '—' })}
-          </Text>
-          <TextInput
-            value={props.value?.draft ?? ''}
-            onChangeText={props.onChange}
-            autoFocus
-            autoCorrect={false}
-            placeholder={props.value?.placeholder ?? ''}
-            placeholderTextColor={colors.textDim}
-            style={styles.input}
-          />
-          <View style={layout.actions}>
-            <Button label={t('common.cancel')} variant="ghost" onPress={props.onClose} />
-            <Button label={t('settings.save')} variant="primary" onPress={props.onSave} />
-          </View>
-        </Pressable>
-      </Pressable>
+      <SheetFrame
+        onClose={props.onClose}
+        style={styles.backdrop}
+        sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
+      >
+        <Text weight="bold" accessibilityRole="header">
+          {t('settings.nameTitle')}
+        </Text>
+        <Text size="xs" color="textMuted">
+          {t('settings.nameHint', { host: props.value?.placeholder ?? '—' })}
+        </Text>
+        <TextInput
+          value={props.value?.draft ?? ''}
+          onChangeText={props.onChange}
+          autoFocus
+          autoCorrect={false}
+          placeholder={props.value?.placeholder ?? ''}
+          placeholderTextColor={colors.textDim}
+          style={styles.input}
+        />
+        <View style={layout.actions}>
+          <Button label={t('common.cancel')} variant="ghost" onPress={props.onClose} />
+          <Button label={t('settings.save')} variant="primary" onPress={props.onSave} />
+        </View>
+      </SheetFrame>
     </Modal>
   )
 }

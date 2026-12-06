@@ -17,7 +17,7 @@ import { setMuted, useMuteStore } from '@/features/mute/store'
 import { creditsLeft, formatCredits, providerName } from '@/features/providers/logic'
 import { ProfileProviderChip } from '@/features/providers/ProfileProviderChip'
 import { useProviderStatus } from '@/features/providers/use-provider'
-import { AgentBadge, Button, Card, Text } from '@/ui'
+import { AgentBadge, Button, Card, SheetFrame, Text } from '@/ui'
 
 /** Settings → Profiles: badge · name · `Claude Code · ~/.claude · alias personal`; tap for details. */
 export function ProfilesCard() {
@@ -83,39 +83,41 @@ function ProfileDetailsSheet({ profile, onClose }: { profile: Profile | null; on
   }
   return (
     <Modal visible={profile !== null} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose}>
-        <Pressable style={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}>
-          {profile ? (
-            <>
-              <View style={layout.header}>
-                <AgentBadge agent={profileAgent(profile)} />
-                <Text
-                  weight="bold"
-                  numberOfLines={1}
-                  style={[layout.flex, { color: profile.color || colors.text }]}
-                >
-                  {profile.name}
-                </Text>
-              </View>
-              <DetailRow label={t('settings.profileAgent')} value={AGENT_NAMES[profileAgent(profile)]} />
-              <DetailRow label={t('settings.profileAlias')} value={profile.id} />
-              <DetailRow label={t('settings.profileConfigDir')} value={shortPath(profile.configDir)} />
-              <ProviderRows profile={profile} />
-              <View style={layout.between}>
-                <Text size="sm">{t('settings.profileNotifications')}</Text>
-                <Switch
-                  value={!muted}
-                  onValueChange={toggle}
-                  accessibilityLabel={t('settings.profileNotifications')}
-                  trackColor={{ true: colors.accent, false: colors.borderStrong }}
-                />
-              </View>
-              <AutoFollowRow profileId={profile.id} />
-            </>
-          ) : null}
-          <Button label={t('common.close')} variant="ghost" onPress={onClose} />
-        </Pressable>
-      </Pressable>
+      <SheetFrame
+        onClose={onClose}
+        style={styles.backdrop}
+        sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
+      >
+        {profile ? (
+          <>
+            <View style={layout.header}>
+              <AgentBadge agent={profileAgent(profile)} />
+              <Text
+                weight="bold"
+                numberOfLines={1}
+                style={[layout.flex, { color: profile.color || colors.text }]}
+              >
+                {profile.name}
+              </Text>
+            </View>
+            <DetailRow label={t('settings.profileAgent')} value={AGENT_NAMES[profileAgent(profile)]} />
+            <DetailRow label={t('settings.profileAlias')} value={profile.id} />
+            <DetailRow label={t('settings.profileConfigDir')} value={shortPath(profile.configDir)} />
+            <ProviderRows profile={profile} />
+            <View style={layout.between}>
+              <Text size="sm">{t('settings.profileNotifications')}</Text>
+              <Switch
+                value={!muted}
+                onValueChange={toggle}
+                accessibilityLabel={t('settings.profileNotifications')}
+                trackColor={{ true: colors.accent, false: colors.borderStrong }}
+              />
+            </View>
+            <AutoFollowRow profileId={profile.id} />
+          </>
+        ) : null}
+        <Button label={t('common.close')} variant="ghost" onPress={onClose} />
+      </SheetFrame>
     </Modal>
   )
 }

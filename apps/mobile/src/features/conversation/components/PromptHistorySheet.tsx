@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { FlatList, Modal, Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { makeStyles, radius, space } from '@/core/theme'
-import { Button, Text } from '@/ui'
+import { Button, SheetFrame, Text } from '@/ui'
 import { type PromptHistoryItem, promptHistory } from '../prompt-history'
 import type { StreamState } from '../store'
 
@@ -32,55 +32,57 @@ export function PromptHistorySheet({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose}>
-        <Pressable style={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}>
-          <Text weight="bold">{t('promptHistory.title')}</Text>
-          <Text size="xs" color="textMuted">
-            {t('promptHistory.hint')}
-          </Text>
-          <FlatList
-            data={prompts}
-            keyExtractor={(item) => item.key}
-            style={styles.list}
-            contentContainerStyle={styles.content}
-            renderItem={({ item }) => (
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => onPick(item)}
-                style={({ pressed }) => [styles.prompt, pressed && styles.pressed]}
-              >
-                <Text size="sm" numberOfLines={3}>
-                  {item.text}
-                </Text>
-              </Pressable>
-            )}
-            ListEmptyComponent={
-              <Text size="sm" color="textMuted" style={styles.center}>
-                {t('promptHistory.empty')}
+      <SheetFrame
+        onClose={onClose}
+        style={styles.backdrop}
+        sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
+      >
+        <Text weight="bold">{t('promptHistory.title')}</Text>
+        <Text size="xs" color="textMuted">
+          {t('promptHistory.hint')}
+        </Text>
+        <FlatList
+          data={prompts}
+          keyExtractor={(item) => item.key}
+          style={styles.list}
+          contentContainerStyle={styles.content}
+          renderItem={({ item }) => (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => onPick(item)}
+              style={({ pressed }) => [styles.prompt, pressed && styles.pressed]}
+            >
+              <Text size="sm" numberOfLines={3}>
+                {item.text}
               </Text>
-            }
-            ListFooterComponent={
-              <View style={styles.footer}>
-                {stream.hasMore ? (
-                  <Button
-                    label={stream.loadingOlder ? t('promptHistory.loading') : t('promptHistory.loadEarlier')}
-                    variant="secondary"
-                    compact
-                    loading={stream.loadingOlder}
-                    disabled={stream.loadingOlder}
-                    onPress={onLoadEarlier}
-                  />
-                ) : prompts.length > 0 ? (
-                  <Text size="xs" color="textDim" style={styles.center}>
-                    {t('promptHistory.start')}
-                  </Text>
-                ) : null}
-              </View>
-            }
-          />
-          <Button label={t('common.close')} variant="ghost" onPress={onClose} />
-        </Pressable>
-      </Pressable>
+            </Pressable>
+          )}
+          ListEmptyComponent={
+            <Text size="sm" color="textMuted" style={styles.center}>
+              {t('promptHistory.empty')}
+            </Text>
+          }
+          ListFooterComponent={
+            <View style={styles.footer}>
+              {stream.hasMore ? (
+                <Button
+                  label={stream.loadingOlder ? t('promptHistory.loading') : t('promptHistory.loadEarlier')}
+                  variant="secondary"
+                  compact
+                  loading={stream.loadingOlder}
+                  disabled={stream.loadingOlder}
+                  onPress={onLoadEarlier}
+                />
+              ) : prompts.length > 0 ? (
+                <Text size="xs" color="textDim" style={styles.center}>
+                  {t('promptHistory.start')}
+                </Text>
+              ) : null}
+            </View>
+          }
+        />
+        <Button label={t('common.close')} variant="ghost" onPress={onClose} />
+      </SheetFrame>
     </Modal>
   )
 }

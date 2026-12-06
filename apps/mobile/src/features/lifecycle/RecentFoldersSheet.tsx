@@ -6,7 +6,7 @@ import { FlatList, Modal, Pressable, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { relativeTime, shortPath } from '@/core/utils/time'
-import { Button, Text } from '@/ui'
+import { Button, SheetFrame, Text } from '@/ui'
 import { recentDetail } from './new-session'
 import { filterRecent, worktreeRoot } from './recent'
 
@@ -36,69 +36,71 @@ export function RecentFoldersSheet({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose}>
-        <Pressable style={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}>
-          <Text weight="bold">{t('newSession.recentSheet.title')}</Text>
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder={t('newSession.recentSheet.search')}
-            placeholderTextColor={colors.textDim}
-            accessibilityLabel={t('newSession.recentSheet.search')}
-            autoCapitalize="none"
-            autoCorrect={false}
-            returnKeyType="search"
-            style={styles.input}
-          />
-          <FlatList
-            data={filterRecent(items, query)}
-            keyExtractor={(item) => item.cwd}
-            style={styles.list}
-            contentContainerStyle={styles.content}
-            keyboardShouldPersistTaps="handled"
-            renderItem={({ item }) => {
-              const detail = recentDetail(item, t)
-              return (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={shortPath(item.cwd)}
-                  onPress={() => onChoose(item.cwd)}
-                  style={({ pressed }) => [
-                    styles.row,
-                    pressed && styles.pressed,
-                    item.cwd === selected && styles.selected,
-                  ]}
-                >
-                  {worktreeRoot(item.cwd) ? (
-                    <FolderGit2 size={16} color={colors.accentText} />
-                  ) : (
-                    <Folder size={16} color={colors.info} />
-                  )}
-                  <View style={styles.flex}>
-                    <Text size="sm" numberOfLines={1} ellipsizeMode="head">
-                      {shortPath(item.cwd)}
-                    </Text>
-                    {detail ? (
-                      <Text size="xs" color="textMuted" numberOfLines={1}>
-                        {detail}
-                      </Text>
-                    ) : null}
-                  </View>
-                  <Text size="xs" color="textDim">
-                    {relativeTime(item.lastUsedAt, t)}
+      <SheetFrame
+        onClose={onClose}
+        style={styles.backdrop}
+        sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
+      >
+        <Text weight="bold">{t('newSession.recentSheet.title')}</Text>
+        <TextInput
+          value={query}
+          onChangeText={setQuery}
+          placeholder={t('newSession.recentSheet.search')}
+          placeholderTextColor={colors.textDim}
+          accessibilityLabel={t('newSession.recentSheet.search')}
+          autoCapitalize="none"
+          autoCorrect={false}
+          returnKeyType="search"
+          style={styles.input}
+        />
+        <FlatList
+          data={filterRecent(items, query)}
+          keyExtractor={(item) => item.cwd}
+          style={styles.list}
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          renderItem={({ item }) => {
+            const detail = recentDetail(item, t)
+            return (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={shortPath(item.cwd)}
+                onPress={() => onChoose(item.cwd)}
+                style={({ pressed }) => [
+                  styles.row,
+                  pressed && styles.pressed,
+                  item.cwd === selected && styles.selected,
+                ]}
+              >
+                {worktreeRoot(item.cwd) ? (
+                  <FolderGit2 size={16} color={colors.accentText} />
+                ) : (
+                  <Folder size={16} color={colors.info} />
+                )}
+                <View style={styles.flex}>
+                  <Text size="sm" numberOfLines={1} ellipsizeMode="head">
+                    {shortPath(item.cwd)}
                   </Text>
-                </Pressable>
-              )
-            }}
-            ListEmptyComponent={
-              <Text size="sm" color="textDim" style={styles.centerText}>
-                {t('newSession.recentSheet.empty')}
-              </Text>
-            }
-          />
-          <Button label={t('common.cancel')} variant="ghost" onPress={onClose} />
-        </Pressable>
-      </Pressable>
+                  {detail ? (
+                    <Text size="xs" color="textMuted" numberOfLines={1}>
+                      {detail}
+                    </Text>
+                  ) : null}
+                </View>
+                <Text size="xs" color="textDim">
+                  {relativeTime(item.lastUsedAt, t)}
+                </Text>
+              </Pressable>
+            )
+          }}
+          ListEmptyComponent={
+            <Text size="sm" color="textDim" style={styles.centerText}>
+              {t('newSession.recentSheet.empty')}
+            </Text>
+          }
+        />
+        <Button label={t('common.cancel')} variant="ghost" onPress={onClose} />
+      </SheetFrame>
     </Modal>
   )
 }

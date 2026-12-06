@@ -2,11 +2,11 @@ import { router } from 'expo-router'
 import { Pencil } from 'lucide-react-native'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native'
+import { Alert, Modal, StyleSheet, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useConnectionStore } from '@/core/connection'
 import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
-import { Badge, Button, Card, IconButton, Text } from '@/ui'
+import { Badge, Button, Card, IconButton, SheetFrame, Text } from '@/ui'
 import { clearCommandRecents } from '../autocomplete/recents-store'
 import { clearAllDrafts } from '../drafts/persistence'
 import { setMachineAlias, useMachineAlias, useMachineName } from './machine-store'
@@ -105,36 +105,38 @@ export function MachineCard() {
         )}
       </View>
       <Modal visible={editing} transparent animationType="slide" onRequestClose={() => setEditing(false)}>
-        <Pressable style={styles.backdrop} onPress={() => setEditing(false)}>
-          <Pressable style={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}>
-            <Text weight="bold" accessibilityRole="header">
-              {t('settings.nameTitle')}
-            </Text>
-            <Text size="xs" color="textMuted">
-              {t('settings.nameHint', { host: hello?.host ?? '—' })}
-            </Text>
-            <TextInput
-              value={draft}
-              onChangeText={setDraft}
-              autoFocus
-              autoCorrect={false}
-              placeholder={hello?.host ?? ''}
-              placeholderTextColor={colors.textDim}
-              style={styles.input}
+        <SheetFrame
+          onClose={() => setEditing(false)}
+          style={styles.backdrop}
+          sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
+        >
+          <Text weight="bold" accessibilityRole="header">
+            {t('settings.nameTitle')}
+          </Text>
+          <Text size="xs" color="textMuted">
+            {t('settings.nameHint', { host: hello?.host ?? '—' })}
+          </Text>
+          <TextInput
+            value={draft}
+            onChangeText={setDraft}
+            autoFocus
+            autoCorrect={false}
+            placeholder={hello?.host ?? ''}
+            placeholderTextColor={colors.textDim}
+            style={styles.input}
+          />
+          <View style={layout.actions}>
+            <Button label={t('common.cancel')} variant="ghost" onPress={() => setEditing(false)} />
+            <Button
+              label={t('settings.save')}
+              variant="primary"
+              onPress={() => {
+                void setMachineAlias(draft)
+                setEditing(false)
+              }}
             />
-            <View style={layout.actions}>
-              <Button label={t('common.cancel')} variant="ghost" onPress={() => setEditing(false)} />
-              <Button
-                label={t('settings.save')}
-                variant="primary"
-                onPress={() => {
-                  void setMachineAlias(draft)
-                  setEditing(false)
-                }}
-              />
-            </View>
-          </Pressable>
-        </Pressable>
+          </View>
+        </SheetFrame>
       </Modal>
     </Card>
   )
