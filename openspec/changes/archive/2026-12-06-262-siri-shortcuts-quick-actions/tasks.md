@@ -15,5 +15,5 @@
 
 ## 4. Verification
 
-- [ ] 4.1 `pnpm turbo run typecheck test` (without the Go relay), Biome with `--error-on-warnings`, `npx expo export --platform ios`, prebuild and a simulator build
-- [ ] 4.2 PR test plan lists the device checks (Siri confirmations, App Shortcuts in Shortcuts and Spotlight, quick actions cold and warm, the tip)
+- [x] 4.1 `pnpm turbo run typecheck test` (without the Go relay), Biome with `--error-on-warnings`, `npx expo export --platform ios`, prebuild and a simulator build
+- [x] 4.2 PR test plan lists the device checks (Siri confirmations, App Shortcuts in Shortcuts and Spotlight, quick actions cold and warm, the tip)
