@@ -20,6 +20,7 @@ import {
   isTestPush,
   PERMISSION_CATEGORY,
   type PushData,
+  SESSION_CATEGORY,
 } from './payload'
 import { askForNotifications, readPushPermission } from './permission'
 import { createTapDeduper, LIVE_STATUS_CHANNEL_ID, NOTIFICATION_CHANNEL_ID } from './platform'
@@ -50,18 +51,26 @@ const isAndroid = Platform.OS === 'android'
 const firstTap = createTapDeduper()
 
 async function registerCategory(t: TFunction) {
-  await Notifications.setNotificationCategoryAsync(PERMISSION_CATEGORY, [
-    {
-      identifier: ACTION_ALLOW,
-      buttonTitle: t('permissions.allow'),
-      options: { opensAppToForeground: false, isAuthenticationRequired: true },
-    },
-    {
-      identifier: ACTION_DENY,
-      buttonTitle: t('permissions.deny'),
-      options: { opensAppToForeground: false, isDestructive: true },
-    },
-  ])
+  // Shown instead of "Notification" when previews are hidden (iOS).
+  const session = { previewPlaceholder: t('push.preview.session') }
+  await Notifications.setNotificationCategoryAsync(
+    PERMISSION_CATEGORY,
+    [
+      {
+        identifier: ACTION_ALLOW,
+        buttonTitle: t('permissions.allow'),
+        // `icon` (an SF Symbol) comes from the expo-notifications patch; older builds ignore it.
+        options: { opensAppToForeground: false, isAuthenticationRequired: true, icon: 'checkmark' },
+      },
+      {
+        identifier: ACTION_DENY,
+        buttonTitle: t('permissions.deny'),
+        options: { opensAppToForeground: false, isDestructive: true, icon: 'xmark' },
+      },
+    ],
+    { previewPlaceholder: t('push.preview.permission') },
+  )
+  await Notifications.setNotificationCategoryAsync(SESSION_CATEGORY, [], session)
   // Turn pushes: every action needs an unlock; without the background task (an older Android
   // binary) they open the app, which then sends the answer.
   const labels = {
@@ -84,7 +93,7 @@ async function registerCategory(t: TFunction) {
         opensAppToForeground: action.options.opensAppToForeground || !background,
       },
     }))
-    await Notifications.setNotificationCategoryAsync(category, actions)
+    await Notifications.setNotificationCategoryAsync(category, actions, session)
   }
 }
 

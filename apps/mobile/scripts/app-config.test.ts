@@ -10,6 +10,9 @@ import {
   appIntentFiles,
   copyMainActivityFiltersToAliases,
   KEPT_ANDROID_RESOURCES,
+  NOTIFICATION_SERVICE_TARGET,
+  notificationServiceEntitlements,
+  notificationServiceInfoPlist,
   resourceKeepXml,
   USER_LEAVE_HINT_EVENT,
   widgetGalleryStrings,
@@ -202,5 +205,43 @@ describe('widget gallery strings', () => {
     const es = widgetPickerStrings('es')
     expect(es).toContain('<string name="widget_sessions_medium_label">Sesiones (mediano)</string>')
     expect(es).toContain('<string name="widget_sessionssmall_description">Sesiones que te esperan')
+  })
+})
+
+describe('Notification Service Extension (#662)', () => {
+  const group = 'group.com.alvyntech.remoteharness'
+
+  it('declares the service extension point, its class and the App Group it reads', () => {
+    const plist = notificationServiceInfoPlist(group)
+    expect(plist).toContain('<string>com.apple.usernotifications.service</string>')
+    expect(plist).toContain('<string>$(PRODUCT_MODULE_NAME).NotificationService</string>')
+    expect(plist).toContain(`<key>RemoteHarnessAppGroup</key>\n  <string>${group}</string>`)
+    // The App Store requires the extension's version to match the app's.
+    expect(plist).toContain('<string>$(MARKETING_VERSION)</string>')
+  })
+
+  it('is entitled to the App Group only', () => {
+    const entitlements = notificationServiceEntitlements(group)
+    expect(entitlements).toContain('<key>com.apple.security.application-groups</key>')
+    expect(entitlements.match(/<key>/g)).toHaveLength(1)
+  })
+
+  it('names the Swift class the Info.plist points at', () => {
+    const swift = readFileSync(
+      fileURLToPath(
+        new URL('../modules/notification-context/extension/NotificationService.swift', import.meta.url),
+      ),
+      'utf8',
+    )
+    expect(swift).toContain('final class NotificationService: UNNotificationServiceExtension')
+    expect(swift).toContain('"RemoteHarnessAppGroup"')
+    expect(NOTIFICATION_SERVICE_TARGET).toBe('RemoteHarnessNotificationService')
+  })
+
+  it('reads and writes the context under the same key on both sides', () => {
+    const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
+    const key = 'remoteHarness.notificationContext'
+    expect(read('../modules/notification-context/extension/NotificationService.swift')).toContain(`"${key}"`)
+    expect(read('../modules/notification-context/ios/NotificationContextModule.swift')).toContain(`"${key}"`)
   })
 })

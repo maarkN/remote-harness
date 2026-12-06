@@ -18,6 +18,7 @@ import {
 import {
   PERMISSION_CATEGORY,
   PushService,
+  SESSION_CATEGORY,
   TURN_CATEGORY,
   TURN_QUEUE_CATEGORY,
   type TurnInfo,
@@ -52,6 +53,7 @@ async function setup(
     locale?: Parameters<typeof messagesFor>[0]
     mode?: PushMode
     turnInfo?: (sessionId: string) => TurnInfo | null
+    liveShows?: (sessionId: string, fcmToken: string) => boolean
   } = {},
 ) {
   const devices = new DeviceRegistry(paths.devices())
@@ -66,6 +68,7 @@ async function setup(
     mode: () => opts.mode ?? 'relay',
     host: 'mac',
     ...(opts.turnInfo ? { turnInfo: opts.turnInfo } : {}),
+    ...(opts.liveShows ? { liveShows: opts.liveShows } : {}),
   })
   return { service, sent, devices }
 }
@@ -141,6 +144,27 @@ describe('buildMulticast', () => {
     const payload = buildMulticast(['a'], { title: 't', body: 'b', data: {} })
     expect(payload.apns.payload.aps).toEqual({ sound: 'default' })
   })
+
+  test('iOS thread, mutable content and interruption level (#662)', () => {
+    const payload = buildMulticast(['a'], {
+      title: 'Permission pending',
+      body: 'DoctorX',
+      data: { sessionId: 's', requestId: 'r1' },
+      category: PERMISSION_CATEGORY,
+      threadId: 's',
+      mutable: true,
+      interruptionLevel: 'time-sensitive',
+    })
+    // firebase-admin writes `thread-id` and `mutable-content: 1` from these keys.
+    expect(payload.apns.payload.aps).toEqual({
+      sound: 'default',
+      category: PERMISSION_CATEGORY,
+      threadId: 's',
+      mutableContent: true,
+      'interruption-level': 'time-sensitive',
+    })
+    expect(payload.notification).toEqual({ title: 'Permission pending', body: 'DoctorX' })
+  })
 })
 
 describe('PushService', () => {
@@ -158,6 +182,10 @@ describe('PushService', () => {
         title: 'Session finished',
         body: 'DoctorX',
         data: { sessionId: 's', profileId: 'drclaude', event: 'Stop' },
+        // Grouped per session, rewritable on the iPhone, with the placeholder's category (#662).
+        threadId: 's',
+        mutable: true,
+        category: SESSION_CATEGORY,
       },
     })
     expect(JSON.stringify(sent)).not.toContain('segredo')
@@ -195,6 +223,9 @@ describe('PushService', () => {
       title: 'Permission pending',
       category: PERMISSION_CATEGORY,
       data: { requestId: 'r1' },
+      interruptionLevel: 'time-sensitive',
+      threadId: 's',
+      mutable: true,
     })
     expect(JSON.stringify(sent)).not.toContain('secret')
   })
@@ -219,6 +250,7 @@ describe('PushService', () => {
     })
     expect(question.title).toBe('The agent is waiting for your answer')
     expect(question.category).toBeUndefined()
+    expect(question.interruptionLevel).toBe('time-sensitive')
     const plan = service.messageForPermission({ ...base, interaction: { kind: 'plan', plan: 'secret plan' } })
     expect(plan.title).toBe('Plan ready for review')
     expect(JSON.stringify(plan)).not.toContain('secret')
@@ -307,6 +339,56 @@ describe('PushService', () => {
     const reloaded = new DeviceRegistry(paths.devices())
     await reloaded.load()
     expect(reloaded.devices()).toMatchObject([{ token: 'tok', relay: { grant: 'g' } }])
+  })
+
+  test('no plain push to an iPhone whose Live Activity shows the change (#662)', async () => {
+    const { service, sent } = await setup({
+      tokens: ['iphone', 'android'],
+      liveShows: (sessionId, token) => sessionId === 's' && token === 'iphone',
+    })
+    const permission = service.messageForPermission({
+      requestId: 'r1',
+      sessionId: 's',
+      profileId: 'drclaude',
+      tool: 'Bash',
+      input: {},
+      suggestedRule: null,
+      rules: true,
+      defaultScope: 'project',
+      createdAt: '',
+      expiresAt: '',
+    })
+    await service.notify(permission)
+    await service.notify(service.messageForHook(hookEvent('Stop', { session_id: 's' })))
+    expect(sent.map((s) => [...s.tokens].sort())).toEqual([['android'], ['android']])
+    // Another session, a reminder or a schedule still reach the iPhone.
+    await service.notify(service.messageForHook(hookEvent('Stop', { session_id: 'other' })))
+    await service.notify({ ...permission, data: { ...permission.data, event: 'PermissionReminder' } })
+    expect(sent.slice(2).map((s) => [...s.tokens].sort())).toEqual([
+      ['android', 'iphone'],
+      ['android', 'iphone'],
+    ])
+  })
+
+  test('schedule runs are passive, failures keep the default level', async () => {
+    const { service } = await setup()
+    const schedule = {
+      title: 'Daily summary',
+      target: { kind: 'session' as const, sessionId: 's' },
+      lastRun: null,
+    }
+    expect(service.messageForSchedule('scheduleRan', schedule, null).interruptionLevel).toBe('passive')
+    expect(service.messageForSchedule('scheduleFailed', schedule, null)).not.toHaveProperty(
+      'interruptionLevel',
+    )
+  })
+
+  test('a test push is not about a session: no thread, category or mutable content', async () => {
+    const { service, sent } = await setup()
+    await service.sendTest()
+    expect(sent[0]?.message).not.toHaveProperty('threadId')
+    expect(sent[0]?.message).not.toHaveProperty('category')
+    expect(sent[0]?.message).not.toHaveProperty('mutable')
   })
 
   test('drops tokens FCM reports as invalid', async () => {

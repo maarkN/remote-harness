@@ -8,6 +8,8 @@ export type PushData = {
 }
 
 export const PERMISSION_CATEGORY = 'PERMISSION'
+/** Any other push about a session: no actions, only the preview placeholder (#662). */
+export const SESSION_CATEGORY = 'SESSION'
 export const ACTION_ALLOW = 'ALLOW'
 export const ACTION_DENY = 'DENY'
 /** Opens the session (the live status while a permission waits); routed like a tap. */

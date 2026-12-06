@@ -1647,6 +1647,10 @@ const esES = {
       interrupt: 'Interrumpir',
       sendNext: 'Enviar el siguiente de la cola',
     },
+    preview: {
+      permission: 'Solicitud de permiso',
+      session: 'Actualización de la sesión',
+    },
   },
   handsFree: {
     menu: 'Manos libres',

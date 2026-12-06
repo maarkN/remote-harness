@@ -18,6 +18,8 @@ export async function registerPushFeature(
     isEnded?: (sessionId: string) => boolean
     /** A session's input and queue, for the actions of its turn pushes. */
     turnInfo?: (sessionId: string) => TurnInfo | null
+    /** The iPhone with this token shows the session in a Live Activity (no plain push for its changes). */
+    liveShows?: (sessionId: string, fcmToken: string) => boolean
     sender?: PushSender | null
   },
 ) {
@@ -58,6 +60,7 @@ export async function registerPushFeature(
     host: displayHostName(ctx.config),
     ...(ctx.daemonId ? { daemonId: ctx.daemonId } : {}),
     ...(options.turnInfo ? { turnInfo: options.turnInfo } : {}),
+    ...(options.liveShows ? { liveShows: options.liveShows } : {}),
   })
 
   ctx.router.register('device.register', async (msg, connection) => {
