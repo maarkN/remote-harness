@@ -23,5 +23,5 @@
 
 ## 5. Verification
 
-- [ ] 5.1 `pnpm turbo run typecheck test` (without the Go relay), Biome with `--error-on-warnings`, `npx expo export --platform ios`
-- [ ] 5.2 PR test plan lists the device checks (named permission notification, no duplicate with a Live Activity, Time Sensitive in a Focus, hidden previews, action symbols, thread grouping)
+- [x] 5.1 `pnpm turbo run typecheck test` (without the Go relay), Biome with `--error-on-warnings`, `npx expo export --platform ios`
+- [x] 5.2 PR test plan lists the device checks (named permission notification, no duplicate with a Live Activity, Time Sensitive in a Focus, hidden previews, action symbols, thread grouping)
