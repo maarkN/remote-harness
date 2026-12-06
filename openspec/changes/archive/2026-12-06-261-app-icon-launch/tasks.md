@@ -9,5 +9,5 @@
 
 ## 3. Verification
 
-- [ ] 3.1 `pnpm turbo run typecheck test` (without the Go relay), Biome with `--error-on-warnings`, `npx expo export --platform ios`, `npx expo prebuild --platform ios` (app icon sets with the appearances, plain launch storyboard)
-- [ ] 3.2 PR test plan lists the device checks (light/dark/tinted Home Screen with and without an alternate icon, no icon alert on an appearance switch, launch screen in both modes)
+- [x] 3.1 `pnpm turbo run typecheck test` (without the Go relay), Biome with `--error-on-warnings`, `npx expo export --platform ios`, `npx expo prebuild --platform ios` (app icon sets with the appearances, plain launch storyboard)
+- [x] 3.2 PR test plan lists the device checks (light/dark/tinted Home Screen with and without an alternate icon, no icon alert on an appearance switch, launch screen in both modes)
