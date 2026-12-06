@@ -5,11 +5,12 @@ import { useTranslation } from 'react-i18next'
 import { StyleSheet } from 'react-native'
 import { space } from '@/core/theme'
 import { IconButton, Sheet } from '@/ui'
-import { ScheduleEditorForm } from './ScheduleEditorForm'
+import { ScheduleEditorForm, type SchedulePage } from './ScheduleEditorForm'
 
 /**
  * The schedule editor in a sheet: a new schedule (`schedule` null) or an existing one. Mount it to
- * show it. Templates open as a page of the same sheet, with a back button (#649).
+ * show it. Templates (#649), the recent folders and the folder browser (#657) open as pages of the
+ * same sheet, with a back button.
  */
 export function ScheduleEditorSheet({
   schedule,
@@ -21,24 +22,32 @@ export function ScheduleEditorSheet({
   onClose: () => void
 }) {
   const { t } = useTranslation()
-  const [templatesOpen, setTemplatesOpen] = useState(false)
+  const [page, setPage] = useState<SchedulePage>('form')
+  const titles: Record<SchedulePage, string> = {
+    form: schedule ? t('schedules.edit') : t('schedules.new'),
+    templates: t('templates.title'),
+    recent: t('newSession.recentSheet.title'),
+    browse: t('newSession.picker.title'),
+  }
   return (
     <Sheet
       visible
       onClose={onClose}
-      title={templatesOpen ? t('templates.title') : schedule ? t('schedules.edit') : t('schedules.new')}
+      title={titles[page]}
       headerLeft={
-        templatesOpen ? (
-          <IconButton icon={ChevronLeft} label={t('common.back')} onPress={() => setTemplatesOpen(false)} />
+        page !== 'form' ? (
+          <IconButton icon={ChevronLeft} label={t('common.back')} onPress={() => setPage('form')} />
         ) : undefined
       }
+      // The folder pages bring their own list.
+      scroll={page === 'form' || page === 'templates'}
       contentStyle={styles.content}
     >
       <ScheduleEditorForm
         schedule={schedule}
         preset={preset}
-        templatesOpen={templatesOpen}
-        onTemplatesOpenChange={setTemplatesOpen}
+        page={page}
+        onPageChange={setPage}
         onDone={onClose}
         onCancel={onClose}
       />
