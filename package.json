@@ -1,6 +1,33 @@
 {
   "name": "remote-harness",
   "private": true,
+  "description": "Follow and drive your coding agents (Claude Code, Codex CLI, Gemini CLI, Kimi CLI and Qwen Code) running on your computer from your iPhone or Android phone, over an end-to-end encrypted link.",
+  "author": {
+    "name": "Marco Filho",
+    "url": "https://github.com/maarkN"
+  },
+  "homepage": "https://remoteharness.app",
+  "bugs": {
+    "url": "https://github.com/maarkN/remote-harness/issues"
+  },
+  "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "codex",
+    "gemini-cli",
+    "kimi",
+    "qwen-code",
+    "coding-agent",
+    "tmux",
+    "remote-control",
+    "mobile",
+    "ios",
+    "android",
+    "react-native",
+    "expo",
+    "end-to-end-encryption",
+    "push-notifications"
+  ],
   "type": "module",
   "packageManager": "pnpm@12.4.2",
   "engines": {
