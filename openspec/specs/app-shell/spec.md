@@ -21,15 +21,15 @@ The app SHALL have an icon with the Remote Harness mark (Cursor Signal: a termin
 - **THEN** every asset in `apps/mobile/assets` (including the per-theme alternate icons) and the brand banner in `docs/brand` are rewritten from the same mark source
 
 ### Requirement: Authenticated connection
-When starting with paired credentials, the app SHALL connect to the daemon and send `auth` as the first message; without credentials, it MUST open the pairing screen, preceded on the very first launch (no language ever saved) by the language step of `i18n` "App language".
+When starting with paired credentials, the app SHALL connect to the daemon and send `auth` as the first message; without credentials, it MUST open the pairing screen at once, with no step before it.
 
 #### Scenario: Not paired
 - **WHEN** the app opens for the first time
-- **THEN** the language step is shown, and Continue opens the pairing screen
+- **THEN** the pairing screen is shown at once, in the language "Same as the phone" resolves to
 
 #### Scenario: Not paired, language already chosen
 - **WHEN** the app opens with no computer paired and a language saved on the device
-- **THEN** the pairing screen is shown at once
+- **THEN** the pairing screen is shown at once, in the saved language
 
 ### Requirement: Automatic reconnection
 When the connection is lost, the app SHALL try to reconnect with exponential backoff (1 s up to 30 s), reconnect immediately when returning to the foreground, and resubscribe to open sessions with the last cursor received. A connection attempt that has not opened after 10 s SHALL be abandoned and counted as unreachable; while reconnecting after an unreachable attempt, the indicator MUST say the computer may be asleep or offline.

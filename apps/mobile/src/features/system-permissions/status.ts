@@ -11,16 +11,6 @@ export function mapExpoPermission(response: ExpoPermissionResponse): PermissionS
   return 'not_asked'
 }
 
-export type PhotoLibraryPermissionResponse = ExpoPermissionResponse & {
-  accessPrivileges?: 'all' | 'limited' | 'none'
-}
-
-/** Like `mapExpoPermission`, but iOS's limited-library grant is its own status. */
-export function mapPhotoLibraryPermission(response: PhotoLibraryPermissionResponse): PermissionStatus {
-  if (response.accessPrivileges === 'limited') return 'limited'
-  return mapExpoPermission(response)
-}
-
 /**
  * No direct query API exists for the Local network permission. `allowed` when currently connected
  * to the daemon over the local network — proof the OS let the traffic through — `not_asked`

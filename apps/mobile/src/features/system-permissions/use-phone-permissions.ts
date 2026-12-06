@@ -4,27 +4,22 @@ import { ExpoSpeechRecognitionModule } from 'expo-speech-recognition'
 import { useCallback, useEffect, useState } from 'react'
 import { Platform } from 'react-native'
 import { useIsConnected } from '@/core/connection'
-import {
-  localNetworkStatus,
-  mapExpoPermission,
-  mapPhotoLibraryPermission,
-  type PermissionStatus,
-} from './status.ts'
+import { askForNotifications } from '@/features/push/permission'
+import { localNetworkStatus, mapExpoPermission, type PermissionStatus } from './status.ts'
 
-export type PhonePermissionId = 'notifications' | 'camera' | 'photos' | 'microphone' | 'localNetwork'
+/** No Photos: the system photo picker needs no library access, so the app never asks for it (#656). */
+export type PhonePermissionId = 'notifications' | 'camera' | 'microphone' | 'localNetwork'
 export type PhoneRow = { id: PhonePermissionId; status: PermissionStatus }
 
 async function queryRows(connected: boolean): Promise<PhoneRow[]> {
-  const [notifications, camera, photos, microphone] = await Promise.all([
+  const [notifications, camera, microphone] = await Promise.all([
     Notifications.getPermissionsAsync(),
     ImagePicker.getCameraPermissionsAsync(),
-    ImagePicker.getMediaLibraryPermissionsAsync(),
     ExpoSpeechRecognitionModule.getPermissionsAsync(),
   ])
   const rows: PhoneRow[] = [
     { id: 'notifications', status: mapExpoPermission(notifications) },
     { id: 'camera', status: mapExpoPermission(camera) },
-    { id: 'photos', status: mapPhotoLibraryPermission(photos) },
     { id: 'microphone', status: mapExpoPermission(microphone) },
   ]
   const localNetwork = localNetworkStatus(Platform.OS === 'ios' ? 'ios' : 'android', connected)
@@ -33,9 +28,9 @@ async function queryRows(connected: boolean): Promise<PhoneRow[]> {
 }
 
 async function request(id: PhonePermissionId): Promise<void> {
-  if (id === 'notifications') await Notifications.requestPermissionsAsync()
+  // Notifications: the same request as push, so a grant registers this phone at once.
+  if (id === 'notifications') await askForNotifications()
   else if (id === 'camera') await ImagePicker.requestCameraPermissionsAsync()
-  else if (id === 'photos') await ImagePicker.requestMediaLibraryPermissionsAsync()
   else if (id === 'microphone') await ExpoSpeechRecognitionModule.requestPermissionsAsync()
 }
 

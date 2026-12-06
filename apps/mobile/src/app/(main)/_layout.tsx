@@ -5,13 +5,11 @@ import { useTranslation } from 'react-i18next'
 import { StyleSheet, TextInput, View } from 'react-native'
 import { useShallow } from 'zustand/react/shallow'
 import { useConnectionStore } from '@/core/connection'
-import { useLanguageStore } from '@/core/i18n'
 import { keys, onKeyCommand, useKeyCommand } from '@/core/keyboard/key-commands'
 import { edgeSwipeEnabled, inspectorMode, paneShown, sidebarMode, togglePane, useLayout } from '@/core/layout'
 import { setPanesHidden, usePanesStore } from '@/core/layout/panes-store'
 import { space, useTheme } from '@/core/theme'
 import { useAssistantSessions } from '@/features/assistant/use-assistant-sessions'
-import { isScreenshotBuild } from '@/features/demo/demo-mode'
 import { ShakeToReport } from '@/features/error-reports/components/ShakeToReport'
 import { InspectorPane } from '@/features/inspector/InspectorPane'
 import { setInspectorOpen, toggleInspector, useInspectorStore } from '@/features/inspector/store'
@@ -78,9 +76,6 @@ function useShellKeyCommands(pathname: string) {
 export default function MainLayout() {
   const { t } = useTranslation()
   const credentials = useConnectionStore((s) => s.credentials)
-  // The very first launch picks the language before pairing; screenshot builds go straight to the
-  // pairing screen, which opens the demo by itself.
-  const languageChosen = useLanguageStore((s) => s.chosen)
   useDaemonSync()
   usePush()
   useLiveStatus()
@@ -148,7 +143,9 @@ export default function MainLayout() {
     inspector !== 'none' && !!optionCmd,
   )
 
-  if (!credentials) return <Redirect href={languageChosen || isScreenshotBuild() ? '/pair' : '/language'} />
+  // Not paired: straight to pairing, in the phone's language (no step before it, #656). Screenshot
+  // builds land there too, and the pairing screen opens the demo by itself.
+  if (!credentials) return <Redirect href="/pair" />
 
   const sidebarContent = (
     <>

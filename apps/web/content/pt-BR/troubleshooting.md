@@ -30,7 +30,7 @@ Fora de casa o app passa pelo relay de conexão. Se ele conecta em casa mas não
 
 ## O push não chega
 
-- O app precisa da permissão de notificações; Ajustes → Notificações mostra o estado e tem **Enviar notificação de teste**.
+- O app precisa da permissão de notificações. Ele só pede quando você quer: no passo **Notificações**, logo depois do pareamento, em **Pedir acesso…** de Ajustes → Notificações ou ao ligar **Notificações push**. Ajustes → Notificações mostra o estado e tem **Enviar notificação de teste**.
 - `remote-harness push status` mostra o modo: o relay (o build do app precisa da URL do relay), a sua conta de serviço do Firebase em `~/.remote-harness/firebase-service-account.json`, ou `off` na configuração.
 - Um perfil ou sessão pode estar silenciado: veja a linha **Silenciados** nos Ajustes.
 - Com o relay, cada celular precisa de um grant: o `doctor` avisa quando nenhum tem.
@@ -75,7 +75,7 @@ O atalho se recusa a abrir uma janela quando o perfil não tem chave e imprime o
 
 ## Migrando de um development build para a build da loja
 
-Quando a build do TestFlight ou do Google Play estiver disponível, instale-a ao lado da build que você tem: ela é outro app (`com.alvyntech.remoteharness`; as builds até a v0.19 são `tech.doctorx.clauderemote`), então começa vazia. Pareie de novo escaneando `remote-harness pair`; o pareamento antigo continua funcionando até você tocar em **Esquecer esta máquina** naquela build. O push se registra sozinho na primeira abertura da nova build, e o computador descarta o registro antigo quando ele para de conectar. Depois apague o development build.
+Quando a build do TestFlight ou do Google Play estiver disponível, instale-a ao lado da build que você tem: ela é outro app (`com.alvyntech.remoteharness`; as builds até a v0.19 são `tech.doctorx.clauderemote`), então começa vazia. Pareie de novo escaneando `remote-harness pair`; o pareamento antigo continua funcionando até você tocar em **Esquecer esta máquina** naquela build. O push se registra sozinho assim que você permite as notificações (a nova build pede logo depois do pareamento), e o computador descarta o registro antigo quando ele para de conectar. Depois apague o development build.
 
 ## O app está lento ou trava
 

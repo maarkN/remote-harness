@@ -19,6 +19,7 @@ describe('pushIssue', () => {
 
   test('in the order the user fixes them', () => {
     expect(pushIssue('relay', { ...ready, firebase: false, permission: 'denied' })).toBe('noFirebase')
+    expect(pushIssue('off', { ...ready, permission: 'notAsked', token: null })).toBe('permissionNotAsked')
     expect(pushIssue('off', { ...ready, permission: 'denied' })).toBe('permissionDenied')
     expect(pushIssue('off', ready)).toBe('daemonOff')
     expect(pushIssue('relay', { ...ready, token: null })).toBe('notRegistered')

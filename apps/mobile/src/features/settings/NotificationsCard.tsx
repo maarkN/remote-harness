@@ -13,6 +13,7 @@ import {
   useLiveStatusSettings,
 } from '@/features/live-status/settings-store'
 import { setMuted, useMuteStore } from '@/features/mute/store'
+import { askForNotifications } from '@/features/push/permission'
 import { setPushEnabled, usePushSettings } from '@/features/push/push-settings-store'
 import { usePushState } from '@/features/push/push-state'
 import { canTestPush, pushIssue } from '@/features/push/summary'
@@ -156,9 +157,18 @@ function PushStatus() {
         </Text>
       ) : null}
       <View style={layout.actions}>
+        {/* Never asked: the system prompt, from the user's tap (#656). */}
+        {issue === 'permissionNotAsked' ? (
+          <Button
+            label={t('common.requestAccess')}
+            variant="ghost"
+            compact
+            onPress={() => void askForNotifications()}
+          />
+        ) : null}
         {issue === 'permissionDenied' ? (
           <Button
-            label={t('pushSettings.openSettings')}
+            label={t('common.openSettings')}
             variant="ghost"
             compact
             onPress={() => void Linking.openSettings()}
