@@ -1,10 +1,11 @@
 import { router } from 'expo-router'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native'
+import { AccessibilityInfo, StyleSheet, View } from 'react-native'
 import { useConnectionStore } from '@/core/connection'
 import { bannerKey } from '@/core/connection/banner'
 import { space, useTheme } from '@/core/theme'
+import { Pressable } from './Pressable'
 import { Text } from './Text'
 
 /**

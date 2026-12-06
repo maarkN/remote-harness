@@ -1,9 +1,9 @@
 import type { AccountLimits, SessionStatus } from '@remote-harness/protocol'
 import { ChevronRight } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
-import { Sheet, Text } from '@/ui'
+import { Pressable, Sheet, Text } from '@/ui'
 import { activeWindow, formatPercent, formatReset, formatTokens, LEVEL_COLORS, statusLevel } from './logic'
 
 type Row = { key: string; label: string; value: string; percent: number | null }

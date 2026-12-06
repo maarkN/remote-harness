@@ -2,7 +2,7 @@ import type { Profile } from '@remote-harness/protocol'
 import { ChevronRight } from 'lucide-react-native'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, StyleSheet, Switch, View } from 'react-native'
+import { StyleSheet, Switch, View } from 'react-native'
 import { selectProfiles, useConnectionStore, useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
 import { showFailure } from '@/core/feedback/status-store'
@@ -17,7 +17,7 @@ import { setMuted, useMuteStore } from '@/features/mute/store'
 import { creditsLeft, formatCredits, providerName } from '@/features/providers/logic'
 import { ProfileProviderChip } from '@/features/providers/ProfileProviderChip'
 import { useProviderStatus } from '@/features/providers/use-provider'
-import { AgentBadge, Card, Heading, Sheet, Text } from '@/ui'
+import { AgentBadge, Card, Heading, Pressable, Sheet, Text } from '@/ui'
 
 /** Settings → Profiles: badge · name · `Claude Code · ~/.claude · alias personal`; tap for details. */
 export function ProfilesCard() {

@@ -1,5 +1,6 @@
-import { ActivityIndicator, type GestureResponderEvent, Pressable, StyleSheet } from 'react-native'
+import { ActivityIndicator, type GestureResponderEvent, StyleSheet } from 'react-native'
 import { space, useTheme } from '@/core/theme'
+import { Pressable } from './Pressable'
 import { Text } from './Text'
 
 /**

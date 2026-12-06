@@ -1,5 +1,5 @@
-import { Pressable } from 'react-native'
 import { makeStyles, radius } from '@/core/theme'
+import { Pressable } from './Pressable'
 import { Text } from './Text'
 
 /**

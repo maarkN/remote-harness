@@ -2,17 +2,10 @@ import type { CommandItem, FileItem } from '@remote-harness/protocol'
 import { AppWindow, File, Folder, Terminal } from 'lucide-react-native'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  SectionList,
-  useWindowDimensions,
-  View,
-} from 'react-native'
+import { ActivityIndicator, ScrollView, SectionList, useWindowDimensions, View } from 'react-native'
 import { useKeyboardHeight } from '@/core/platform/use-keyboard-height'
 import { makeStyles, space, useTheme } from '@/core/theme'
-import { Text } from '@/ui'
+import { Pressable, Text } from '@/ui'
 import { commandDescription } from './describe-command'
 import type { PickableRow } from './keyboard'
 import { suggestionListHeight } from './list-height'

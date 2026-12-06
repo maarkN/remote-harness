@@ -10,13 +10,13 @@ import {
   Radio,
   Wrench,
 } from 'lucide-react-native'
-import { memo, useState } from 'react'
+import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 import { useShallow } from 'zustand/react/shallow'
 import { makeStyles, radius, space, useLargeText, useTheme } from '@/core/theme'
 import { relativeTime, shortPath } from '@/core/utils/time'
-import { AgentBadge, Badge, ProfileTag, Text } from '@/ui'
+import { AgentBadge, Badge, Pressable, ProfileTag, Text } from '@/ui'
 import { draftSummary } from '../../drafts/logic'
 import { useDraftsStore } from '../../drafts/store'
 import { SubagentIcons } from '../../subagents/SubagentIcons'
@@ -79,7 +79,6 @@ export const SessionRow = memo(function SessionRow({
   const { colors } = useTheme()
   const styles = useStyles()
   const waiting = pendingPermissions > 0 || session.state === 'waiting'
-  const [hovered, setHovered] = useState(false)
   const agent = sessionAgent(session)
   const expanded = useSessionDensityStore((s) => s.density === 'expanded')
   // Large text (#645): the time and the folder line's items stack, one per line, so the title gets
@@ -101,14 +100,11 @@ export const SessionRow = memo(function SessionRow({
       onAccessibilityAction={(event) => {
         actions?.find((action) => action.name === event.nativeEvent.actionName)?.run()
       }}
-      onHoverIn={() => setHovered(true)}
-      onHoverOut={() => setHovered(false)}
       style={({ pressed }) => [
         styles.row,
         waiting && styles.waiting,
         selected && styles.selected,
         keyboardFocused && styles.keyboardFocused,
-        hovered && styles.hovered,
         pressed && styles.pressed,
       ]}
     >
@@ -238,7 +234,6 @@ const useStyles = makeStyles((theme) => ({
   waiting: { borderColor: theme.colors.warning },
   selected: { borderColor: theme.colors.accent, backgroundColor: theme.colors.accentSoft },
   keyboardFocused: { borderColor: theme.colors.accent },
-  hovered: { backgroundColor: theme.colors.surfaceRaised },
   pressed: { opacity: 0.7 },
   line: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minWidth: 0 },
   stack: { alignItems: 'flex-start', gap: space.xxs },

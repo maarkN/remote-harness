@@ -1,11 +1,11 @@
 import { CircleCheck, ClipboardList, MessageCircleQuestionMark, ShieldAlert, X } from 'lucide-react-native'
 import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 import Animated, { FadeInUp, FadeOutUp, ReduceMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
-import { IconButton, Text, useAutoDismiss } from '@/ui'
+import { IconButton, Pressable, Text, useAutoDismiss } from '@/ui'
 import { openSession } from '../sessions/open-session'
 import type { NoticeKind } from './select'
 import { useNoticesStore } from './store'
@@ -62,7 +62,11 @@ export function NoticeBanner() {
       exiting={exiting}
       pointerEvents="box-none"
       accessibilityLiveRegion="polite"
-      style={[styles.host, { top: insets.top + space.sm }]}
+      // Inside the safe area on the sides too: an iPhone in landscape (#668).
+      style={[
+        styles.host,
+        { top: insets.top + space.sm, left: insets.left + space.md, right: insets.right + space.md },
+      ]}
     >
       <Pressable
         accessibilityRole="button"
@@ -87,7 +91,7 @@ export function NoticeBanner() {
 }
 
 const useStyles = makeStyles((theme) => ({
-  host: { position: 'absolute', left: space.md, right: space.md, alignItems: 'center' },
+  host: { position: 'absolute', alignItems: 'center' },
   card: {
     flexDirection: 'row',
     alignItems: 'center',

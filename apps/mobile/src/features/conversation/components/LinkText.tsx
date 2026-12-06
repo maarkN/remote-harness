@@ -1,7 +1,7 @@
 import { memo, type ReactNode, useMemo } from 'react'
-import { Pressable, Text as RNText, StyleSheet, type TextStyle } from 'react-native'
+import { Text as RNText, StyleSheet, type TextStyle } from 'react-native'
 import { useTheme } from '@/core/theme'
-import { Text, type TextProps } from '@/ui'
+import { Pressable, Text, type TextProps } from '@/ui'
 import { useLinkHandlers } from '../link-menu'
 import { splitLinks } from '../links'
 

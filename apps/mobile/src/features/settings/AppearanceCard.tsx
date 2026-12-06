@@ -1,7 +1,7 @@
 import { Check, ChevronRight } from 'lucide-react-native'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import {
   dark,
   light,
@@ -13,7 +13,7 @@ import {
   useTheme,
   useThemeStore,
 } from '@/core/theme'
-import { Card, Sheet, Text } from '@/ui'
+import { Card, Pressable, Sheet, Text } from '@/ui'
 import { type ThemeRow, themeRowLabel, themeRows } from './theme-picker'
 
 /**

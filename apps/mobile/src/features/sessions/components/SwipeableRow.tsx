@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics'
 import type { LucideIcon } from 'lucide-react-native'
 import { type ReactNode, useRef } from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable'
 import Animated, {
   runOnJS,
@@ -11,7 +11,7 @@ import Animated, {
   useSharedValue,
 } from 'react-native-reanimated'
 import { type ColorName, radius, space, type TextColorName, useTheme } from '@/core/theme'
-import { Text } from '@/ui'
+import { Pressable, Text } from '@/ui'
 import {
   ACTION_WIDTH,
   armedSide,

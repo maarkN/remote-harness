@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import {
   type GestureResponderEvent,
   type ImageStyle,
-  Pressable,
   Text as RNText,
   StyleSheet,
   type TextStyle,
@@ -13,7 +12,7 @@ import {
 } from 'react-native'
 import { MarkedTokenizer, Renderer, useMarkdown } from 'react-native-marked'
 import { fontSize, radius, space, type Theme, useTheme } from '@/core/theme'
-import { SideScroll, Text } from '@/ui'
+import { Pressable, SideScroll, Text } from '@/ui'
 import { pressAnchor } from '@/ui/choices'
 import { copyText } from '@/ui/copy-text'
 import { showCommandMenu } from '../../commands/command-menu'

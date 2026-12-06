@@ -9,7 +9,6 @@ import {
   KeyboardAvoidingView,
   Linking,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   TextInput,
@@ -19,7 +18,7 @@ import { useConnectionStore } from '@/core/connection'
 import { keyboardBehavior } from '@/core/platform/platform'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { isScreenshotBuild, startDemo } from '@/features/demo/demo-mode'
-import { BarButton, Button, Card, Heading, headerLeftAction, IconButton, Screen, Text } from '@/ui'
+import { BarButton, Button, Card, Heading, headerLeftAction, IconButton, Pressable, Screen, Text } from '@/ui'
 import { ConfirmCodeStep } from './ConfirmCodeStep'
 import { type ParsedPairingCode, pairingCodeFromRoute, parsePairingLink } from './parse-pairing-url'
 import { usePairing } from './use-pairing'

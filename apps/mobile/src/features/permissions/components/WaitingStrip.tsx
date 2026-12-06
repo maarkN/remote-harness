@@ -1,7 +1,7 @@
 import type { PermissionRequestInfo } from '@remote-harness/protocol'
 import { useLayoutEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AccessibilityInfo, Pressable, View } from 'react-native'
+import { AccessibilityInfo, View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
   type LayoutAnimation,
@@ -21,7 +21,7 @@ import { useNow } from '@/core/utils/use-now'
 import { sessionAgent } from '@/features/sessions/agent'
 import { openSession } from '@/features/sessions/open-session'
 import { useSessionsStore } from '@/features/sessions/store'
-import { AgentBadge, Button, ProfileTag, Text } from '@/ui'
+import { AgentBadge, Button, Pressable, ProfileTag, Text } from '@/ui'
 import { describePermission } from '../describe'
 import { usePermissionsStore } from '../store'
 import {

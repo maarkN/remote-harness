@@ -1,10 +1,9 @@
 import { router } from 'expo-router'
 import { Check, Monitor, Plus } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next'
-import { Pressable } from 'react-native'
 import { computerName, useConnectionStore } from '@/core/connection'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
-import { Sheet, Text } from '@/ui'
+import { Pressable, Sheet, Text } from '@/ui'
 
 /** The paired computers: pick the one to connect to, or add another (the pairing screen). */
 export function ComputerSwitcherSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {

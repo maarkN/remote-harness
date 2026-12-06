@@ -2,9 +2,8 @@ import type { SubagentInfo } from '@remote-harness/protocol'
 import { CircleCheck, CircleStop, CircleX, LoaderCircle, type LucideIcon } from 'lucide-react-native'
 import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable } from 'react-native'
 import { makeStyles, space, useTheme } from '@/core/theme'
-import { Text } from '@/ui'
+import { Pressable, Text } from '@/ui'
 import { cardSubagents, SUBAGENT_TEXT_COLORS, type SubagentStatus, subagentStateCounts } from './sort'
 
 const ICONS: Record<SubagentStatus, LucideIcon> = {
