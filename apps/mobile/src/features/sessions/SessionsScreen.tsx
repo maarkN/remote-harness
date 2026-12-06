@@ -68,6 +68,7 @@ import { SessionActionsSheet } from './components/SessionActionsSheet'
 import { SessionFilterChips } from './components/SessionFilterChips'
 import { SessionFiltersSheet } from './components/SessionFiltersSheet'
 import { SessionListItem, type SwipeKey } from './components/SessionListItem'
+import { SessionListNativeHeader } from './components/SessionListNativeHeader'
 import { SessionSearch } from './components/SessionSearch'
 import { closeOpenRow } from './components/SwipeableRow'
 import { UnreachableEmptyState } from './components/UnreachableEmptyState'
@@ -99,6 +100,11 @@ type Props = {
   interactive?: boolean
   /** Compact width only: floating action button over the list instead of the header's icon. */
   fab?: boolean
+  /**
+   * iPhone (#652): the stack's large-title header, the search in the bottom toolbar and New session
+   * next to it (`SessionListNativeHeader`) instead of the drawn title row and collapsing header.
+   */
+  nativeHeader?: boolean
 }
 
 /** The search applies once typing pauses this long, so a long list is not filtered on every key. */
@@ -112,6 +118,7 @@ export function SessionsScreen({
   selectedSessionId = null,
   interactive = false,
   fab = false,
+  nativeHeader = false,
 }: Props) {
   const { t } = useTranslation()
   const { colors } = useTheme()
@@ -147,11 +154,15 @@ export function SessionsScreen({
   )
   const listRef = useRef<FlashListRef<ListRow>>(null)
 
-  // A new filter is a new list: start from the top.
+  // A new filter is a new list: start from the top. Under the native header (#652) the top is above
+  // offset 0 (the content inset follows the large title), so the list keeps its place there.
+  const toTop = () => {
+    if (!nativeHeader) listRef.current?.scrollToOffset({ offset: 0, animated: false })
+  }
   const changeFilter = (patch: Partial<SessionFilter>) => {
     if (patch.query !== undefined) setQuery(patch.query)
     setFilter((current) => ({ ...current, ...patch }))
-    listRef.current?.scrollToOffset({ offset: 0, animated: false })
+    toTop()
   }
   // biome-ignore lint/correctness/useExhaustiveDependencies: applies the paused search only; `changeFilter` reads the latest state.
   useEffect(() => {
@@ -161,7 +172,7 @@ export function SessionsScreen({
     changeFilter({ state: filter.state === state ? 'all' : state })
   const changeSort = () => {
     void setSessionSort(sort === 'recent' ? 'state' : 'recent')
-    listRef.current?.scrollToOffset({ offset: 0, animated: false })
+    toTop()
   }
 
   // Collapsing header (compact width only): the title row, machine line, chips and search give way,
@@ -171,7 +182,8 @@ export function SessionsScreen({
   // fill the screen and leave no list to scroll), so the header no longer collapses.
   const widthClass = useWidthClass()
   const compact = widthClass === 'compact'
-  const headerInList = useLargeText()
+  // With the native header (#652) everything above the list scrolls in it, under the large title.
+  const headerInList = useLargeText() || nativeHeader
   // Recycled rows kept the layout of the previous text size when it changed with the app open: a new
   // size draws a new list.
   const { fontScale } = useWindowDimensions()
@@ -441,7 +453,7 @@ export function SessionsScreen({
         onLayout={onFullHeaderLayout}
         pointerEvents={collapsible && headerCollapsed ? 'none' : 'auto'}
       >
-        {compact ? (
+        {compact && !nativeHeader ? (
           <View style={styles.titleRow}>
             <View
               style={styles.titleGroup}
@@ -475,7 +487,9 @@ export function SessionsScreen({
             onChangeSort={changeSort}
           />
         </ScrollView>
-        <SessionSearch value={query} onChange={setQuery} focusable={!collapsible || !headerCollapsed} />
+        {nativeHeader ? null : (
+          <SessionSearch value={query} onChange={setQuery} focusable={!collapsible || !headerCollapsed} />
+        )}
       </Animated.View>
       {collapsible ? (
         <Animated.View
@@ -516,17 +530,27 @@ export function SessionsScreen({
     </View>
   )
 
-  return (
-    // On compact width the list draws its own title row (the stack header is hidden): it keeps the top inset.
-    <Screen edges={compact ? ['top', 'bottom'] : ['bottom']}>
+  const banners = (
+    <>
       <ConnectionBanner />
       <DemoBanner />
       <DaemonUpdateBanner />
+    </>
+  )
+  const unreachableNotice =
+    unreachableState === 'compact' && lastFetchedAt ? (
+      <UnreachableNotice lastFetchedAt={lastFetchedAt} />
+    ) : null
+
+  return (
+    // On compact width the list draws its own title row (the stack header is hidden): it keeps the top
+    // inset. The native header (#652) keeps the list as the screen's first view, so the large title
+    // follows its scroll: the banners scroll with it.
+    <Screen edges={compact && !nativeHeader ? ['top', 'bottom'] : ['bottom']}>
+      {nativeHeader ? null : banners}
       {headerInList ? null : header}
       {headerInList ? null : waitingStrip}
-      {unreachableState === 'compact' && lastFetchedAt ? (
-        <UnreachableNotice lastFetchedAt={lastFetchedAt} />
-      ) : null}
+      {nativeHeader ? null : unreachableNotice}
       <AnimatedFlashList<ListRow>
         key={fontScale}
         ref={listRef}
@@ -541,11 +565,14 @@ export function SessionsScreen({
         onScroll={scrollHandler}
         scrollEventThrottle={16}
         renderItem={renderItem}
+        contentInsetAdjustmentBehavior={nativeHeader ? 'automatic' : undefined}
         ListHeaderComponent={
           headerInList ? (
             <>
+              {nativeHeader ? banners : null}
               {header}
               {waitingStrip}
+              {nativeHeader ? unreachableNotice : null}
             </>
           ) : undefined
         }
@@ -620,6 +647,13 @@ export function SessionsScreen({
           subagents={subagentsOf ?? []}
           visible
           onClose={() => setSubagentsFor(null)}
+        />
+      ) : null}
+      {nativeHeader ? (
+        <SessionListNativeHeader
+          onQuery={setQuery}
+          filtering={isFiltering(filter)}
+          onFilters={() => setFiltersSheetOpen(true)}
         />
       ) : null}
       <SessionFiltersSheet

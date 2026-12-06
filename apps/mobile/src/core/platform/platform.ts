@@ -26,3 +26,9 @@ export function keyboardOffset(parentWindowY: number | null): number {
     ? Math.round(parentWindowY)
     : DEFAULT_KEYBOARD_OFFSET
 }
+
+/** The major version of the OS from `Platform.Version` (`'26.1'` on iOS, an API level on Android). */
+export function majorVersion(version: string | number): number {
+  const major = typeof version === 'number' ? Math.trunc(version) : Number.parseInt(version, 10)
+  return Number.isFinite(major) ? major : 0
+}
