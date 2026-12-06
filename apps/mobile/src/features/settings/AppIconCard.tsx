@@ -1,7 +1,7 @@
 import { Check, ChevronRight } from 'lucide-react-native'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Image, type ImageSourcePropType, Pressable, StyleSheet } from 'react-native'
+import { Image, type ImageSourcePropType, Pressable, StyleSheet, View } from 'react-native'
 import { makeStyles, radius, resolveThemeName, space, useTheme, useThemeStore } from '@/core/theme'
 import { Card, Sheet, Text } from '@/ui'
 import type { AppIconPreference } from './app-icon'
@@ -63,20 +63,30 @@ function AppIconPickerSheet({ visible, onClose }: { visible: boolean; onClose: (
 function AppIconOptionRow({ row, onPress }: { row: AppIconRow; onPress: () => void }) {
   const { colors } = useTheme()
   const styles = useStyles()
+  const { t } = useTranslation()
   const resolvedTheme = useThemeStore((s) => resolveThemeName(s.preference, s.system))
-  const preview = PREVIEWS[appIconPreviewKey(row.choice, resolvedTheme)]
+  const followsSystem = useThemeStore((s) => s.preference === 'system')
+  const preview = PREVIEWS[appIconPreviewKey(row.choice, resolvedTheme, followsSystem)]
+  // Match theme follows only the theme picked in Appearance, never the phone's light/dark (#665).
+  const hint = row.choice === 'matchTheme' ? t('settings.appIcon.matchThemeHint') : null
   return (
     <Pressable
       accessibilityRole="radio"
       accessibilityState={{ selected: row.selected }}
       accessibilityLabel={row.label}
+      {...(hint ? { accessibilityHint: hint } : {})}
       onPress={onPress}
       style={({ pressed }) => [styles.optionRow, pressed && layout.pressed]}
     >
       <Image source={preview} style={styles.swatch} />
-      <Text weight={row.selected ? 'bold' : 'regular'} style={layout.flex}>
-        {row.label}
-      </Text>
+      <View style={layout.flex}>
+        <Text weight={row.selected ? 'bold' : 'regular'}>{row.label}</Text>
+        {hint ? (
+          <Text size="sm" color="textMuted">
+            {hint}
+          </Text>
+        ) : null}
+      </View>
       {row.selected ? <Check size={18} color={colors.accentText} /> : null}
     </Pressable>
   )

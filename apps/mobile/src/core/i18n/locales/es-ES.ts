@@ -1390,6 +1390,7 @@ const esES = {
       title: 'Icono de la app',
       row: 'Icono de la app · {{icon}}',
       matchTheme: 'Seguir el tema',
+      matchThemeHint: 'Sigue el tema elegido en Apariencia; con Sistema mantiene el icono original.',
       original: 'Original',
     },
     profiles: 'Perfiles',

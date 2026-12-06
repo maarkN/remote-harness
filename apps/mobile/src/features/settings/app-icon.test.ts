@@ -6,6 +6,7 @@ describe('iconToApply', () => {
     restored: true,
     preference: 'matchTheme',
     resolvedTheme: 'dark',
+    followsSystem: false,
     current: 'Light',
     requested: undefined,
   }
@@ -29,6 +30,14 @@ describe('iconToApply', () => {
     expect(iconToApply({ ...base, preference: 'mocha' })).toBe('Mocha')
   })
 
+  test('the phone switching light/dark never changes the icon with the System theme (#665)', () => {
+    const system = { ...base, followsSystem: true, current: null }
+    expect(iconToApply({ ...system, resolvedTheme: 'dark' })).toBeUndefined()
+    expect(iconToApply({ ...system, resolvedTheme: 'light' })).toBeUndefined()
+    // An alternate icon left from before goes back to the original once.
+    expect(iconToApply({ ...system, current: 'Light' })).toBeNull()
+  })
+
   test('never asks twice for the same icon in one launch', () => {
     expect(iconToApply({ ...base, requested: 'Dark' })).toBeUndefined()
     expect(iconToApply({ ...base, preference: 'original', requested: null })).toBeUndefined()
@@ -45,6 +54,12 @@ describe('resolveAppIconName', () => {
   test('matchTheme resolves to the current theme', () => {
     expect(resolveAppIconName('matchTheme', 'mocha')).toBe('Mocha')
     expect(resolveAppIconName('matchTheme', 'latte')).toBe('Latte')
+  })
+
+  test('matchTheme with the System theme keeps the original icon (#665)', () => {
+    expect(resolveAppIconName('matchTheme', 'dark', true)).toBeNull()
+    expect(resolveAppIconName('matchTheme', 'light', true)).toBeNull()
+    expect(resolveAppIconName('dracula', 'light', true)).toBe('Dracula')
   })
 
   test('a specific theme choice ignores the current theme', () => {
