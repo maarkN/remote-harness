@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest'
 import { createI18n } from '@/core/i18n/create'
 import {
   cleanScheduleTitle,
+  dayOfUtc,
   describeRun,
   describeTarget,
   describeWhen,
@@ -14,8 +15,13 @@ import {
   onceAt,
   parseDate,
   parseTime,
+  pickedDate,
+  pickedTime,
+  pickerValue,
   sortSchedules,
   toggleDay,
+  tomorrow,
+  utcDay,
 } from './logic'
 
 const { t } = createI18n('en-US')
@@ -58,15 +64,47 @@ describe('time and date fields', () => {
   })
 })
 
+describe('date and time pickers', () => {
+  test('tomorrow is the next day on the phone clock, across a month end', () => {
+    expect(tomorrow(local(2026, 11, 30, 23, 59))).toBe('2026-12-01')
+    expect(tomorrow(local(2026, 12, 31, 8))).toBe('2027-01-01')
+  })
+
+  test('pickerValue shows the form date and time, today and 09:00 when missing', () => {
+    expect(pickerValue('2026-11-02', '14:30')).toEqual(local(2026, 11, 2, 14, 30))
+    expect(pickerValue('', '', local(2026, 11, 5, 18))).toEqual(local(2026, 11, 5, 9, 0))
+  })
+
+  test('a picked instant gives back the form fields', () => {
+    const at = local(2026, 3, 9, 7, 5)
+    expect(pickedDate(at)).toBe('2026-03-09')
+    expect(pickedTime(at)).toBe('07:05')
+  })
+
+  test("Android's UTC-midnight days round-trip whatever the phone's offset", () => {
+    const day = utcDay('2026-11-02')
+    expect(day?.toISOString()).toBe('2026-11-02T00:00:00.000Z')
+    expect(dayOfUtc(day ?? new Date(0))).toBe('2026-11-02')
+    expect(dayOfUtc(new Date(Date.UTC(2026, 0, 31)))).toBe('2026-01-31')
+    expect(utcDay('nope')).toBeNull()
+  })
+})
+
 describe('the editor form', () => {
-  test('a new form repeats on workdays at 09:00; a preset target is kept', () => {
-    const form = emptyForm({ target: { kind: 'session', sessionId: 'a' } })
+  test('a new form repeats on workdays at 09:00, once dated tomorrow; a preset target is kept', () => {
+    const form = emptyForm({ target: { kind: 'session', sessionId: 'a' } }, local(2026, 11, 1, 10))
     expect(form).toMatchObject({ repeat: true, time: '09:00', days: [1, 2, 3, 4, 5], enabled: true })
+    expect(form.date).toBe('2026-11-02')
     expect(form.target).toEqual({ kind: 'session', sessionId: 'a' })
   })
 
   test('formFrom reads a repeat and a once schedule', () => {
-    expect(formFrom(schedule())).toMatchObject({ repeat: true, time: '09:00', days: [1, 2, 3, 4, 5] })
+    expect(formFrom(schedule(), local(2026, 11, 1, 10))).toMatchObject({
+      repeat: true,
+      time: '09:00',
+      days: [1, 2, 3, 4, 5],
+      date: '2026-11-02',
+    })
     const once = schedule({ when: { kind: 'once', at: local(2026, 11, 2, 14, 30).toISOString() } })
     expect(formFrom(once)).toMatchObject({ repeat: false, date: '2026-11-02', time: '14:30' })
   })

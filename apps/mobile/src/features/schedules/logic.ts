@@ -58,6 +58,50 @@ export function localDateTime(iso: string): { date: string; time: string } | nul
   }
 }
 
+/** The day after `now`, `YYYY-MM-DD` on this phone's clock: where a once schedule's date starts. */
+export function tomorrow(now: Date = new Date()): string {
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+  return `${next.getFullYear()}-${pad(next.getMonth() + 1)}-${pad(next.getDate())}`
+}
+
+/**
+ * What the date and time pickers show (#657): the form's date (today when it has none) at its time
+ * (09:00 when it has none), on this phone's clock.
+ */
+export function pickerValue(date: string, time: string, now: Date = new Date()): Date {
+  const day = parseDate(date)
+  const clock = parseTime(time) ?? '09:00'
+  const [y, m, d] = day ? day.split('-').map(Number) : [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+  const [hours, minutes] = clock.split(':').map(Number)
+  return new Date(y ?? 0, (m ?? 1) - 1, d ?? 1, hours ?? 0, minutes ?? 0, 0, 0)
+}
+
+/** The `YYYY-MM-DD` a picker chose, on this phone's clock. */
+export function pickedDate(at: Date): string {
+  return `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`
+}
+
+/** The `HH:MM` a picker chose, on this phone's clock. */
+export function pickedTime(at: Date): string {
+  return `${pad(at.getHours())}:${pad(at.getMinutes())}`
+}
+
+/**
+ * A calendar day as UTC midnight, the form Android's Material date picker takes and returns: reading
+ * it with the phone's clock would give the day before west of Greenwich.
+ */
+export function utcDay(date: string): Date | null {
+  const day = parseDate(date)
+  if (!day) return null
+  const [y, m, d] = day.split('-').map(Number)
+  return new Date(Date.UTC(y ?? 0, (m ?? 1) - 1, d ?? 1))
+}
+
+/** The `YYYY-MM-DD` of a day Android's date picker returned (UTC midnight). */
+export function dayOfUtc(at: Date): string {
+  return `${at.getUTCFullYear()}-${pad(at.getUTCMonth() + 1)}-${pad(at.getUTCDate())}`
+}
+
 export function cleanScheduleTitle(input: string): string {
   return input.replace(/\s+/g, ' ').trim().slice(0, SCHEDULE_TITLE_MAX).trim()
 }
@@ -79,7 +123,10 @@ export type ScheduleForm = {
 
 export type ScheduleFormError = 'title' | 'prompt' | 'promptTooLong' | 'target' | 'time' | 'date' | 'past'
 
-export function emptyForm(preset: { target?: ScheduleTarget | null } = {}): ScheduleForm {
+export function emptyForm(
+  preset: { target?: ScheduleTarget | null } = {},
+  now: Date = new Date(),
+): ScheduleForm {
   return {
     title: '',
     prompt: '',
@@ -87,13 +134,13 @@ export function emptyForm(preset: { target?: ScheduleTarget | null } = {}): Sche
     repeat: true,
     time: '09:00',
     days: [...WORKDAYS],
-    date: '',
+    date: tomorrow(now),
     enabled: true,
   }
 }
 
-/** The editor's fields for an existing schedule. */
-export function formFrom(schedule: Schedule): ScheduleForm {
+/** The editor's fields for an existing schedule; a repeat one gets tomorrow if switched to once. */
+export function formFrom(schedule: Schedule, now: Date = new Date()): ScheduleForm {
   const when = schedule.when
   const once = when.kind === 'once' ? localDateTime(when.at) : null
   return {
@@ -103,7 +150,7 @@ export function formFrom(schedule: Schedule): ScheduleForm {
     repeat: when.kind === 'repeat',
     time: when.kind === 'repeat' ? when.time : (once?.time ?? '09:00'),
     days: when.kind === 'repeat' ? [...when.days] : [...WORKDAYS],
-    date: once?.date ?? '',
+    date: once?.date ?? tomorrow(now),
     enabled: schedule.enabled,
   }
 }
