@@ -1,11 +1,11 @@
-import type { AccountLimits, LivePalette, PermissionRequestInfo, Session } from '@remote-harness/protocol'
+import type { AccountLimits, PermissionRequestInfo, Session } from '@remote-harness/protocol'
 import { runOnShortLivedClient } from '@/core/connection/short-lived'
 import { i18n } from '@/core/i18n'
 import { resolveMachineName } from '@/core/i18n/machine'
 import type { Computer } from '@/core/storage/computer'
 import { credentialsStorage } from '@/core/storage/credentials'
 import { currentTheme } from '@/core/theme'
-import { livePalette } from '../live-status/logic'
+import { type LivePalettes, livePalettes } from '../live-status/logic'
 import { pruneNotificationContext, saveNotificationContext } from '../push/context-store'
 import { respondInBackground } from '../push/respond-in-background'
 import { buildWidgetSnapshot, markAnswering, pairSnapshot, type WidgetSnapshot, widgetLabels } from './logic'
@@ -26,20 +26,22 @@ export function snapshotOf(
   },
   options: {
     /** Background tasks keep the theme of the last snapshot (the saved preference is not read there). */
-    palette?: LivePalette
+    palettes?: Partial<LivePalettes> & Pick<LivePalettes, 'palette'>
     previous?: WidgetSnapshot | null
   } = {},
 ): WidgetSnapshot {
-  const palette = options.palette ?? livePalette(currentTheme())
+  const current = options.palettes ?? livePalettes(currentTheme())
+  const { palette, paletteLight } = current
   const labels = widgetLabels(i18n.t)
   const now = Date.now()
-  if (!computer) return pairSnapshot(labels, palette, now)
+  if (!computer) return pairSnapshot(labels, palette, now, paletteLight)
   return buildWidgetSnapshot({
     ...data,
     daemonId: computer.daemonId,
     computer: resolveMachineName(computer.alias, data.host ?? computer.name) ?? '',
     labels,
     palette,
+    ...(paletteLight ? { paletteLight } : {}),
     now,
     previous: options.previous ?? null,
   })
@@ -89,7 +91,14 @@ export async function refreshWidgetsInBackground(daemonId?: string): Promise<boo
     computers.map((c) => c.daemonId),
   )
   const snapshot = snapshotOf(computer, fetched.value, {
-    ...(previous ? { palette: previous.palette } : {}),
+    ...(previous
+      ? {
+          palettes: {
+            palette: previous.palette,
+            ...(previous.paletteLight ? { paletteLight: previous.paletteLight } : {}),
+          },
+        }
+      : {}),
     previous,
   })
   const keepLimits = fetched.value.limits.length === 0 && previous?.daemonId === computer.daemonId

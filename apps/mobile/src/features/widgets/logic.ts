@@ -1,4 +1,11 @@
-import type { AccountLimits, LivePalette, PermissionRequestInfo, Session } from '@remote-harness/protocol'
+import {
+  type AccountLimits,
+  type LivePalette,
+  type PermissionRequestInfo,
+  type Session,
+  toolLine,
+  toolTarget,
+} from '@remote-harness/protocol'
 import type { TFunction } from '@/core/i18n/create'
 import { liveAction, liveActionTarget } from '@/features/live-status/logic'
 
@@ -25,6 +32,10 @@ export type WidgetRequest = {
   tool: string
   /** "Bash asks for permission". */
   text: string
+  /** The title of the session that asks (#664), empty when it has none. */
+  session: string
+  /** The tool with its short target from the protocol's fixed table: "Bash · pnpm test". */
+  line: string
 }
 
 export type WidgetLimit = { percent: number; resetsAt: number }
@@ -63,7 +74,10 @@ export type WidgetSnapshot = {
   /** Epoch ms the snapshot was built. */
   updatedAt: number
   labels: WidgetLabels
+  /** Colors for the dark system appearance. */
   palette: LivePalette
+  /** Colors for the light system appearance (#664); absent from older snapshots (the widget uses light). */
+  paletteLight?: LivePalette
   /** Opens the session list. */
   listLink: string
 }
@@ -131,6 +145,7 @@ export type WidgetInput = {
   computer: string
   labels: WidgetLabels
   palette: LivePalette
+  paletteLight?: LivePalette
   now: number
   /** The last snapshot: a session still in the same state keeps the time it entered it. */
   previous?: WidgetSnapshot | null
@@ -191,6 +206,7 @@ export function buildWidgetSnapshot(input: WidgetInput): WidgetSnapshot {
       }),
     )
   const oldest = pending.find((p) => !p.interaction && !p.terminal) ?? null
+  const asking = oldest ? live.find((s) => s.id === oldest.sessionId) : undefined
   return {
     kind: 'computer',
     daemonId,
@@ -204,6 +220,8 @@ export function buildWidgetSnapshot(input: WidgetInput): WidgetSnapshot {
           sessionId: oldest.sessionId,
           tool: oldest.tool,
           text: input.labels.request.replace('{tool}', oldest.tool),
+          session: asking?.title ?? '',
+          line: toolLine(oldest.tool, toolTarget(oldest.tool, oldest.input)),
         }
       : null,
     answering: null,
@@ -214,6 +232,7 @@ export function buildWidgetSnapshot(input: WidgetInput): WidgetSnapshot {
     updatedAt: now,
     labels: input.labels,
     palette: input.palette,
+    ...(input.paletteLight ? { paletteLight: input.paletteLight } : {}),
     listLink: SCHEME,
   }
 }
@@ -225,7 +244,12 @@ export function snapshotKey(snapshot: WidgetSnapshot): string {
 }
 
 /** The snapshot without a paired computer: the widgets invite to open the app. */
-export function pairSnapshot(labels: WidgetLabels, palette: LivePalette, now: number): WidgetSnapshot {
+export function pairSnapshot(
+  labels: WidgetLabels,
+  palette: LivePalette,
+  now: number,
+  paletteLight?: LivePalette,
+): WidgetSnapshot {
   return {
     kind: 'pair',
     daemonId: null,
@@ -239,6 +263,7 @@ export function pairSnapshot(labels: WidgetLabels, palette: LivePalette, now: nu
     updatedAt: now,
     labels,
     palette,
+    ...(paletteLight ? { paletteLight } : {}),
     listLink: SCHEME,
   }
 }

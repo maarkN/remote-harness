@@ -659,7 +659,8 @@ const enUS = {
   widgets: {
     /** Widget gallery (iOS) and widget picker (Android). */
     galleryName: 'Sessions',
-    galleryDescription: 'Sessions waiting for you, sessions working and your usage limits.',
+    galleryDescription:
+      'See which sessions wait for you or work, answer permissions and check your usage limits.',
     smallName: 'Sessions (small)',
     mediumName: 'Sessions (medium)',
     waiting: 'waiting',

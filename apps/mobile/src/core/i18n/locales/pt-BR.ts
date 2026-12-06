@@ -660,7 +660,8 @@ const ptBR = {
   },
   widgets: {
     galleryName: 'Sessões',
-    galleryDescription: 'Sessões esperando você, sessões trabalhando e seus limites de uso.',
+    galleryDescription:
+      'Veja as sessões que esperam por você ou trabalham, responda permissões e confira seus limites de uso.',
     smallName: 'Sessões (pequeno)',
     mediumName: 'Sessões (médio)',
     waiting: 'esperando',
