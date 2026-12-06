@@ -1,14 +1,14 @@
 import * as Haptics from 'expo-haptics'
 import type { ReactNode } from 'react'
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native'
-import { type ColorName, radius, space, type ThemeColors, useTheme } from '@/core/theme'
+import { type ColorName, radius, space, type TextColorName, type ThemeColors, useTheme } from '@/core/theme'
 import { Text } from './Text'
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'success' | 'ghost'
 
 type Paint = ColorName | 'transparent'
 
-const VARIANTS: Record<Variant, { bg: Paint; border: Paint; text: ColorName }> = {
+const VARIANTS: Record<Variant, { bg: Paint; border: Paint; text: TextColorName }> = {
   primary: { bg: 'accent', border: 'accent', text: 'accentInk' },
   secondary: { bg: 'surfaceRaised', border: 'borderStrong', text: 'text' },
   danger: { bg: 'dangerSoft', border: 'danger', text: 'danger' },

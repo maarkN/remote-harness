@@ -1,4 +1,5 @@
 export * from './agents'
+export * from './contrast'
 export * from './palettes'
 export * from './resolve'
 export * from './store'

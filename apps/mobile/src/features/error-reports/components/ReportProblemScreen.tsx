@@ -151,7 +151,7 @@ export function ReportProblemScreen() {
           value={description}
           onChangeText={setDescription}
           placeholder={t('errorReports.problem.placeholder')}
-          placeholderTextColor={colors.textDim}
+          placeholderTextColor={colors.textMuted}
           multiline
           maxLength={1000}
           style={styles.input}

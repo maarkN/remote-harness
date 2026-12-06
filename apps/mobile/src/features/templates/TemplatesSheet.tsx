@@ -121,7 +121,7 @@ export function TemplatesSheet({
                   </Pressable>
                 )}
                 ListEmptyComponent={
-                  <Text size="sm" color="textDim" style={styles.emptyHint}>
+                  <Text size="sm" color="textMuted" style={styles.emptyHint}>
                     {t('templates.emptyHint')}
                   </Text>
                 }
@@ -169,7 +169,7 @@ export function TemplatesSheet({
                       onChangeText={(value) =>
                         setMode({ ...mode, values: { ...mode.values, [name]: value } })
                       }
-                      placeholderTextColor={colors.textDim}
+                      placeholderTextColor={colors.textMuted}
                       autoCapitalize="none"
                       autoCorrect={false}
                       accessibilityLabel={name}

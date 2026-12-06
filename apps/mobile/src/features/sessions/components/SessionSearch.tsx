@@ -35,7 +35,7 @@ export function SessionSearch({
         value={value}
         onChangeText={onChange}
         placeholder={t('sessions.searchPlaceholder')}
-        placeholderTextColor={colors.textDim}
+        placeholderTextColor={colors.textMuted}
         autoCapitalize="none"
         autoCorrect={false}
         returnKeyType="search"

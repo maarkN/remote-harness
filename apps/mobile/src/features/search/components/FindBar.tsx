@@ -47,7 +47,7 @@ export function FindBar({ value, onChange, query, state, onOlder, onNewer, onClo
           value={value}
           onChangeText={onChange}
           placeholder={t('find.placeholder')}
-          placeholderTextColor={colors.textDim}
+          placeholderTextColor={colors.textMuted}
           autoFocus={autoFocus}
           autoCapitalize="none"
           autoCorrect={false}

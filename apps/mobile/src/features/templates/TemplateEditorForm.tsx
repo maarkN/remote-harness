@@ -63,7 +63,7 @@ export function TemplateEditorForm({
         value={title}
         onChangeText={setTitle}
         placeholder={t('templates.titlePlaceholder')}
-        placeholderTextColor={colors.textDim}
+        placeholderTextColor={colors.textMuted}
         maxLength={MAX_TEMPLATE_TITLE}
         returnKeyType="done"
         accessibilityLabel={t('templates.titleLabel')}
@@ -76,12 +76,12 @@ export function TemplateEditorForm({
         value={text}
         onChangeText={setText}
         placeholder={t('templates.textPlaceholder')}
-        placeholderTextColor={colors.textDim}
+        placeholderTextColor={colors.textMuted}
         multiline
         accessibilityLabel={t('templates.textLabel')}
         style={[styles.input, styles.multiline]}
       />
-      <Text size="xs" color={tooLong ? 'danger' : 'textDim'}>
+      <Text size="xs" color={tooLong ? 'danger' : 'textMuted'}>
         {tooLong ? t('templates.tooLong', { max: MAX_TEMPLATE_CHARS }) : t('templates.placeholdersHint')}
       </Text>
       <View style={styles.actions}>

@@ -32,7 +32,7 @@ import {
   useIsConnected,
 } from '@/core/connection'
 import { keyboardBehavior } from '@/core/platform/platform'
-import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { fontSize, fonts, makeStyles, radius, readableTextColor, space, useTheme } from '@/core/theme'
 import { AGENT_NAMES } from '@/core/theme/agents'
 import { relativeTime, shortPath } from '@/core/utils/time'
 import { useDebounced } from '@/core/utils/use-debounced'
@@ -306,7 +306,10 @@ export function NewSessionScreen() {
                         <Text
                           weight="medium"
                           numberOfLines={1}
-                          style={[styles.shrink, { color: p.color || colors.text }]}
+                          style={[
+                            styles.shrink,
+                            { color: readableTextColor(p.color, colors, false) ?? colors.text },
+                          ]}
                         >
                           {p.name}
                         </Text>
@@ -316,7 +319,7 @@ export function NewSessionScreen() {
                         {profileDetail(p)}
                       </Text>
                     </View>
-                    <Text color={selected ? 'accentText' : 'textDim'}>{selected ? '●' : '○'}</Text>
+                    <Text color={selected ? 'accentText' : 'textMuted'}>{selected ? '●' : '○'}</Text>
                   </Pressable>
                 )
               })}
@@ -350,7 +353,7 @@ export function NewSessionScreen() {
                 onFocus={() => setFocused(true)}
                 onBlur={() => setFocused(false)}
                 placeholder={t('newSession.placeholder')}
-                placeholderTextColor={colors.textDim}
+                placeholderTextColor={colors.textMuted}
                 autoCapitalize="none"
                 autoCorrect={false}
                 returnKeyType="done"
@@ -406,7 +409,7 @@ export function NewSessionScreen() {
               value={name}
               onChangeText={setName}
               placeholder={t('newSession.namePlaceholder')}
-              placeholderTextColor={colors.textDim}
+              placeholderTextColor={colors.textMuted}
               maxLength={SESSION_NAME_MAX}
               returnKeyType="done"
               accessibilityLabel={t('newSession.name')}
@@ -434,12 +437,12 @@ export function NewSessionScreen() {
                   value={firstPrompt}
                   onChangeText={setFirstPrompt}
                   placeholder={t('newSession.firstPromptPlaceholder')}
-                  placeholderTextColor={colors.textDim}
+                  placeholderTextColor={colors.textMuted}
                   multiline
                   accessibilityLabel={t('newSession.firstPrompt')}
                   style={[styles.input, styles.multiline]}
                 />
-                <Text size="xs" color="textDim">
+                <Text size="xs" color="textMuted">
                   {t('newSession.firstPromptHint')}
                 </Text>
                 <View style={styles.templateRow}>
@@ -488,7 +491,7 @@ export function NewSessionScreen() {
                       </Text>
                     ) : null}
                   </View>
-                  <Text size="xs" color="textDim">
+                  <Text size="xs" color="textMuted">
                     {relativeTime(p.lastUsedAt, t)}
                   </Text>
                 </Pressable>
@@ -507,7 +510,7 @@ export function NewSessionScreen() {
               </Pressable>
             ) : null}
             {projects.data?.length === 0 ? (
-              <Text size="sm" color="textDim">
+              <Text size="sm" color="textMuted">
                 {t('newSession.noRecent')}
               </Text>
             ) : null}
@@ -516,7 +519,7 @@ export function NewSessionScreen() {
               <View style={[styles.option, styles.section]}>
                 <View style={styles.flex}>
                   <Text size="sm">{t('newSession.worktree')}</Text>
-                  <Text size="xs" color="textDim">
+                  <Text size="xs" color="textMuted">
                     {t('newSession.worktreeHint')}
                   </Text>
                   {carryOver.items.length > 0 ? (
@@ -525,7 +528,7 @@ export function NewSessionScreen() {
                     </Text>
                   ) : null}
                   {carryOver.hint ? (
-                    <Text size="xs" color="textDim">
+                    <Text size="xs" color="textMuted">
                       {carryOver.hint}
                     </Text>
                   ) : null}

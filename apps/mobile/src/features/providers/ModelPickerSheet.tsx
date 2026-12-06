@@ -72,13 +72,13 @@ export function ModelPickerSheet({
           value={query}
           onChangeText={setQuery}
           placeholder={t('modelPicker.search')}
-          placeholderTextColor={colors.textDim}
+          placeholderTextColor={colors.textMuted}
           accessibilityLabel={t('modelPicker.search')}
           autoCapitalize="none"
           autoCorrect={false}
           style={styles.input}
         />
-        <Text size="xs" color="textDim">
+        <Text size="xs" color="textMuted">
           {t('modelPicker.pricesHint')}
         </Text>
         {models.isPending ? (
@@ -105,7 +105,7 @@ export function ModelPickerSheet({
             contentContainerStyle={styles.content}
             keyboardShouldPersistTaps="handled"
             ListEmptyComponent={
-              <Text size="sm" color="textDim" style={styles.centerText}>
+              <Text size="sm" color="textMuted" style={styles.centerText}>
                 {t('modelPicker.empty')}
               </Text>
             }

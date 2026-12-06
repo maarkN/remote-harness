@@ -83,7 +83,7 @@ export function NameDeviceScreen() {
               returnKeyType="done"
               onSubmitEditing={save}
               selectTextOnFocus
-              placeholderTextColor={colors.textDim}
+              placeholderTextColor={colors.textMuted}
               style={styles.input}
             />
           </View>

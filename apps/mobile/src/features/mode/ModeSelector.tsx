@@ -99,7 +99,7 @@ export function ModeSelector({
                 {m === mode ? '● ' : '○ '}
                 {t(`mode.labels.${m}`)}
               </Text>
-              <Text size="xs" color="textDim">
+              <Text size="xs" color="textMuted">
                 {t(`mode.hints.${m}`)}
               </Text>
             </Pressable>
@@ -199,7 +199,7 @@ export function CodexPermissionsChip({
                 {preset === current ? '● ' : '○ '}
                 {t(`mode.codex.labels.${codexPresetKey(preset)}`)}
               </Text>
-              <Text size="xs" color="textDim">
+              <Text size="xs" color="textMuted">
                 {t(`mode.codex.hints.${codexPresetKey(preset)}`)}
               </Text>
             </Pressable>

@@ -12,7 +12,7 @@ export function KeyboardHints({ hints }: { hints: KeyboardHint[] }) {
           <Text size="xs" weight="bold" color="textMuted">
             {hint.keys}
           </Text>
-          <Text size="xs" color="textDim">
+          <Text size="xs" color="textMuted">
             {hint.label}
           </Text>
         </View>

@@ -122,7 +122,7 @@ export function MachineCard() {
             autoFocus
             autoCorrect={false}
             placeholder={hello?.host ?? ''}
-            placeholderTextColor={colors.textDim}
+            placeholderTextColor={colors.textMuted}
             style={styles.input}
           />
           <View style={layout.actions}>

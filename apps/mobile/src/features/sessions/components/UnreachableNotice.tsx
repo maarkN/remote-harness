@@ -14,7 +14,7 @@ export function UnreachableNotice({ lastFetchedAt }: { lastFetchedAt: string }) 
   const client = useDaemonClient()
   return (
     <View style={styles.base}>
-      <Text size="xs" color="textDim" style={styles.text}>
+      <Text size="xs" color="textMuted" style={styles.text}>
         {t('sessions.offlineList', { time: relativeTime(lastFetchedAt, t) })}
       </Text>
       <Button

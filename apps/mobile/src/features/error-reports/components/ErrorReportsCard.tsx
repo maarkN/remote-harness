@@ -31,7 +31,7 @@ export function ErrorReportsCard() {
             {t('errorReports.unavailable')}
           </Text>
         )}
-        <Text size="xs" color="textDim">
+        <Text size="xs" color="textMuted">
           {t('errorReports.recorded', { count })}
         </Text>
         <ShakeSwitch />

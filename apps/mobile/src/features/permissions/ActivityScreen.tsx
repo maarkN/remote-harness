@@ -80,7 +80,7 @@ export function ActivityScreen() {
                       {[...where, relativeTime(entry.at, t)].join(' · ')}
                     </Text>
                     {label === 'allowAlways' && entry.rule ? (
-                      <Text size="xs" color="textDim" numberOfLines={1}>
+                      <Text size="xs" color="textMuted" numberOfLines={1}>
                         {entry.rule}
                       </Text>
                     ) : null}

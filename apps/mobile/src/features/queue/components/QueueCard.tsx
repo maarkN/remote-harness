@@ -63,7 +63,7 @@ export function QueueCard({ sessionId }: { sessionId: string }) {
           {/* Remove sits apart from Send now, on its own line, so a mis-tap cannot turn a tap on
               Send now into Remove (#324) — the two buttons never share an edge. */}
           <View style={styles.rowTop}>
-            <Text size="xs" color="textDim" style={styles.index}>
+            <Text size="xs" color="textMuted" style={styles.index}>
               {index + 1}
             </Text>
             <View style={styles.text}>
@@ -71,7 +71,7 @@ export function QueueCard({ sessionId }: { sessionId: string }) {
                 {item.text || t('queue.withPhotos', { count: item.attachmentIds.length })}
               </Text>
               {item.text && item.attachmentIds.length > 0 ? (
-                <Text size="xs" color="textDim">
+                <Text size="xs" color="textMuted">
                   {t('queue.withPhotos', { count: item.attachmentIds.length })}
                 </Text>
               ) : null}
@@ -161,7 +161,7 @@ function EditSheet({
           autoFocus
           autoCapitalize="none"
           autoCorrect={false}
-          placeholderTextColor={colors.textDim}
+          placeholderTextColor={colors.textMuted}
           style={styles.input}
         />
         <View style={styles.actions}>

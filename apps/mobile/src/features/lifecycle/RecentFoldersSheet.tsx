@@ -46,7 +46,7 @@ export function RecentFoldersSheet({
           value={query}
           onChangeText={setQuery}
           placeholder={t('newSession.recentSheet.search')}
-          placeholderTextColor={colors.textDim}
+          placeholderTextColor={colors.textMuted}
           accessibilityLabel={t('newSession.recentSheet.search')}
           autoCapitalize="none"
           autoCorrect={false}
@@ -87,14 +87,14 @@ export function RecentFoldersSheet({
                     </Text>
                   ) : null}
                 </View>
-                <Text size="xs" color="textDim">
+                <Text size="xs" color="textMuted">
                   {relativeTime(item.lastUsedAt, t)}
                 </Text>
               </Pressable>
             )
           }}
           ListEmptyComponent={
-            <Text size="sm" color="textDim" style={styles.centerText}>
+            <Text size="sm" color="textMuted" style={styles.centerText}>
               {t('newSession.recentSheet.empty')}
             </Text>
           }

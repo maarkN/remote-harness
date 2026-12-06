@@ -74,7 +74,7 @@ export function PromptHistorySheet({
                   onPress={onLoadEarlier}
                 />
               ) : prompts.length > 0 ? (
-                <Text size="xs" color="textDim" style={styles.center}>
+                <Text size="xs" color="textMuted" style={styles.center}>
                   {t('promptHistory.start')}
                 </Text>
               ) : null}

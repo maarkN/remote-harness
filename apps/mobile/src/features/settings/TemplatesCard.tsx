@@ -25,7 +25,7 @@ export function TemplatesCard() {
             {t('settings.templatesHint')}
           </Text>
           {count > 0 ? (
-            <Text size="xs" color="textDim">
+            <Text size="xs" color="textMuted">
               {t('templates.count', { count })}
             </Text>
           ) : null}

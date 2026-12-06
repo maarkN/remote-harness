@@ -156,7 +156,7 @@ function CodeBlock({
       style={style}
     >
       <View style={local.codeHeader}>
-        <Text size="xs" color="textDim">
+        <Text size="xs" color="textMuted">
           {codeLabel(language) ?? ''}
         </Text>
         <CopyButton value={code} label={t('conversation.copy.code')} />

@@ -73,7 +73,7 @@ export function SuggestionList({
         <ActivityIndicator color={colors.accentText} style={styles.pad} />
       ) : null}
       {!suggestions.loading && empty ? (
-        <Text size="xs" color="textDim" style={styles.pad}>
+        <Text size="xs" color="textMuted" style={styles.pad}>
           {emptyText}
         </Text>
       ) : null}
@@ -113,7 +113,7 @@ export function SuggestionList({
           style={{ maxHeight }}
           renderSectionHeader={({ section }) =>
             section.key === 'results' ? null : (
-              <Text size="xs" color="textDim" weight="medium" style={styles.header}>
+              <Text size="xs" color="textMuted" weight="medium" style={styles.header}>
                 {sectionTitle(section.key, t, profileDir)}
               </Text>
             )
@@ -175,7 +175,7 @@ function CommandRowView({
         ) : null}
       </View>
       {item.interactive ? <AppWindow size={13} color={colors.textDim} /> : null}
-      <Text size="xs" color="textDim">
+      <Text size="xs" color="textMuted">
         {t(`autocomplete.source.${item.source}`)}
       </Text>
     </Pressable>

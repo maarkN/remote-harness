@@ -156,7 +156,7 @@ export function CommandSheet({
                   value={command}
                   onChangeText={setCommand}
                   placeholder={t('commands.placeholder')}
-                  placeholderTextColor={colors.textDim}
+                  placeholderTextColor={colors.textMuted}
                   accessibilityLabel={t('commands.inputLabel')}
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -167,7 +167,7 @@ export function CommandSheet({
                   style={styles.input}
                 />
               </View>
-              <Text size="xs" color={tooLong ? 'danger' : 'textDim'}>
+              <Text size="xs" color={tooLong ? 'danger' : 'textMuted'}>
                 {tooLong ? t('commands.tooLong', { max: MAX_COMMAND_LENGTH }) : t('commands.multilineHint')}
               </Text>
               {error ? (
@@ -186,7 +186,7 @@ export function CommandSheet({
                       {commandEcho(run.command)}
                     </Text>
                     {run.clipped ? (
-                      <Text size="xs" color="textDim">
+                      <Text size="xs" color="textMuted">
                         {t('commands.clipped')}
                       </Text>
                     ) : null}

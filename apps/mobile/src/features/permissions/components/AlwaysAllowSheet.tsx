@@ -98,7 +98,7 @@ function ScopeOption(props: { selected: boolean; title: string; detail: string; 
         variant="ghost"
         onPress={props.onPress}
       />
-      <Text size="xs" color="textDim">
+      <Text size="xs" color="textMuted">
         {props.detail}
       </Text>
     </Card>

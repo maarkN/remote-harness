@@ -25,7 +25,7 @@ export function UnreachableEmptyState() {
       <View style={styles.checklist}>
         {CHECKLIST_KEYS.map((key, index) => (
           <View key={key} style={styles.item}>
-            <Text size="sm" color="textDim" style={styles.index}>
+            <Text size="sm" color="textMuted" style={styles.index}>
               {index + 1}.
             </Text>
             <Text size="sm" color="textMuted" style={styles.itemText}>
@@ -49,7 +49,7 @@ export function UnreachableEmptyState() {
       </View>
       <View style={styles.reconnecting}>
         <ActivityIndicator size="small" color={colors.textDim} />
-        <Text size="sm" color="textDim">
+        <Text size="sm" color="textMuted">
           {t('connection.status.reconnecting')}
         </Text>
       </View>

@@ -39,7 +39,7 @@ export function ConfirmCodeStep(props: {
           onChangeText={setDigits}
           accessibilityLabel={t('pairing.confirm.label')}
           placeholder="000 000"
-          placeholderTextColor={colors.textDim}
+          placeholderTextColor={colors.textMuted}
           keyboardType="number-pad"
           textContentType="oneTimeCode"
           autoComplete="one-time-code"
