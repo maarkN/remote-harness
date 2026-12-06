@@ -31,7 +31,7 @@ import { setShortcutsSheetOpen, useShortcutsStore } from '@/features/shortcuts/s
 import { useSessionShortcuts } from '@/features/shortcuts/use-session-shortcuts'
 import { useDaemonSync } from '@/features/sync/use-daemon-sync'
 import { useWidgets } from '@/features/widgets/use-widgets'
-import { IconButton, MasterDetailLayout, sheetPresented, stackScreenOptions } from '@/ui'
+import { headerLeftAction, IconButton, MasterDetailLayout, sheetPresented, stackScreenOptions } from '@/ui'
 
 /**
  * The list is always the bottom of the stack, also when a link (Live Activity, notification) opens
@@ -123,11 +123,9 @@ export default function MainLayout() {
   // left edge opens the list instead of going back. Deeper screens keep both.
   const overlayEdge = sidebar === 'overlay'
   const menuButton = overlayEdge
-    ? {
-        headerLeft: () => (
-          <IconButton icon={Menu} label={t('tablet.sidebar')} onPress={() => setSidebarOpen(true)} />
-        ),
-      }
+    ? headerLeftAction(
+        <IconButton icon={Menu} label={t('tablet.sidebar')} onPress={() => setSidebarOpen(true)} />,
+      )
     : {}
 
   return (
