@@ -31,7 +31,12 @@ function markedOptions(theme: Theme) {
       spacing: { xs: space.xs, s: space.sm, m: space.md, l: space.lg },
     },
     styles: StyleSheet.create({
-      text: { fontFamily: fonts.regular, fontSize: fontSize.md, color: colors.text, lineHeight: 21 },
+      text: {
+        fontFamily: fonts.regular,
+        fontSize: fontSize.md,
+        color: colors.text,
+        lineHeight: fontSize.md * 1.5,
+      },
       paragraph: { marginVertical: space.xs },
       strong: { fontFamily: fonts.bold },
       em: { fontFamily: fonts.italic },

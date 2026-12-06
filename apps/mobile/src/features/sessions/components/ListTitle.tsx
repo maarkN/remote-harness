@@ -9,7 +9,7 @@ export function ListTitle() {
   return (
     <View style={styles.row}>
       <Mark size={22} />
-      <Heading size="lg" numberOfLines={1}>
+      <Heading size="lg" numberOfLines={1} chrome>
         {t('sessions.title')}
       </Heading>
     </View>

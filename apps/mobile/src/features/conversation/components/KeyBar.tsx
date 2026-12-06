@@ -67,6 +67,7 @@ export function KeyBar({
         size="sm"
         weight="medium"
         color={spec.key === 'Escape' || spec.key === 'C-c' ? 'accentText' : 'text'}
+        chrome
       >
         {spec.label}
       </Text>
@@ -90,9 +91,10 @@ const useStyles = makeStyles((theme) => ({
   bar: { flexGrow: 0 },
   row: { gap: space.xs, paddingHorizontal: space.sm, paddingVertical: space.xs },
   wrap: { flexDirection: 'row', flexWrap: 'wrap' },
+  // Grows with the label (capped at 150 %, #645) instead of clipping it.
   key: {
     minWidth: 40,
-    height: 32,
+    minHeight: 32,
     paddingHorizontal: space.sm,
     alignItems: 'center',
     justifyContent: 'center',

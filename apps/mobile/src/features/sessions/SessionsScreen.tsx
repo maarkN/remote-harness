@@ -5,7 +5,15 @@ import { router } from 'expo-router'
 import { Settings, SlidersHorizontal } from 'lucide-react-native'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, type LayoutChangeEvent, RefreshControl, ScrollView, TextInput, View } from 'react-native'
+import {
+  Alert,
+  type LayoutChangeEvent,
+  RefreshControl,
+  ScrollView,
+  TextInput,
+  useWindowDimensions,
+  View,
+} from 'react-native'
 import Animated, {
   Extrapolation,
   interpolate,
@@ -20,7 +28,7 @@ import { selectProfiles, useConnectionStore, useDaemonClient } from '@/core/conn
 import { errorMessage } from '@/core/connection/error-message'
 import { keys, useKeyCommand } from '@/core/keyboard/key-commands'
 import { useWidthClass } from '@/core/layout'
-import { makeStyles, space, useTheme } from '@/core/theme'
+import { makeStyles, space, useLargeText, useTheme } from '@/core/theme'
 import { useDebounced } from '@/core/utils/use-debounced'
 import { useStableCallback } from '@/core/utils/use-stable-callback'
 import { DemoBanner } from '@/features/demo/components/DemoBanner'
@@ -159,8 +167,15 @@ export function SessionsScreen({
   // Collapsing header (compact width only): the title row, machine line, chips and search give way,
   // on scroll down, to a slim bar with the mark, the search field, a filters button and settings;
   // scrolling up, or reaching the top, restores it. One mark slides between the two layouts.
+  // Large text (#645): the header and the waiting strip scroll with the list instead (they would
+  // fill the screen and leave no list to scroll), so the header no longer collapses.
   const widthClass = useWidthClass()
-  const collapsible = widthClass === 'compact'
+  const compact = widthClass === 'compact'
+  const headerInList = useLargeText()
+  // Recycled rows kept the layout of the previous text size when it changed with the app open: a new
+  // size draws a new list.
+  const { fontScale } = useWindowDimensions()
+  const collapsible = compact && !headerInList
   const reducedMotion = useReducedMotion()
   const collapsed = useSharedValue(0)
   const lastScrollY = useSharedValue(0)
@@ -188,6 +203,13 @@ export function SessionsScreen({
     measuredSlots.current[which] = true
     if (measuredSlots.current.expanded && measuredSlots.current.compact) markReady.value = 1
   }
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: shared values are stable.
+  useEffect(() => {
+    if (collapsible) return
+    collapsed.value = 0
+    setHeaderCollapsed(false)
+  }, [collapsible])
 
   const scrollHandler = useAnimatedScrollHandler({
     onScroll: (event) => {
@@ -411,93 +433,101 @@ export function SessionsScreen({
     [mutedSessions, mutedProfiles, pinned, followed],
   )
 
+  const header = (
+    <Animated.View style={[collapsible && styles.headerContainer, collapsible && containerStyle]}>
+      <Animated.View
+        style={[collapsible && styles.headerLayer, collapsible && fullHeaderStyle]}
+        onLayout={onFullHeaderLayout}
+        pointerEvents={collapsible && headerCollapsed ? 'none' : 'auto'}
+      >
+        {compact ? (
+          <View style={styles.titleRow}>
+            <View
+              style={styles.titleGroup}
+              onLayout={onMarkSlot('expanded')}
+              accessible
+              accessibilityRole="header"
+              accessibilityLabel={t('sessions.title')}
+            >
+              {collapsible ? <View style={styles.expandedMarkSlot} /> : <Mark size={MARK_GLYPH_SIZE} />}
+              <Text weight="bold" size="lg" numberOfLines={1}>
+                {t('sessions.title')}
+              </Text>
+            </View>
+            <View style={styles.titleActions}>{settingsButton}</View>
+          </View>
+        ) : null}
+        <MachineLine sessions={items} stateFilter={filter.state} onToggleState={toggleState} />
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          style={styles.filterBar}
+          contentContainerStyle={styles.filters}
+        >
+          <SessionFilterChips
+            profiles={profiles}
+            filter={filter}
+            sort={sort}
+            onChangeFilter={changeFilter}
+            onToggleState={toggleState}
+            onChangeSort={changeSort}
+          />
+        </ScrollView>
+        <SessionSearch value={query} onChange={setQuery} focusable={!collapsible || !headerCollapsed} />
+      </Animated.View>
+      {collapsible ? (
+        <Animated.View
+          style={[styles.headerLayer, styles.compactBar, compactBarStyle]}
+          onLayout={onCompactBarLayout}
+          pointerEvents={headerCollapsed ? 'auto' : 'none'}
+        >
+          <View style={styles.compactMarkSlot} onLayout={onMarkSlot('compact')} />
+          <View style={styles.compactSearch}>
+            <SessionSearch value={query} onChange={setQuery} focusable={headerCollapsed} />
+          </View>
+          <View>
+            <IconButton
+              icon={SlidersHorizontal}
+              label={isFiltering(filter) ? t('a11y.filtersOn') : t('sessions.filters')}
+              onPress={() => setFiltersSheetOpen(true)}
+            />
+            {isFiltering(filter) ? <View style={styles.filterDot} /> : null}
+          </View>
+          {settingsButton}
+        </Animated.View>
+      ) : null}
+      {collapsible ? (
+        <Animated.View
+          style={[styles.slidingMark, markStyle]}
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          <Mark size={MARK_GLYPH_SIZE} />
+        </Animated.View>
+      ) : null}
+    </Animated.View>
+  )
+  const waitingStrip = (
+    <View style={styles.strip}>
+      <WaitingStrip />
+    </View>
+  )
+
   return (
     // On compact width the list draws its own title row (the stack header is hidden): it keeps the top inset.
-    <Screen edges={collapsible ? ['top', 'bottom'] : ['bottom']}>
+    <Screen edges={compact ? ['top', 'bottom'] : ['bottom']}>
       <ConnectionBanner />
       <DemoBanner />
       <DaemonUpdateBanner />
-      <Animated.View style={[collapsible && styles.headerContainer, collapsible && containerStyle]}>
-        <Animated.View
-          style={[collapsible && styles.headerLayer, collapsible && fullHeaderStyle]}
-          onLayout={onFullHeaderLayout}
-          pointerEvents={collapsible && headerCollapsed ? 'none' : 'auto'}
-        >
-          {collapsible ? (
-            <View style={styles.titleRow}>
-              <View
-                style={styles.titleGroup}
-                onLayout={onMarkSlot('expanded')}
-                accessible
-                accessibilityRole="header"
-                accessibilityLabel={t('sessions.title')}
-              >
-                <View style={styles.expandedMarkSlot} />
-                <Text weight="bold" size="lg" numberOfLines={1}>
-                  {t('sessions.title')}
-                </Text>
-              </View>
-              <View style={styles.titleActions}>{settingsButton}</View>
-            </View>
-          ) : null}
-          <MachineLine sessions={items} stateFilter={filter.state} onToggleState={toggleState} />
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            style={styles.filterBar}
-            contentContainerStyle={styles.filters}
-          >
-            <SessionFilterChips
-              profiles={profiles}
-              filter={filter}
-              sort={sort}
-              onChangeFilter={changeFilter}
-              onToggleState={toggleState}
-              onChangeSort={changeSort}
-            />
-          </ScrollView>
-          <SessionSearch value={query} onChange={setQuery} focusable={!collapsible || !headerCollapsed} />
-        </Animated.View>
-        {collapsible ? (
-          <Animated.View
-            style={[styles.headerLayer, styles.compactBar, compactBarStyle]}
-            onLayout={onCompactBarLayout}
-            pointerEvents={headerCollapsed ? 'auto' : 'none'}
-          >
-            <View style={styles.compactMarkSlot} onLayout={onMarkSlot('compact')} />
-            <View style={styles.compactSearch}>
-              <SessionSearch value={query} onChange={setQuery} focusable={headerCollapsed} />
-            </View>
-            <View>
-              <IconButton
-                icon={SlidersHorizontal}
-                label={isFiltering(filter) ? t('a11y.filtersOn') : t('sessions.filters')}
-                onPress={() => setFiltersSheetOpen(true)}
-              />
-              {isFiltering(filter) ? <View style={styles.filterDot} /> : null}
-            </View>
-            {settingsButton}
-          </Animated.View>
-        ) : null}
-        {collapsible ? (
-          <Animated.View
-            style={[styles.slidingMark, markStyle]}
-            pointerEvents="none"
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          >
-            <Mark size={MARK_GLYPH_SIZE} />
-          </Animated.View>
-        ) : null}
-      </Animated.View>
-      <View style={styles.strip}>
-        <WaitingStrip />
-      </View>
+      {headerInList ? null : header}
+      {headerInList ? null : waitingStrip}
       {unreachableState === 'compact' && lastFetchedAt ? (
         <UnreachableNotice lastFetchedAt={lastFetchedAt} />
       ) : null}
       <AnimatedFlashList<ListRow>
+        key={fontScale}
         ref={listRef}
         data={rows}
         extraData={extraData}
@@ -510,6 +540,14 @@ export function SessionsScreen({
         onScroll={scrollHandler}
         scrollEventThrottle={16}
         renderItem={renderItem}
+        ListHeaderComponent={
+          headerInList ? (
+            <>
+              {header}
+              {waitingStrip}
+            </>
+          ) : undefined
+        }
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} />
         }
@@ -613,8 +651,8 @@ const useStyles = makeStyles((theme) => ({
     paddingVertical: space.sm,
   },
   compactSearch: { flex: 1 },
-  // The navigation bar's height; the title is centered as the native iOS title was.
-  titleRow: { height: 44, justifyContent: 'center', alignItems: 'center', paddingHorizontal: space.lg },
+  // The navigation bar's height, growing with large text (#645); centered as the native iOS title was.
+  titleRow: { minHeight: 44, justifyContent: 'center', alignItems: 'center', paddingHorizontal: space.lg },
   titleGroup: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   titleActions: { position: 'absolute', right: space.sm, top: 0, bottom: 0, justifyContent: 'center' },
   expandedMarkSlot: { width: MARK_GLYPH_SIZE, height: MARK_GLYPH_SIZE },

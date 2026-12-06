@@ -1,24 +1,30 @@
 import { StatusBar } from 'expo-status-bar'
 import * as SystemUI from 'expo-system-ui'
 import { type ReactNode, useEffect } from 'react'
-import { Appearance, useColorScheme } from 'react-native'
-import { setSystemScheme, useThemeStore } from './store'
+import { Appearance, useColorScheme, useWindowDimensions } from 'react-native'
+import { setFontScale, setSystemScheme, useThemeStore } from './store'
 import { useTheme } from './use-theme'
 
 /**
  * Mirrors the phone's light/dark mode into the theme store, paints the root view with the theme
  * background (what shows behind transitions and the keyboard), styles the status bar for it and,
  * with an explicit theme, makes the native surfaces (alerts, action sheets, keyboard) follow its
- * scheme; with "System" the phone keeps deciding.
+ * scheme; with "System" the phone keeps deciding. Also mirrors the system text size into large text
+ * mode, once for the whole app (#645).
  */
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme()
+  const { fontScale } = useWindowDimensions()
   const preference = useThemeStore((s) => s.preference)
   const theme = useTheme()
 
   useEffect(() => {
     setSystemScheme(system === 'light' ? 'light' : 'dark')
   }, [system])
+
+  useEffect(() => {
+    setFontScale(fontScale)
+  }, [fontScale])
 
   useEffect(() => {
     // `unspecified` hands the scheme back to the phone.

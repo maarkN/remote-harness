@@ -1,8 +1,9 @@
 import * as SecureStore from 'expo-secure-store'
-import { Appearance } from 'react-native'
+import { Appearance, PixelRatio } from 'react-native'
 import { create } from 'zustand'
 import { type ColorScheme, THEMES, type Theme } from './palettes'
 import { isThemePreference, resolveThemeName, type ThemePreference } from './resolve'
+import { isLargeText } from './text-scale'
 
 const THEME_KEY = 'remote-harness.theme'
 
@@ -13,6 +14,8 @@ export type ThemeState = {
   system: ColorScheme
   /** Whether the saved preference has been read (saved or not); `preference` is a default until then. */
   restored: boolean
+  /** The system text size is in large text mode (#645), mirrored by `ThemeProvider`. */
+  largeText: boolean
 }
 
 export const useThemeStore = create<ThemeState>(() => ({
@@ -20,6 +23,7 @@ export const useThemeStore = create<ThemeState>(() => ({
   // The phone's scheme from the first render, so nothing resolves to a placeholder theme first.
   system: Appearance.getColorScheme() === 'light' ? 'light' : 'dark',
   restored: false,
+  largeText: isLargeText(PixelRatio.getFontScale()),
 }))
 
 /** The theme the preference and the system scheme resolve to (a stable module constant). */
@@ -47,4 +51,10 @@ export async function setThemePreference(preference: ThemePreference): Promise<v
 
 export function setSystemScheme(system: ColorScheme): void {
   if (useThemeStore.getState().system !== system) useThemeStore.setState({ system })
+}
+
+/** Mirrors the system text scale (`fontScale`) into large text mode. */
+export function setFontScale(fontScale: number): void {
+  const largeText = isLargeText(fontScale)
+  if (useThemeStore.getState().largeText !== largeText) useThemeStore.setState({ largeText })
 }
