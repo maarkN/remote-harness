@@ -6,7 +6,7 @@ Before pasting:
 
 - Fill in `[MODEL]`, `[iOS VERSION]` and `[VIDEO LINK]`. The recording must be made on a physical device with the latest iOS (Settings > General > Software Update).
 - Check that China mainland is unchecked in *Pricing and Availability* (see `.annotations/apps-stores/store-compliance.md`). Otherwise, remove the last sentence of item 5.
-- The text below has 3,795 characters with the placeholders. After filling them in, copy it and count again with `pbpaste | wc -m`.
+- The text below has 3,795 characters with the placeholders (at most 3,900, checked by `scripts/app-review-notes.test.ts`). After filling them in, copy it and count again with `pbpaste | wc -m`.
 
 ```text
 1. SCREEN RECORDING
@@ -36,7 +36,7 @@ The app calls no AI service and never receives AI credentials.
 - Connection relay (relay.remoteharness.app), ours: used away from the computer's network; forwards end-to-end encrypted traffic (Noise protocol) that it cannot read. Users can host their own.
 - Push: Apple Push Notification service through Firebase Cloud Messaging, from our push relay (push.remoteharness.app: Firebase Cloud Functions, Cloudflare Workers, Firebase App Check). Never the conversation.
 - Firebase Crashlytics and Performance Monitoring, only if turned on in Settings; never session content.
-- remoteharness.app: docs, privacy policy, app updates, "Report a problem" (only when the user taps Send).
+- remoteharness.app: docs, privacy policy, app updates, "Report a Problem" (only when the user taps Send).
 - Apple's Speech framework (on device by default) and Siri.
 
 5. REGIONAL DIFFERENCES
@@ -59,5 +59,5 @@ One continuous take on a physical iPhone with the latest iOS, screen recording f
 7. Send a prompt from the composer, with dictation.
 8. Lock the iPhone: the live status on the Lock Screen and the Dynamic Island.
 9. Turn on hands-free, lock the screen: an answer read aloud, a spoken reply, then stop from the Now Playing card. This is the feature that uses background audio, so it must be in the video.
-10. Settings: the computer, the paired devices, permission rules, error reports (off by default), the privacy policy link (once the app has one), Computers > Forget.
+10. Settings: the computer, the paired devices, permission rules, error reports (off by default), Privacy Policy, Computers > Forget.
 11. Leave, reinstall or use a second device to show "Try the demo" and the banner, then "Leave Demo".
