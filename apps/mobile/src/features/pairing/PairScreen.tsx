@@ -14,7 +14,7 @@ import {
 } from 'react-native'
 import { useConnectionStore } from '@/core/connection'
 import { keyboardBehavior } from '@/core/platform/platform'
-import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { isScreenshotBuild, startDemo } from '@/features/demo/demo-mode'
 import { Button, Card, Screen, Text } from '@/ui'
 import { ConfirmCodeStep } from './ConfirmCodeStep'
@@ -334,7 +334,7 @@ const useStyles = makeStyles((theme) => ({
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
     color: theme.colors.text,
-    fontFamily: fonts.regular,
+    fontFamily: theme.fonts.regular,
     fontSize: fontSize.md,
   },
 }))

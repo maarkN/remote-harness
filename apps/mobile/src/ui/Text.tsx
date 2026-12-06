@@ -2,7 +2,6 @@ import { Text as RNText, type TextProps as RNTextProps, StyleSheet } from 'react
 import {
   CHROME_MAX_FONT_SCALE,
   fontSize,
-  fonts,
   lineLimit,
   type TextColorName,
   useLargeText,
@@ -23,8 +22,8 @@ export type TextProps = RNTextProps & {
 }
 
 /**
- * Monospace text with theme defaults. In large text mode a line limit allows twice as many lines,
- * so titles wrap instead of being cut (#645).
+ * Monospace text with theme defaults: one weight heavier with Bold Text on (#646). In large text mode
+ * a line limit allows twice as many lines, so titles wrap instead of being cut (#645).
  */
 export function Text({
   size = 'md',
@@ -37,7 +36,7 @@ export function Text({
   style,
   ...rest
 }: TextProps) {
-  const { colors } = useTheme()
+  const { colors, fonts } = useTheme()
   const largeText = useLargeText()
   return (
     <RNText

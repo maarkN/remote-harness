@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useConnectionStore, useDaemonClient, useDaemonEvent } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
 import { keyboardBehavior } from '@/core/platform/platform'
-import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { relativeTime } from '@/core/utils/time'
 import { Badge, Button, Card, Heading, SheetFrame, Text } from '@/ui'
 import { cleanDeviceName } from '../pairing/device-name'
@@ -324,7 +324,7 @@ const useStyles = makeStyles((theme) => ({
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
     color: theme.colors.text,
-    fontFamily: fonts.regular,
+    fontFamily: theme.fonts.regular,
     fontSize: fontSize.md,
   },
 }))

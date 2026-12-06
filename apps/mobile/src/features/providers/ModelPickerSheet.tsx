@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActivityIndicator, FlatList, Modal, Pressable, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { relativeTime } from '@/core/utils/time'
 import { Button, Heading, SheetFrame, Text } from '@/ui'
 import {
@@ -189,7 +189,7 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: radius.md,
     padding: space.md,
     color: theme.colors.text,
-    fontFamily: fonts.regular,
+    fontFamily: theme.fonts.regular,
     fontSize: fontSize.md,
   },
   list: { flex: 1 },

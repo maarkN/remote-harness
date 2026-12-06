@@ -10,7 +10,7 @@ import { Alert, Switch, TextInput, View } from 'react-native'
 import { useShallow } from 'zustand/react/shallow'
 import { selectProfiles, useConnectionStore, useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
-import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { Button, Chip, Text } from '@/ui'
 import { useSessionsStore } from '../sessions/store'
 import { TemplatesSheet } from '../templates/TemplatesSheet'
@@ -324,7 +324,7 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: radius.md,
     padding: space.md,
     color: theme.colors.text,
-    fontFamily: fonts.regular,
+    fontFamily: theme.fonts.regular,
     fontSize: fontSize.md,
   },
   multiline: { minHeight: 108, textAlignVertical: 'top' },

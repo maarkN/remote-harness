@@ -1,4 +1,4 @@
-import type { AnsiColors, Theme } from '../../core/theme/palettes'
+import type { AnsiColors, Palette } from '../../core/theme/palettes'
 
 /** xterm.js `ITheme` built from the app theme (the 16 ANSI colors plus the page colors). */
 export type XtermTheme = AnsiColors & {
@@ -8,7 +8,7 @@ export type XtermTheme = AnsiColors & {
   selectionBackground: string
 }
 
-export function xtermTheme(theme: Theme): XtermTheme {
+export function xtermTheme(theme: Palette): XtermTheme {
   return {
     background: theme.colors.background,
     foreground: theme.colors.text,

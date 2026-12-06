@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, Linking, Switch, TextInput, View } from 'react-native'
 import { errorMessage } from '@/core/connection/error-message'
-import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { Button, Text } from '@/ui'
 import { ConfirmRow, ConfirmSheet } from './ConfirmSheet'
 import { actionBlocked, branchNameFrom, isProtectedBranch, onDefaultBranch } from './logic'
@@ -311,7 +311,7 @@ const useStyles = makeStyles((theme) => ({
     borderWidth: 1,
     borderColor: theme.colors.border,
     backgroundColor: theme.colors.background,
-    fontFamily: fonts.regular,
+    fontFamily: theme.fonts.regular,
     fontSize: fontSize.md,
   },
   body: { minHeight: 100 },

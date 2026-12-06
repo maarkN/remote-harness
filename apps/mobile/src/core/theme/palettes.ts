@@ -1,3 +1,5 @@
+import type { FontFamilies } from './tokens'
+
 /**
  * Semantic color tokens, the same names in every theme. Fills, borders and dots use `accent`; text
  * and icons in the accent color use `accentText`; text over an accent fill uses `accentInk`.
@@ -82,7 +84,8 @@ export type ColorScheme = 'dark' | 'light'
 export const THEME_NAMES = ['dark', 'light', 'dracula', 'mocha', 'latte'] as const
 export type ThemeName = (typeof THEME_NAMES)[number]
 
-export type Theme = {
+/** One of the five color schemes, as designed (standard contrast). */
+export type Palette = {
   name: ThemeName
   /** What system-facing pieces follow (status bar, action sheets, markdown, keyboard). */
   scheme: ColorScheme
@@ -90,8 +93,21 @@ export type Theme = {
   ansi: AnsiColors
 }
 
+/**
+ * What components draw with: a palette, in its high-contrast variant when the system asks for it,
+ * and the fonts for the system's text weight (#646). Built by `themeVariant`, one object per
+ * combination, so styles cached per theme stay valid.
+ */
+export type Theme = Palette & {
+  fonts: FontFamilies
+  /** Increase Contrast (iOS) / High contrast text (Android) is on. */
+  highContrast: boolean
+  /** Bold Text (iOS) is on: every style is one weight heavier. */
+  boldText: boolean
+}
+
 /** Dark terminal look inspired by the Claude Code TUI, with the amber product accent. Default. */
-export const dark: Theme = {
+export const dark: Palette = {
   name: 'dark',
   scheme: 'dark',
   colors: {
@@ -141,7 +157,7 @@ export const dark: Theme = {
 }
 
 /** Light terminal: warm off-white surfaces, the amber accent darkened where it is text. */
-export const light: Theme = {
+export const light: Palette = {
   name: 'light',
   scheme: 'light',
   colors: {
@@ -191,7 +207,7 @@ export const light: Theme = {
 }
 
 /** Official Dracula palette (https://draculatheme.com/contribute), accent purple. */
-export const dracula: Theme = {
+export const dracula: Palette = {
   name: 'dracula',
   scheme: 'dark',
   colors: {
@@ -241,7 +257,7 @@ export const dracula: Theme = {
 }
 
 /** Catppuccin Mocha (https://catppuccin.com/palette), accent peach. */
-export const mocha: Theme = {
+export const mocha: Palette = {
   name: 'mocha',
   scheme: 'dark',
   colors: {
@@ -291,7 +307,7 @@ export const mocha: Theme = {
 }
 
 /** Catppuccin Latte, the light flavor, accent peach (darker `accentText` for labels). */
-export const latte: Theme = {
+export const latte: Palette = {
   name: 'latte',
   scheme: 'light',
   colors: {
@@ -342,6 +358,6 @@ export const latte: Theme = {
 }
 
 /** Every theme, by name. Each is a module constant so its identity is stable (style caches key on it). */
-export const THEMES: Record<ThemeName, Theme> = { dark, light, dracula, mocha, latte }
+export const THEMES: Record<ThemeName, Palette> = { dark, light, dracula, mocha, latte }
 
 export const DEFAULT_THEME: ThemeName = 'dark'

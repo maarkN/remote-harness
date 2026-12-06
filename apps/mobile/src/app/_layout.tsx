@@ -2,7 +2,9 @@ import {
   JetBrainsMono_400Regular,
   JetBrainsMono_400Regular_Italic,
   JetBrainsMono_500Medium,
+  JetBrainsMono_500Medium_Italic,
   JetBrainsMono_700Bold,
+  JetBrainsMono_800ExtraBold,
   useFonts,
 } from '@expo-google-fonts/jetbrains-mono'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -60,11 +62,14 @@ const queryClient = new QueryClient({
 })
 
 export default function RootLayout() {
+  // Medium italic and extra bold are the Bold Text faces of italic and bold (#646).
   const [fontsLoaded] = useFonts({
     JetBrainsMono_400Regular,
     JetBrainsMono_400Regular_Italic,
     JetBrainsMono_500Medium,
+    JetBrainsMono_500Medium_Italic,
     JetBrainsMono_700Bold,
+    JetBrainsMono_800ExtraBold,
   })
   const credentialsLoaded = useConnectionStore((s) => s.credentialsLoaded)
   // The saved language is read before the first frame, so an explicit choice never flashes as the

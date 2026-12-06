@@ -1,10 +1,26 @@
 /** Non-color design tokens (type, spacing, radii). Colors live in `palettes.ts`, per theme. */
-export const fonts = {
+
+/** The font family of each weight the app draws text in. */
+export type FontFamilies = { regular: string; medium: string; bold: string; italic: string }
+
+/**
+ * JetBrains Mono at the system's text weight. Components read the theme's `fonts` (`useTheme()`,
+ * `makeStyles`), which switch to `boldFonts` when Bold Text is on; only the theme module uses these.
+ */
+export const fonts: FontFamilies = {
   regular: 'JetBrainsMono_400Regular',
   medium: 'JetBrainsMono_500Medium',
   bold: 'JetBrainsMono_700Bold',
   italic: 'JetBrainsMono_400Regular_Italic',
-} as const
+}
+
+/** One weight heavier for every style, as system fonts do with Bold Text on (#646). */
+export const boldFonts: FontFamilies = {
+  regular: 'JetBrainsMono_500Medium',
+  medium: 'JetBrainsMono_700Bold',
+  bold: 'JetBrainsMono_800ExtraBold',
+  italic: 'JetBrainsMono_500Medium_Italic',
+}
 
 /**
  * Type scale (pt at the default text size; Dynamic Type scales it). Body, conversation and composer

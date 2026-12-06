@@ -3,6 +3,7 @@ import * as SystemUI from 'expo-system-ui'
 import { type ReactNode, useEffect } from 'react'
 import { Appearance, useColorScheme, useWindowDimensions } from 'react-native'
 import { setFontScale, setSystemScheme, useThemeStore } from './store'
+import { useAccessibilitySettings } from './use-accessibility-settings'
 import { useTheme } from './use-theme'
 
 /**
@@ -10,13 +11,15 @@ import { useTheme } from './use-theme'
  * background (what shows behind transitions and the keyboard), styles the status bar for it and,
  * with an explicit theme, makes the native surfaces (alerts, action sheets, keyboard) follow its
  * scheme; with "System" the phone keeps deciding. Also mirrors the system text size into large text
- * mode, once for the whole app (#645).
+ * mode (#645), and Bold Text and Increase Contrast into the theme's variant (#646), once for the
+ * whole app.
  */
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme()
   const { fontScale } = useWindowDimensions()
   const preference = useThemeStore((s) => s.preference)
   const theme = useTheme()
+  useAccessibilitySettings()
 
   useEffect(() => {
     setSystemScheme(system === 'light' ? 'light' : 'dark')

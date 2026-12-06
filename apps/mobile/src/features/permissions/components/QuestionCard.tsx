@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Keyboard, Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native'
 import { useKeyboardHeight } from '@/core/platform/use-keyboard-height'
-import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { agentLabel } from '@/features/sessions/agent'
 import { Button, Heading, Text } from '@/ui'
 import {
@@ -243,7 +243,7 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: radius.md,
     padding: space.sm,
     color: theme.colors.text,
-    fontFamily: fonts.regular,
+    fontFamily: theme.fonts.regular,
     fontSize: fontSize.sm,
   },
   actions: { flexDirection: 'row', gap: space.md, marginTop: space.sm },
