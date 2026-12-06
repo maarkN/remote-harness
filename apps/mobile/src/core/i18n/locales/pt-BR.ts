@@ -8,6 +8,10 @@ const ptBR = {
     session: 'Sessão',
     readOnly: 'somente leitura',
     back: 'Voltar',
+    discardChanges: 'Descartar alterações',
+    keepEditing: 'Continuar editando',
+    discardTitle: 'Descartar as alterações?',
+    done: 'OK',
   },
   demo: {
     tryTitle: 'Experimentar a demonstração',

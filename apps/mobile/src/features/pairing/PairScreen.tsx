@@ -1,5 +1,5 @@
 import { type BarcodeScanningResult, CameraView, useCameraPermissions } from 'expo-camera'
-import { router, useLocalSearchParams } from 'expo-router'
+import { router, Stack, useLocalSearchParams } from 'expo-router'
 import { ChevronRight, CirclePlay, Keyboard, QrCode, Rocket } from 'lucide-react-native'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
@@ -16,7 +16,7 @@ import { useConnectionStore } from '@/core/connection'
 import { keyboardBehavior } from '@/core/platform/platform'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { isScreenshotBuild, startDemo } from '@/features/demo/demo-mode'
-import { Button, Card, Screen, Text } from '@/ui'
+import { BarButton, Button, Card, headerLeftAction, Screen, Text } from '@/ui'
 import { ConfirmCodeStep } from './ConfirmCodeStep'
 import { type ParsedPairingCode, pairingCodeFromRoute, parsePairingLink } from './parse-pairing-url'
 import { usePairing } from './use-pairing'
@@ -74,10 +74,19 @@ export function PairScreen() {
     start(parsePairingLink(data), t('pairing.invalidQr'))
   }
 
+  // Cancel at the leading edge once a computer is paired (#650); the first pairing has nowhere to go
+  // back to. Scanning pairs by itself, so there is no confirm action in the bar.
+  const cancelButton = canDemo ? null : (
+    <Stack.Screen
+      options={headerLeftAction(<BarButton label={t('common.cancel')} onPress={() => router.back()} />)}
+    />
+  )
+
   // The computer now shows the confirmation code (ADR-0009): a step of its own, nothing else.
   if (pending)
     return (
       <Screen>
+        {cancelButton}
         <KeyboardAvoidingView behavior={keyboardBehavior(Platform.OS)} style={styles.flex}>
           <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
             <ConfirmCodeStep
@@ -94,6 +103,7 @@ export function PairScreen() {
 
   return (
     <Screen>
+      {cancelButton}
       <KeyboardAvoidingView behavior={keyboardBehavior(Platform.OS)} style={styles.flex}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <Text size="xl" weight="bold">

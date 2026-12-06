@@ -8,6 +8,10 @@ const esES = {
     session: 'Sesión',
     readOnly: 'solo lectura',
     back: 'Atrás',
+    discardChanges: 'Descartar cambios',
+    keepEditing: 'Seguir editando',
+    discardTitle: '¿Descartar los cambios?',
+    done: 'OK',
   },
   demo: {
     tryTitle: 'Probar la demo',

@@ -1,11 +1,11 @@
 import * as Clipboard from 'expo-clipboard'
-import { router } from 'expo-router'
+import { router, Stack } from 'expo-router'
 import { Copy, ExternalLink, QrCode, Share2 } from 'lucide-react-native'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AccessibilityInfo, Linking, ScrollView, Share, View } from 'react-native'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
-import { Button, Card, Chip, Heading, Screen, Text } from '@/ui'
+import { BarButton, Button, Card, Chip, Heading, headerActions, Screen, Text } from '@/ui'
 import {
   buildSetupGuide,
   COMPUTER_SYSTEMS,
@@ -41,6 +41,12 @@ export function SetupGuideScreen() {
   }
   return (
     <Screen>
+      {/* A guide confirms nothing: Done closes it (#650). */}
+      <Stack.Screen
+        options={headerActions(
+          <BarButton label={t('common.done')} prominent onPress={() => router.back()} />,
+        )}
+      />
       <ScrollView contentContainerStyle={styles.content}>
         <Text size="xl" weight="bold">
           <Text size="xl" weight="bold" color="accentText">

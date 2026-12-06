@@ -147,17 +147,14 @@ function EditSheet({
       visible={item !== null}
       onClose={onCancel}
       title={t('queue.editTitle')}
-      footer={
-        <View style={styles.actions}>
-          <Button label={t('common.cancel')} variant="ghost" onPress={onCancel} />
-          <Button
-            label={t('queue.save')}
-            variant="primary"
-            disabled={!canSave}
-            onPress={() => onSave(text)}
-          />
-        </View>
-      }
+      // Cancel and Save in the top bar; closing with an edited prompt asks first (#650).
+      actions={{
+        confirmLabel: t('queue.save'),
+        canConfirm: canSave,
+        dirty: item !== null && text !== item.text,
+        onConfirm: () => onSave(text),
+        onCancel,
+      }}
     >
       <TextInput
         value={text}
@@ -206,7 +203,6 @@ const useStyles = makeStyles((theme) => ({
     fontSize: fontSize.md,
     textAlignVertical: 'top',
   },
-  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: space.sm },
 }))
 
 const StyleSheetAbsoluteFill = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as const
