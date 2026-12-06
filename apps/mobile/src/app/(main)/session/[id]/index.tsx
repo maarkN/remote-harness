@@ -213,7 +213,11 @@ export default function SessionRoute() {
                 <View>
                   <IconButton
                     icon={EllipsisVertical}
-                    label={t('sessionMenu.moreOptions')}
+                    label={
+                      subagentStats.running > 0
+                        ? t('a11y.moreOptionsRunning', { count: subagentStats.running })
+                        : t('sessionMenu.moreOptions')
+                    }
                     onPress={openSheet}
                   />
                   {subagentStats.running > 0 ? <View pointerEvents="none" style={styles.dot} /> : null}

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { createI18n } from '@/core/i18n/create'
-import { closeOptions, sessionActions, swipeSides } from './actions'
+import { closeOptions, rowAccessibilityActions, sessionActions, swipeSides } from './actions'
 
 const en = createI18n('en-US').t
 const keys = (items: { key: string }[]) => items.map((i) => i.key)
@@ -66,5 +66,17 @@ test('swipeSides', () => {
   expect(swipeSides({ controllable: false }, { muted: true, pinned: true })).toEqual({
     start: ['unmute', 'unpin'],
     end: ['more', 'hide'],
+  })
+})
+
+describe('rowAccessibilityActions', () => {
+  test('every swipe action, then More last (#647)', () => {
+    const sides = swipeSides({ controllable: true }, { muted: false, pinned: false })
+    expect(rowAccessibilityActions(sides, false)).toEqual(['mute', 'pin', 'close', 'more'])
+  })
+
+  test('a read-only, muted, pinned session with subagents', () => {
+    const sides = swipeSides({ controllable: false }, { muted: true, pinned: true })
+    expect(rowAccessibilityActions(sides, true)).toEqual(['unmute', 'unpin', 'hide', 'subagents', 'more'])
   })
 })

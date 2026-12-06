@@ -161,7 +161,15 @@ function Deck({ strip }: { strip: StripModel }) {
             accessibilityRole="summary"
           >
             <View style={styles.header}>
-              <Text size="xs" weight="bold" color="warning" style={styles.headerText}>
+              <Text
+                size="xs"
+                weight="bold"
+                color="warning"
+                style={styles.headerText}
+                accessibilityLabel={
+                  deck ? t('permissions.strip.title') : `${t('permissions.strip.title')}, ${strip.sessions}`
+                }
+              >
                 ⚠ {t('permissions.strip.title').toUpperCase()}
                 {deck ? '' : ` · ${strip.sessions}`}
               </Text>

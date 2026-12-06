@@ -6,7 +6,7 @@ import { Alert, Modal, StyleSheet, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useConnectionStore } from '@/core/connection'
 import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
-import { Badge, Button, Card, IconButton, SheetFrame, Text } from '@/ui'
+import { Badge, Button, Card, Heading, IconButton, SheetFrame, Text } from '@/ui'
 import { clearCommandRecents } from '../autocomplete/recents-store'
 import { clearAllDrafts } from '../drafts/persistence'
 import { setMachineAlias, useMachineAlias, useMachineName } from './machine-store'
@@ -72,7 +72,7 @@ export function MachineCard() {
     <Card>
       <View style={layout.gap}>
         <View style={layout.between}>
-          <Text weight="bold">{t('settings.machine')}</Text>
+          <Heading>{t('settings.machine')}</Heading>
           <Badge
             label={t(`connection.status.${status}`)}
             tone={status === 'open' ? 'success' : 'warning'}

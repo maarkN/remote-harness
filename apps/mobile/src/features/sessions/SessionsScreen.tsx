@@ -472,7 +472,7 @@ export function SessionsScreen({
             <View>
               <IconButton
                 icon={SlidersHorizontal}
-                label={t('sessions.filters')}
+                label={isFiltering(filter) ? t('a11y.filtersOn') : t('sessions.filters')}
                 onPress={() => setFiltersSheetOpen(true)}
               />
               {isFiltering(filter) ? <View style={styles.filterDot} /> : null}

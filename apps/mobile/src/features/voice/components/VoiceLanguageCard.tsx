@@ -2,7 +2,7 @@ import { LOCALE_NAMES, LOCALES } from '@remote-harness/protocol'
 import { useTranslation } from 'react-i18next'
 import { StyleSheet, Switch, View } from 'react-native'
 import { space, useTheme } from '@/core/theme'
-import { Button, Card, Text } from '@/ui'
+import { Button, Card, Heading, Text } from '@/ui'
 import type { VoiceLanguage } from '../language'
 import { setPushToTalk, useVoiceInteractionStore } from '../voice-interaction-store'
 import { setVoiceLanguage, useVoiceLanguageStore } from '../voice-language-store'
@@ -25,7 +25,7 @@ export function VoiceLanguageCard() {
   return (
     <Card>
       <View style={styles.gap}>
-        <Text weight="bold">{t('voice.languageTitle')}</Text>
+        <Heading>{t('voice.languageTitle')}</Heading>
         <Text size="sm" color="textMuted">
           {t('voice.languageHint')}
         </Text>

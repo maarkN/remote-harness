@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StyleSheet, View } from 'react-native'
 import { space, useTheme } from '@/core/theme'
-import { Button, Text } from '@/ui'
+import { Button, Heading, Text } from '@/ui'
 import { recordError } from '../capture'
 
 /** Shown instead of a screen that threw while rendering; the error goes to the on-device log. */
@@ -15,9 +15,7 @@ export function ErrorFallback({ error, retry }: ErrorBoundaryProps) {
   }, [error])
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <Text weight="bold" size="lg">
-        {t('errorReports.fallback.title')}
-      </Text>
+      <Heading size="lg">{t('errorReports.fallback.title')}</Heading>
       <Text size="sm" color="textMuted" style={styles.center}>
         {t('errorReports.fallback.body')}
       </Text>

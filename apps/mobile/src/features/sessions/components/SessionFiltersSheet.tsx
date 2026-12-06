@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Modal, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { makeStyles, radius, space } from '@/core/theme'
-import { Button, SheetFrame, Text } from '@/ui'
+import { Button, Heading, SheetFrame } from '@/ui'
 import type { SessionFilter, SessionSort, StateFilter } from '../filter'
 import { SessionFilterChips } from './SessionFilterChips'
 
@@ -37,9 +37,7 @@ export function SessionFiltersSheet({
         style={styles.backdrop}
         sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
       >
-        <Text weight="bold" style={styles.title}>
-          {t('sessions.filters')}
-        </Text>
+        <Heading style={styles.title}>{t('sessions.filters')}</Heading>
         <View style={styles.chips}>
           <SessionFilterChips
             profiles={profiles}

@@ -8,7 +8,7 @@ import Animated, { LayoutAnimationConfig, ReduceMotion, ZoomIn, ZoomOut } from '
 import { useKeyboardHeight } from '@/core/platform/use-keyboard-height'
 import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
 import type { AgentId } from '@/core/theme/agents'
-import { Text } from '@/ui'
+import { decorative, Text } from '@/ui'
 import { composerActions } from '../composer-actions'
 import { COMPOSER_MAX_HEIGHT, COMPOSER_MIN_HEIGHT, composerHeight } from '../composer-height'
 import { composerPlaceholder } from '../composer-placeholder'
@@ -118,7 +118,7 @@ export const PromptComposer = forwardRef<TextInput, Props>(function PromptCompos
         </Text>
       ) : null}
       <View style={styles.row}>
-        <Text color="accentText" weight="bold" style={styles.prompt}>
+        <Text color="accentText" weight="bold" style={styles.prompt} {...decorative}>
           {'>'}
         </Text>
         <View style={styles.field}>
@@ -180,6 +180,13 @@ export const PromptComposer = forwardRef<TextInput, Props>(function PromptCompos
                 accessibilityLabel={props.hint ? t('queue.queueLabel') : t('common.send')}
                 accessibilityHint={props.hint ?? undefined}
                 accessibilityState={{ disabled: !canSend, busy: props.sending }}
+                // The long press's "Send now" for screen readers (#647).
+                accessibilityActions={
+                  props.onSendNow && canSend ? [{ name: 'sendNow', label: t('queue.sendNow') }] : undefined
+                }
+                onAccessibilityAction={(event) => {
+                  if (event.nativeEvent.actionName === 'sendNow') props.onSendNow?.()
+                }}
                 hitSlop={6}
                 disabled={!canSend}
                 onPress={props.onSend}

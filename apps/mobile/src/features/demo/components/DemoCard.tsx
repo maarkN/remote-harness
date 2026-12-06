@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { StyleSheet, View } from 'react-native'
 import { useConnectionStore } from '@/core/connection'
 import { space, useTheme } from '@/core/theme'
-import { Button, Card, Text } from '@/ui'
+import { Button, Card, Heading, Text } from '@/ui'
 import { isScreenshotBuild } from '../demo-mode'
 import { leaveDemoToPairing } from './DemoBanner'
 
@@ -18,7 +18,7 @@ export function DemoCard() {
   return (
     <Card accent={colors.accent}>
       <View style={styles.gap}>
-        <Text weight="bold">{t('demo.cardTitle')}</Text>
+        <Heading>{t('demo.cardTitle')}</Heading>
         <Text size="sm" color="textMuted">
           {t('demo.cardBody')}
         </Text>

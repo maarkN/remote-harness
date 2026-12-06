@@ -5,7 +5,7 @@ import { ActivityIndicator, FlatList, Modal, Pressable, TextInput, View } from '
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { relativeTime } from '@/core/utils/time'
-import { Button, SheetFrame, Text } from '@/ui'
+import { Button, Heading, SheetFrame, Text } from '@/ui'
 import {
   creditsLeft,
   filterModels,
@@ -67,7 +67,7 @@ export function ModelPickerSheet({
         style={styles.backdrop}
         sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
       >
-        <Text weight="bold">{t('modelPicker.title')}</Text>
+        <Heading>{t('modelPicker.title')}</Heading>
         <TextInput
           value={query}
           onChangeText={setQuery}

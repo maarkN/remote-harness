@@ -214,7 +214,11 @@ export function CommitPanel({
               <Text size="sm" style={styles.flex}>
                 {t('changes.newBranchFirst', { branch })}
               </Text>
-              <Switch value={newBranchOn} onValueChange={setNewBranchOn} />
+              <Switch
+                value={newBranchOn}
+                onValueChange={setNewBranchOn}
+                accessibilityLabel={t('changes.newBranchFirst', { branch })}
+              />
             </View>
             {newBranchOn ? (
               <TextInput

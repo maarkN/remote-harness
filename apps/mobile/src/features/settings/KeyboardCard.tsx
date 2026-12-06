@@ -3,7 +3,7 @@ import { Switch, View } from 'react-native'
 import { makeStyles, space, useTheme } from '@/core/theme'
 import { setAutocorrect, useAutocorrectSettings } from '@/features/conversation/autocorrect-store'
 import { setReturnSends, useReturnKeySettings } from '@/features/conversation/return-key-store'
-import { Card, Text } from '@/ui'
+import { Card, Heading, Text } from '@/ui'
 
 /** Settings → Keyboard: "Return key sends" (off by default) and autocorrect in the message input (on). */
 export function KeyboardCard() {
@@ -14,7 +14,7 @@ export function KeyboardCard() {
   const autocorrect = useAutocorrectSettings((s) => s.enabled)
   return (
     <Card>
-      <Text weight="bold">{t('settings.keyboardCard')}</Text>
+      <Heading>{t('settings.keyboardCard')}</Heading>
       <View style={styles.row}>
         <View style={styles.flex}>
           <Text size="sm">{t('settings.returnSends')}</Text>

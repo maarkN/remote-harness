@@ -5,7 +5,7 @@ import { ScrollView, View } from 'react-native'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
 import { formatElapsed } from '@/core/utils/time'
 import { useNow } from '@/core/utils/use-now'
-import { Button, Text } from '@/ui'
+import { Button, Heading, Text } from '@/ui'
 import { describePermission, permissionTimer } from '../describe'
 
 type Props = {
@@ -33,9 +33,9 @@ export function PermissionCard({ request, busy, onAllow, onAlways, onDeny }: Pro
     <View style={styles.card}>
       <View style={styles.header}>
         <ShieldAlert size={16} color={colors.warning} />
-        <Text weight="bold" color="warning" style={styles.flex} numberOfLines={1}>
+        <Heading color="warning" style={styles.flex} numberOfLines={1}>
           {d.title}
-        </Text>
+        </Heading>
         <Text size="xs" color={timer.urgent ? 'danger' : 'textMuted'}>
           {formatElapsed(timer.elapsedMs)}
         </Text>

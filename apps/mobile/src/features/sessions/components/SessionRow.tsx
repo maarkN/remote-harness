@@ -47,7 +47,14 @@ type Props = {
   onLongPress?: () => void
   /** The subagent icons open the Subagents sheet; stable across renders. */
   onSubagents?: () => void
+  /**
+   * Screen reader actions, the alternative to swiping and long-pressing (#647); stable across
+   * renders. Screen readers read the row as one element, so the subagent icons are one of them.
+   */
+  actions?: RowAction[]
 }
+
+export type RowAction = { name: string; label: string; run: () => void }
 
 /**
  * One session: agent badge · title · relative time / folder · branch · worktree · shared checkout /
@@ -65,6 +72,7 @@ export const SessionRow = memo(function SessionRow({
   following = false,
   onLongPress,
   onSubagents,
+  actions,
 }: Props) {
   const { t } = useTranslation()
   const { colors } = useTheme()
@@ -73,16 +81,16 @@ export const SessionRow = memo(function SessionRow({
   const [hovered, setHovered] = useState(false)
   const agent = sessionAgent(session)
   const expanded = useSessionDensityStore((s) => s.density === 'expanded')
-  const hasSubagents = onSubagents !== undefined && session.subagents.length > 0
   return (
     <Pressable
       onPress={() => openSession(session.id)}
       onLongPress={onLongPress}
       delayLongPress={350}
-      // Screen readers read the row as one element: the subagent icons' sheet is an action of it.
-      accessibilityActions={hasSubagents ? [{ name: 'subagents', label: t('subagents.title') }] : undefined}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      accessibilityActions={actions?.map(({ name, label }) => ({ name, label }))}
       onAccessibilityAction={(event) => {
-        if (event.nativeEvent.actionName === 'subagents') onSubagents?.()
+        actions?.find((action) => action.name === event.nativeEvent.actionName)?.run()
       }}
       onHoverIn={() => setHovered(true)}
       onHoverOut={() => setHovered(false)}
@@ -120,7 +128,7 @@ export const SessionRow = memo(function SessionRow({
           </Text>
         ) : null}
         {isWorktreePath(session.cwd) ? (
-          <Text size="xs" color="textMuted" numberOfLines={1}>
+          <Text size="xs" color="textMuted" numberOfLines={1} accessibilityLabel={t('sessions.worktree')}>
             ⌂ {t('sessions.worktree')}
           </Text>
         ) : null}

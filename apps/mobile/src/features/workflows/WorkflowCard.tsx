@@ -103,7 +103,7 @@ export const WorkflowCard = memo(function WorkflowCard({ item }: { item: Workflo
                 const state = phaseState(row)
                 return (
                   <View key={row.title} style={layout.phase}>
-                    <Text size="sm" color={PHASE_COLORS[state]}>
+                    <Text size="sm" color={PHASE_COLORS[state]} accessibilityLabel={t(`a11y.phase.${state}`)}>
                       {PHASE_GLYPHS[state]}
                     </Text>
                     <View style={layout.flex}>

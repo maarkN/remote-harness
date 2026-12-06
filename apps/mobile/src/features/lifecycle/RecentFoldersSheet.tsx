@@ -6,7 +6,7 @@ import { FlatList, Modal, Pressable, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { relativeTime, shortPath } from '@/core/utils/time'
-import { Button, SheetFrame, Text } from '@/ui'
+import { Button, Heading, SheetFrame, Text } from '@/ui'
 import { recentDetail } from './new-session'
 import { filterRecent, worktreeRoot } from './recent'
 
@@ -41,7 +41,7 @@ export function RecentFoldersSheet({
         style={styles.backdrop}
         sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
       >
-        <Text weight="bold">{t('newSession.recentSheet.title')}</Text>
+        <Heading>{t('newSession.recentSheet.title')}</Heading>
         <TextInput
           value={query}
           onChangeText={setQuery}

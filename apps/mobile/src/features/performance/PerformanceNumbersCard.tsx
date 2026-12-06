@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Platform, StyleSheet, View } from 'react-native'
 import { useLayout } from '@/core/layout'
 import { space } from '@/core/theme'
-import { Button, Card, Text } from '@/ui'
+import { Button, Card, Heading, Text } from '@/ui'
 import { BENCH_HEADER, benchRow } from './bench'
 import { useBenchStore } from './bench-store'
 
@@ -63,7 +63,7 @@ export function PerformanceNumbersCard() {
   return (
     <Card>
       <View style={styles.gap}>
-        <Text weight="bold">{t('perfNumbers.title')}</Text>
+        <Heading>{t('perfNumbers.title')}</Heading>
         <Text size="xs" color="textMuted">
           {t('perfNumbers.hint')}
         </Text>
