@@ -111,7 +111,7 @@ Product copy in the app, the daemon CLI, the installers, the push notifications,
 - **THEN** it still says "Claude Code accounts", because that is what the installer lists
 
 ### Requirement: Machine wording
-User-facing texts of the app SHALL call the paired computer "machine" and MUST NOT say "daemon". Wherever a sentence refers to it, the app SHALL use the machine name: the alias chosen in the app when one exists, else the host name the daemon reports in `auth.ok`, else the generic "your machine" (translated; capitalized at the start of a sentence). The catalogs SHALL express this with `{{machine}}` / `{{Machine}}` placeholders that resolve automatically, so every call site keeps calling `t(key)`. Settings SHALL title the connection section "Machine", show the host name, and offer "Forget this machine". Texts that ask the user to run a command SHALL keep the command verbatim and say where to run it. Code identifiers, protocol fields and the CLI's own texts are not covered.
+User-facing texts of the app SHALL call the paired computer "computer" (never "machine", per the glossary) and MUST NOT say "daemon", "tmux" or "pane" except inside a command the user is asked to run. Wherever a sentence refers to it, the app SHALL use the machine name: the alias chosen in the app when one exists, else the host name the daemon reports in `auth.ok`, else the generic "your computer" (translated; capitalized at the start of a sentence). The catalogs SHALL express this with `{{machine}}` / `{{Machine}}` placeholders that resolve automatically, so every call site keeps calling `t(key)`. Settings → Computer SHALL title the connection card "Computer" and show its name; renaming and forgetting a computer SHALL live in one place, the Computers list. Texts that ask the user to run a command SHALL keep the command verbatim and say where to run it. Code identifiers, protocol fields and the CLI's own texts are not covered.
 
 #### Scenario: Connecting with a known host
 - **WHEN** the app reconnects to a computer whose host name is "MacBook Pro"
@@ -119,7 +119,7 @@ User-facing texts of the app SHALL call the paired computer "machine" and MUST N
 
 #### Scenario: Pairing before any handshake
 - **WHEN** the pairing screen cannot reach the computer
-- **THEN** the error reads "Couldn't connect to your machine." (pt-BR "sua máquina", es-ES "tu máquina")
+- **THEN** the error reads "Couldn't connect to your computer." (pt-BR "seu computador", es-ES "tu ordenador")
 
 #### Scenario: Explicit variable
 - **WHEN** a call site passes `{ machine: 'Studio' }`
@@ -127,7 +127,7 @@ User-facing texts of the app SHALL call the paired computer "machine" and MUST N
 
 #### Scenario: Settings
 - **WHEN** Settings opens while connected to "MacBook Pro"
-- **THEN** the first section is "Machine" with the row "name · MacBook Pro" and the destructive button "Forget this machine"
+- **THEN** the connection card is titled "Computer" with "MacBook Pro", and Rename and Forget are offered only on its row of the Computers list
 
 ### Requirement: Identifiers on the computer
 Everything Remote Harness registers on the computer SHALL carry its own name: the launchd label and bundle identifier `com.alvyntech.remoteharness.daemon`, the systemd unit `remote-harness.service`, the `service` attribute `remote-harness` of its Keychain and Secret Service entries, the default tmux session `remote-harness`, the hook headers `x-remote-harness-secret`, `x-remote-harness-pane` and `x-remote-harness-profile`, the launcher variables `REMOTE_HARNESS_PROFILE`, `REMOTE_HARNESS_NO_ATTACH`, `REMOTE_HARNESS_TMUX`, `REMOTE_HARNESS_<AGENT>_BIN`, `REMOTE_HARNESS_EXEC` and `REMOTE_HARNESS_PROMPT`, the backup suffix `.bak-remote-harness` and the shell PATH block markers `# >>> remote-harness >>>` / `# <<< remote-harness <<<`. `remote-harness update`, `install` and `service install` SHALL migrate an install made before the rename without breaking it: the legacy LaunchAgent (`tech.doctorx.claude-remote`) or unit (`claude-remote.service`) is unloaded and removed before the new one loads, the secrets stored under the legacy service are copied to the new one (the legacy entries are left in place), a live tmux session `claude-remote` is renamed to the configured session when that one does not exist and `config.json` does not pin the old name, and the legacy PATH block is replaced by the new one. For the sessions already running, the daemon SHALL accept the legacy hook headers and the launchers SHALL also export `CLAUDE_REMOTE_PROFILE`, and the generated hook commands SHALL read `REMOTE_HARNESS_PROFILE` with `CLAUDE_REMOTE_PROFILE` as fallback. The `claude-remote` CLI alias stays (see "CLI command and alias").
