@@ -16,6 +16,8 @@ const ptBR = {
     requestAccess: 'Pedir acesso…',
     continue: 'Continuar',
     notNow: 'Agora não',
+    dismiss: 'Dispensar',
+    copied: 'Copiado',
   },
   demo: {
     tryTitle: 'Experimentar a demonstração',
@@ -122,7 +124,7 @@ const ptBR = {
     save: 'Salvar',
     nameInvalid: 'Use de 1 a 64 caracteres.',
     title: 'Aparelhos',
-    loading: 'carregando…',
+    loading: 'Carregando dispositivos…',
     offline: 'Conecte ao computador para ver os aparelhos dele.',
     thisDevice: 'este aparelho',
     lastSeen: 'visto por último {{when}}',
@@ -234,7 +236,7 @@ const ptBR = {
     interrupted: 'Interrompido',
     emptyFirstPrompt: 'Digite seu primeiro prompt para começar…',
     emptyNoMessages: 'Nenhuma mensagem ainda',
-    loading: 'carregando conversa…',
+    loading: 'Carregando a conversa…',
     newMessages: '↓ novas mensagens',
     thinking: '✻ pensando…',
     unknownEntry: '· entrada desconhecida (toque para ver)',
@@ -315,7 +317,8 @@ const ptBR = {
     },
   },
   changes: {
-    loading: 'Carregando…',
+    loading: 'Carregando as alterações…',
+    loadingDiff: 'Carregando o diff…',
     unsupported: 'O daemon deste computador é antigo demais para esta tela.',
     notGit: 'A pasta desta sessão não está num repositório git.',
     detached: 'HEAD destacado',
@@ -367,10 +370,8 @@ const ptBR = {
     prBodyPlaceholder: 'Descrição (Markdown)',
     committed: 'Commit {{commit}} em {{branch}}',
     pushed: 'Push de {{branch}} feito',
-    openCompare: 'Abrir comparação',
     prOpened: 'Pull request aberto',
     openLink: 'Abrir',
-    failed: 'Não deu certo',
   },
   sessionMenu: {
     runCommand: 'Rodar comando…',
@@ -422,6 +423,7 @@ const ptBR = {
     cleanupDetail_one: '{{path}} · {{count}} alteração',
     cleanupDetail_other: '{{path}} · {{count}} alterações',
     copyPath: 'Copiar caminho da pasta',
+    pathCopied: 'Caminho da pasta copiado',
     hide: 'Ocultar da lista',
     /** Bar at the bottom of the list after hiding a session; the action brings it back. */
     hidden: 'Sessão oculta',
@@ -585,7 +587,7 @@ const ptBR = {
     hint: 'Seus prompts nesta sessão, do mais recente ao mais antigo. Toque em um para ir até ele.',
     empty: 'Nenhum prompt carregado ainda.',
     loadEarlier: 'Carregar anteriores',
-    loading: 'carregando…',
+    loading: 'Carregando prompts anteriores…',
     start: 'Início da conversa',
   },
   notificationsIntro: {
@@ -784,7 +786,7 @@ const ptBR = {
     intro:
       'As regras deixam o agente usar as ferramentas correspondentes sem perguntar. Regras criadas por um aparelho podem ser desfeitas; regras escritas no computador só podem ser apagadas aqui.',
     unsupported: 'O daemon deste computador é antigo demais para esta tela.',
-    loading: 'Carregando…',
+    loading: 'Carregando as regras…',
     empty: 'Nenhuma regra de "permitir sempre" neste computador.',
     scope: { profile: 'Perfil', project: 'Projeto' },
     fromApp: 'Criada por um aparelho · {{when}}',
@@ -802,6 +804,7 @@ const ptBR = {
     intro:
       'Respostas dadas pelos aparelhos e mudanças de regras nos últimos 30 dias. O input das ferramentas nunca é guardado.',
     empty: 'Nada nos últimos 30 dias.',
+    loading: 'Carregando a atividade…',
     thisComputer: 'Este computador',
     action: {
       allow: 'Permitido',

@@ -1,24 +1,29 @@
 import * as Clipboard from 'expo-clipboard'
 import * as Haptics from 'expo-haptics'
 import { useEffect, useRef, useState } from 'react'
-import { AccessibilityInfo, Platform, ToastAndroid } from 'react-native'
+import { AccessibilityInfo } from 'react-native'
+import { showStatus } from '@/core/feedback/status-store'
 
 const COPIED_MS = 1500
 
 /**
- * Copies to the clipboard and confirms without blocking: haptic, accessibility announcement and,
- * with `toast` (copies that have no icon to swap), a toast on Android. Local only.
+ * Copies to the clipboard and confirms without blocking. A copy whose button swaps its icon for a
+ * check (`useCopied`) gets a haptic and an accessibility announcement; with `toast` (a menu item,
+ * nothing on screen to change) the transient status says it instead, haptic included (#655).
  */
 export async function copyText(value: string, copied: string, { toast = false } = {}): Promise<boolean> {
   const ok = await Clipboard.setStringAsync(value).catch(() => false)
   if (!ok) return false
-  void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-  if (toast && Platform.OS === 'android') ToastAndroid.show(copied, ToastAndroid.SHORT)
+  if (toast) {
+    showStatus({ message: copied, tone: 'success' })
+    return true
+  }
+  void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined)
   AccessibilityInfo.announceForAccessibility(copied)
   return true
 }
 
-/** "Just copied" flag for swapping a copy icon for a check. */
+/** "Just copied" flag for swapping a copy icon for a check (and its label for "Copied"). */
 export function useCopied() {
   const [copied, setCopied] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)

@@ -1,8 +1,9 @@
 import { Bell, BellOff } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next'
-import { Alert, StyleSheet, Switch, View } from 'react-native'
+import { StyleSheet, Switch, View } from 'react-native'
 import { selectProfiles, useConnectionStore, useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
+import { showFailure } from '@/core/feedback/status-store'
 import type { TFunction } from '@/core/i18n/create'
 import { readableTextColor, space, useTheme } from '@/core/theme'
 import { Card, Heading, IconButton, Text } from '@/ui'
@@ -17,7 +18,7 @@ function toggle(
 ) {
   if (!client) return
   setMuted(client, target, id, muted).catch((e: unknown) =>
-    Alert.alert(t('mute.changeFailed'), errorMessage(e, t)),
+    showFailure(t('mute.changeFailed'), errorMessage(e, t)),
   )
 }
 

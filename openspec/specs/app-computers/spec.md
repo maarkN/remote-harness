@@ -67,7 +67,7 @@ For the active computer the app SHALL try its direct addresses first (a short ti
 - **THEN** the app closes the connection, does not retry, and the banner says the app and the computer run incompatible versions
 
 ### Requirement: Devices settings
-Settings → Devices SHALL list the devices paired with the active computer (name, platform, last seen, this device marked), offer "Add device", which asks for `pairing.create` and shows the code as a QR and a link with its expiry and then, from `pairing.progress`, the confirmation code to type on the other device once it scans the QR, that it paired (refreshing the list) or that wrong codes burned the QR, "Rename" on each device (this one and the others), which opens a sheet with the current name to edit and sends `devices.rename`, and "Revoke" on each device after a confirmation. When this device is revoked (close code 4007), the app SHALL forget that computer and say so.
+Settings → Devices SHALL list the devices paired with the active computer (name, platform, last seen, this device marked), offer "Add device", which asks for `pairing.create` and shows the code as a QR and a link with its expiry and then, from `pairing.progress`, the confirmation code to type on the other device once it scans the QR, that it paired (refreshing the list) or that wrong codes burned the QR, "Rename" on each device (this one and the others), which opens a sheet with the current name to edit and sends `devices.rename`, and "Revoke" on each device after a confirmation. When this device is revoked (close code 4007), the app SHALL forget that computer and say so without an alert: a card on the pairing screen naming the computer when no computer is left (it goes away once the user pairs or dismisses it), the transient status otherwise.
 
 #### Scenario: Add a tablet from the phone
 - **WHEN** the user taps "Add device" on the phone and scans the QR with the tablet
@@ -76,6 +76,10 @@ Settings → Devices SHALL list the devices paired with the active computer (nam
 #### Scenario: Revoked elsewhere
 - **WHEN** the tablet is revoked from the phone
 - **THEN** the tablet forgets that computer and shows that it was removed
+
+#### Scenario: Revoked from the only computer
+- **WHEN** the tablet is paired with one computer only and the phone revokes it
+- **THEN** the tablet opens the pairing screen with a card saying it was removed from that computer, and no alert appears
 
 #### Scenario: Rename the tablet
 - **WHEN** the user renames the tablet's row to "Kitchen iPad" from the phone

@@ -2,7 +2,7 @@ import { Check, Copy } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next'
 import { Pressable, StyleSheet } from 'react-native'
 import { radius, useTheme } from '@/core/theme'
-import { copyText, useCopied } from '../copy-text'
+import { copyText, useCopied } from '@/ui/copy-text'
 
 /** Small dim copy icon that turns into a check for a moment after copying `value`. */
 export function CopyButton({ value, label }: { value: string; label: string }) {

@@ -2,10 +2,11 @@ import type { PushTestResult } from '@remote-harness/protocol'
 import { ChevronRight } from 'lucide-react-native'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Linking, Pressable, StyleSheet, Switch, View } from 'react-native'
+import { Linking, Pressable, StyleSheet, Switch, View } from 'react-native'
 import { useShallow } from 'zustand/react/shallow'
 import { selectProfiles, useConnectionStore, useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
+import { showFailure } from '@/core/feedback/status-store'
 import { makeStyles, readableTextColor, space, useTheme } from '@/core/theme'
 import {
   setLiveStatusEnabled,
@@ -206,7 +207,7 @@ function MutedSheet({ visible, onClose }: { visible: boolean; onClose: () => voi
   const change = (target: 'profile' | 'session', id: string, muted: boolean) => {
     if (!client) return
     setMuted(client, target, id, muted).catch((error: unknown) =>
-      Alert.alert(t('mute.changeFailed'), errorMessage(error, t)),
+      showFailure(t('mute.changeFailed'), errorMessage(error, t)),
     )
   }
   return (

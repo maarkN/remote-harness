@@ -1,8 +1,8 @@
 import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-speech-recognition'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert } from 'react-native'
 import { DaemonRequestError, useDaemonClient } from '@/core/connection'
+import { showStatus } from '@/core/feedback/status-store'
 import { currentLocale } from '@/core/i18n'
 import { classifyRecognitionError } from './error-outcome'
 import { resolveVoiceLanguage } from './language'
@@ -104,7 +104,7 @@ export function useVoiceRecording(
           // Older daemons do not know `voice.polish` yet: say so instead of silently using the
           // raw transcript, which otherwise looks like Polish dictation did nothing (#325).
           if (error instanceof DaemonRequestError && error.code === 'unknown_type') {
-            Alert.alert(t('voice.polishUnsupportedTitle'), t('voice.polishUnsupported'))
+            showStatus({ message: t('voice.polishUnsupportedTitle'), detail: t('voice.polishUnsupported') })
           }
           return null
         })

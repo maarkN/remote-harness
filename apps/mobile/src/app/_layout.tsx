@@ -47,7 +47,7 @@ import { restoreTemplates } from '@/features/templates/store'
 import { restoreVoiceInteraction } from '@/features/voice/voice-interaction-store'
 import { restoreVoiceLanguage } from '@/features/voice/voice-language-store'
 import { restoreVoicePolish } from '@/features/voice/voice-polish-store'
-import { stackScreenOptions } from '@/ui'
+import { StatusHost, stackScreenOptions } from '@/ui'
 
 void SplashScreen.preventAutoHideAsync()
 // Before anything renders, so a crash at start-up is recorded too.
@@ -160,6 +160,8 @@ function Shell({ ready }: { ready: boolean }) {
               </Stack>
             ) : null}
             <CrashPromptSheet />
+            {/* How a quick action went (#655), over every screen. */}
+            <StatusHost />
             {/* Hands-free keeps running when the user leaves the session screen or locks the phone. */}
             <HandsFreeRunner />
           </ConnectionProvider>
