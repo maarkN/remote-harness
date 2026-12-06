@@ -9,10 +9,10 @@ import {
 } from 'lucide-react-native'
 import { memo, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, ScrollView, View } from 'react-native'
+import { type GestureResponderEvent, Pressable, ScrollView, View } from 'react-native'
 import { makeStyles, radius, space, type TextColorName, useTheme } from '@/core/theme'
 import { SideScroll, Text } from '@/ui'
-import { showCommandMenu } from '../../commands/command-menu'
+import { pressAnchor, showCommandMenu } from '../../commands/command-menu'
 import { useRunCommand } from '../../commands/run-context'
 import { ImageStrip } from '../../images/ImageStrip'
 import { toolTabCopyText } from '../copy'
@@ -62,7 +62,13 @@ export const ToolCallCard = memo(function ToolCallCard({
       : null
   const commandMenu =
     runCommand && command
-      ? () => showCommandMenu(command, { t, theme, onRun: () => runCommand.run(command) })
+      ? (event?: GestureResponderEvent) =>
+          showCommandMenu(command, {
+            t,
+            theme,
+            onRun: () => runCommand.run(command),
+            anchor: pressAnchor(event),
+          })
       : undefined
   const commandActions =
     runCommand && command

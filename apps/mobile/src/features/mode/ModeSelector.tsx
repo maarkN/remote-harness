@@ -2,12 +2,12 @@ import type { CodexPreset, PermissionMode, SelectableMode } from '@remote-harnes
 import * as Haptics from 'expo-haptics'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Modal, Pressable } from 'react-native'
+import { Alert, Modal, Platform, Pressable, View } from 'react-native'
 import { useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
 import { agentLabel } from '@/features/sessions/agent'
-import { Button, Heading, SheetFrame, Text } from '@/ui'
+import { Button, Heading, PopupMenu, SheetFrame, Text } from '@/ui'
 import {
   CODEX_PRESETS,
   codexPermissionsLabel,
@@ -70,6 +70,34 @@ export function ModeSelector({
           ? colors.accent
           : colors.textMuted
 
+  const label = mode ? t(`mode.labels.${mode}`) : '—'
+  const a11yLabel = mode ? t('a11y.mode', { mode: t(`mode.labels.${mode}`) }) : t('mode.title')
+
+  // iOS: a pop-up button with the system menu (#651); Android keeps the picker below.
+  if (Platform.OS === 'ios') {
+    return (
+      <PopupMenu
+        title={t('mode.title')}
+        options={SELECTABLE_MODES.map((m) => ({ value: m, label: t(`mode.labels.${m}`) }))}
+        selected={SELECTABLE_MODES.find((m) => m === mode) ?? null}
+        onSelect={choose}
+        disabled={disabled || busy}
+        hitSlop={PILL_SLOP}
+      >
+        <View
+          accessible
+          accessibilityRole="button"
+          accessibilityLabel={a11yLabel}
+          style={[styles.pill, { borderColor: tone, opacity: disabled || busy ? 0.4 : 1 }]}
+        >
+          <Text size="xs" weight="medium" style={{ color: tone }}>
+            {label}
+          </Text>
+        </View>
+      </PopupMenu>
+    )
+  }
+
   return (
     <>
       <Pressable
@@ -78,10 +106,10 @@ export function ModeSelector({
         hitSlop={PILL_SLOP}
         style={[styles.pill, { borderColor: tone, opacity: disabled ? 0.4 : 1 }]}
         accessibilityRole="button"
-        accessibilityLabel={mode ? t('a11y.mode', { mode: t(`mode.labels.${mode}`) }) : t('mode.title')}
+        accessibilityLabel={a11yLabel}
       >
         <Text size="xs" weight="medium" style={{ color: tone }}>
-          {mode ? t(`mode.labels.${mode}`) : '—'}
+          {label}
         </Text>
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
@@ -167,6 +195,36 @@ export function CodexPermissionsChip({
     } finally {
       setBusy(false)
     }
+  }
+
+  if (Platform.OS === 'ios') {
+    return (
+      <PopupMenu
+        title={t('mode.approvalPolicy', { policy: policyText })}
+        options={CODEX_PRESETS.map((preset) => ({
+          value: preset,
+          label: t(`mode.codex.labels.${codexPresetKey(preset)}`),
+        }))}
+        selected={current}
+        onSelect={(preset) => void apply(preset)}
+        disabled={disabled || busy}
+        hitSlop={PILL_SLOP}
+      >
+        <View
+          accessible
+          accessibilityRole="button"
+          accessibilityLabel={t('mode.codex.a11y', { profile: label, policy: policyText })}
+          style={[
+            styles.pill,
+            { borderColor: tone === 'accent' ? colors.accent : color, opacity: disabled || busy ? 0.4 : 1 },
+          ]}
+        >
+          <Text size="xs" weight="medium" style={{ color }}>
+            {label}
+          </Text>
+        </View>
+      </PopupMenu>
+    )
   }
 
   return (

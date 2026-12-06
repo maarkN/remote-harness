@@ -1,8 +1,8 @@
 import { router, Stack, useIsFocused, useLocalSearchParams } from 'expo-router'
-import { ChevronDown, EllipsisVertical, PanelRight, Radio, Terminal } from 'lucide-react-native'
+import { ChevronDown, Ellipsis, EllipsisVertical, PanelRight, Radio, Terminal } from 'lucide-react-native'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Keyboard, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native'
+import { Alert, Keyboard, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { useConnectionStore, useDaemonClient } from '@/core/connection'
 import { useLayout } from '@/core/layout'
 import { makeStyles, radius, space, useLargeText, useTheme } from '@/core/theme'
@@ -114,9 +114,12 @@ export default function SessionRoute() {
   const agent = session ? sessionAgent(session) : null
   // Two-column tablets reach the inspector (terminal, subagents, details) from the header.
   const { layout } = useLayout()
-  // The title stops before the bar's actions (mute, terminal, inspector on iPad, more).
+  // The title grows with the bar and stops before its actions (mute, terminal, inspector on iPad,
+  // more, #651). The bar is as wide as this screen, which is narrower than the window beside the
+  // sidebar and the inspector.
   const { width: windowWidth } = useWindowDimensions()
-  const titleWidth = { maxWidth: headerTitleMaxWidth(windowWidth, layout === 'regular' ? 4 : 3) }
+  const [barWidth, setBarWidth] = useState<number | null>(null)
+  const titleWidth = { maxWidth: headerTitleMaxWidth(barWidth ?? windowWidth, layout === 'regular' ? 4 : 3) }
   const title = session?.title || t('common.session')
   // A focused composer would keep the keyboard over the sheet's lower rows.
   const openSheet = () => {
@@ -214,10 +217,10 @@ export default function SessionRoute() {
                 {layout === 'regular' ? (
                   <IconButton icon={PanelRight} label={t('tablet.inspector')} onPress={toggleInspector} />
                 ) : null}
-                {/* ⋮ opens the same sheet as the title; a later change removes it (#563). */}
+                {/* More opens the same sheet as the title (#563): ⋯ on iOS, ⋮ on Android (#651). */}
                 <View>
                   <IconButton
-                    icon={EllipsisVertical}
+                    icon={Platform.OS === 'ios' ? Ellipsis : EllipsisVertical}
                     label={
                       subagentStats.running > 0
                         ? t('a11y.moreOptionsRunning', { count: subagentStats.running })
@@ -318,89 +321,94 @@ export default function SessionRoute() {
           onClose={() => setModelOpen(false)}
         />
       ) : null}
-      <RunCommandContext.Provider value={runFromConversation}>
-        <ConversationScreen
-          sessionId={id}
-          onKey={prompt.sendKey}
-          historyOpen={historyOpen}
-          onHistoryClose={() => setHistoryOpen(false)}
-          header={
-            session ? (
-              <>
-                {/* Session details live below the header: on iOS 26+ the bar has no room for them. */}
-                <View style={[styles.info, largeText && styles.infoStacked]}>
-                  <View style={[styles.meta, largeText && styles.metaWrap]}>
-                    {agent ? <AgentBadge agent={agent} size={18} /> : null}
-                    <ProfileTag profile={profile ?? { name: session.profileId, color: '' }} />
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={t('sessionDetails.openFolder', { folder: shortPath(session.cwd) })}
-                      accessibilityHint={t('sessionDetails.openHint')}
-                      hitSlop={{ top: 12, bottom: 12 }}
-                      onPress={openSheet}
-                      style={({ pressed }) => [styles.cwd, pressed && styles.pressed]}
-                    >
-                      <Text size="xs" color="textMuted" numberOfLines={1}>
-                        {shortPath(session.cwd)}
-                      </Text>
-                    </Pressable>
-                    <StateBadge state={session.state} />
+      <View style={styles.screen} onLayout={(event) => setBarWidth(event.nativeEvent.layout.width)}>
+        <RunCommandContext.Provider value={runFromConversation}>
+          <ConversationScreen
+            sessionId={id}
+            onKey={prompt.sendKey}
+            historyOpen={historyOpen}
+            onHistoryClose={() => setHistoryOpen(false)}
+            header={
+              session ? (
+                <>
+                  {/* Session details live below the header: on iOS 26+ the bar has no room for them. */}
+                  <View style={[styles.info, largeText && styles.infoStacked]}>
+                    <View style={[styles.meta, largeText && styles.metaWrap]}>
+                      {agent ? <AgentBadge agent={agent} size={18} /> : null}
+                      <ProfileTag profile={profile ?? { name: session.profileId, color: '' }} />
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={t('sessionDetails.openFolder', {
+                          folder: shortPath(session.cwd),
+                        })}
+                        accessibilityHint={t('sessionDetails.openHint')}
+                        hitSlop={{ top: 12, bottom: 12 }}
+                        onPress={openSheet}
+                        style={({ pressed }) => [styles.cwd, pressed && styles.pressed]}
+                      >
+                        <Text size="xs" color="textMuted" numberOfLines={1}>
+                          {shortPath(session.cwd)}
+                        </Text>
+                      </Pressable>
+                      <StateBadge state={session.state} />
+                    </View>
+                    {hasSwitchableModes(agent) ? (
+                      <ModeSelector sessionId={id} mode={session.permissionMode} disabled={!controllable} />
+                    ) : (
+                      <CodexPermissionsChip
+                        sessionId={id}
+                        profile={session.permissionProfile}
+                        policy={session.approvalPolicy}
+                        disabled={!controllable}
+                      />
+                    )}
                   </View>
-                  {hasSwitchableModes(agent) ? (
-                    <ModeSelector sessionId={id} mode={session.permissionMode} disabled={!controllable} />
-                  ) : (
-                    <CodexPermissionsChip
-                      sessionId={id}
-                      profile={session.permissionProfile}
-                      policy={session.approvalPolicy}
-                      disabled={!controllable}
-                    />
-                  )}
-                </View>
-                <StatusBar
-                  status={session.status}
-                  profileId={session.profileId}
-                  branch={session.checkout?.branch ?? null}
-                  provider={provider}
-                  onDetails={openSheet}
-                />
-              </>
-            ) : null
-          }
-          footer={
-            session ? (
-              <>
-                <SessionPermissions
+                  <StatusBar
+                    status={session.status}
+                    profileId={session.profileId}
+                    branch={session.checkout?.branch ?? null}
+                    provider={provider}
+                    onDetails={openSheet}
+                  />
+                </>
+              ) : null
+            }
+            footer={
+              session ? (
+                <>
+                  <SessionPermissions
+                    sessionId={id}
+                    cwd={session.cwd}
+                    profileId={session.profileId}
+                    onOpenTerminal={controllable ? actions.terminal : undefined}
+                  />
+                  <QueueCard sessionId={id} />
+                  <ResumeBanner session={session} />
+                </>
+              ) : null
+            }
+            composer={
+              handsFree ? (
+                <HandsFreeSession />
+              ) : (
+                <SmartComposer
                   sessionId={id}
-                  cwd={session.cwd}
-                  profileId={session.profileId}
-                  onOpenTerminal={controllable ? actions.terminal : undefined}
+                  prompt={prompt}
+                  disabled={!controllable}
+                  autoFocus={autofocus === '1'}
+                  onTemplates={actions.templates}
                 />
-                <QueueCard sessionId={id} />
-                <ResumeBanner session={session} />
-              </>
-            ) : null
-          }
-          composer={
-            handsFree ? (
-              <HandsFreeSession />
-            ) : (
-              <SmartComposer
-                sessionId={id}
-                prompt={prompt}
-                disabled={!controllable}
-                autoFocus={autofocus === '1'}
-                onTemplates={actions.templates}
-              />
-            )
-          }
-        />
-      </RunCommandContext.Provider>
+              )
+            }
+          />
+        </RunCommandContext.Provider>
+      </View>
     </>
   )
 }
 
 const useStyles = makeStyles((theme) => ({
+  screen: { flex: 1 },
   titleButton: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   titleText: { flexShrink: 1 },
   pressed: { opacity: 0.6 },

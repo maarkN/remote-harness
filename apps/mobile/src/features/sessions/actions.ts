@@ -28,10 +28,10 @@ export type SessionFlags = {
 }
 
 /**
- * Items of a session's action sheet (long press, "More"): Close for live sessions or Resume for
- * read-only ones, mute and pin toggles, the live status follow toggle (when the daemon can follow),
- * Clean up worktree for read-only sessions in a worktree, Copy folder path, and Hide for read-only
- * sessions.
+ * Items of a session's menu (the context menu of a long press on iOS, the action sheet of "More"):
+ * Resume for read-only sessions, mute and pin toggles, the live status follow toggle (when the daemon
+ * can follow), Copy folder path, Hide for read-only sessions, and the destructive ones last (#651):
+ * Close for live sessions, Clean up worktree for read-only sessions in a worktree.
  */
 export function sessionActions(
   session: Pick<Session, 'controllable' | 'cwd'>,
@@ -40,9 +40,7 @@ export function sessionActions(
 ): SessionActionItem[] {
   const live = session.controllable
   const items: SessionActionItem[] = [
-    live
-      ? { key: 'close', label: t('sessionActions.close'), destructive: true }
-      : { key: 'resume', label: t('sessionActions.resume') },
+    ...(live ? [] : [{ key: 'resume' as const, label: t('sessionActions.resume') }]),
     flags.muted
       ? { key: 'unmute', label: t('sessionActions.unmute') }
       : { key: 'mute', label: t('sessionActions.mute') },
@@ -57,6 +55,9 @@ export function sessionActions(
         : { key: 'followLive', label: t('sessionActions.followLive') },
     )
   }
+  items.push({ key: 'copyPath', label: t('sessionActions.copyPath') })
+  if (!live) items.push({ key: 'hide', label: t('sessionActions.hide') })
+  if (live) items.push({ key: 'close', label: t('sessionActions.close'), destructive: true })
   const worktree = flags.worktree
   if (!live && (worktree || isWorktreePath(session.cwd))) {
     const detail = worktree
@@ -67,8 +68,6 @@ export function sessionActions(
       : shortPath(session.cwd)
     items.push({ key: 'cleanup', label: t('sessionActions.cleanup'), detail, destructive: true })
   }
-  items.push({ key: 'copyPath', label: t('sessionActions.copyPath') })
-  if (!live) items.push({ key: 'hide', label: t('sessionActions.hide') })
   return items
 }
 

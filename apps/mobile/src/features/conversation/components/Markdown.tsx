@@ -1,6 +1,7 @@
 import { Fragment, isValidElement, memo, type ReactNode, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  type GestureResponderEvent,
   type ImageStyle,
   Pressable,
   Text as RNText,
@@ -13,7 +14,7 @@ import {
 import { MarkedTokenizer, Renderer, useMarkdown } from 'react-native-marked'
 import { fontSize, radius, space, type Theme, useTheme } from '@/core/theme'
 import { SideScroll, Text } from '@/ui'
-import { showCommandMenu } from '../../commands/command-menu'
+import { pressAnchor, showCommandMenu } from '../../commands/command-menu'
 import { isShellBlock, shellCommandText } from '../../commands/logic'
 import { useRunCommand } from '../../commands/run-context'
 import { codeLabel, plainText } from '../copy'
@@ -134,7 +135,10 @@ function CodeBlock({
   const runCommand = useRunCommand()
   const shell = runCommand && isShellBlock(language) ? shellCommandText(code) : ''
   const run = runCommand && shell ? () => runCommand.run(shell) : undefined
-  const menu = run ? () => showCommandMenu(shell, { t, theme, onRun: run }) : undefined
+  const menu = run
+    ? (event?: GestureResponderEvent) =>
+        showCommandMenu(shell, { t, theme, onRun: run, anchor: pressAnchor(event) })
+    : undefined
   return (
     <Pressable
       onLongPress={menu}

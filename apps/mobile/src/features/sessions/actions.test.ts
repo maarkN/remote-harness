@@ -6,10 +6,10 @@ const en = createI18n('en-US').t
 const keys = (items: { key: string }[]) => items.map((i) => i.key)
 
 describe('sessionActions', () => {
-  test('a live session: close, mute, pin, copy path', () => {
+  test('a live session: mute, pin, copy path, and Close last (#651)', () => {
     const items = sessionActions({ controllable: true, cwd: '/w/app' }, { muted: false, pinned: false }, en)
-    expect(keys(items)).toEqual(['close', 'mute', 'pin', 'copyPath'])
-    expect(items[0]).toMatchObject({ label: 'Close session', destructive: true })
+    expect(keys(items)).toEqual(['mute', 'pin', 'copyPath', 'close'])
+    expect(items.at(-1)).toMatchObject({ label: 'Close session', destructive: true })
   })
 
   test('a read-only session: resume, hide, and the toggles reflect the flags', () => {
@@ -22,8 +22,8 @@ describe('sessionActions', () => {
     const flags = { muted: false, pinned: false }
     expect(keys(sessionActions(session, { ...flags, liveFollow: null }, en))).not.toContain('followLive')
     const off = sessionActions(session, { ...flags, liveFollow: false }, en)
-    expect(keys(off)).toEqual(['close', 'mute', 'pin', 'followLive', 'copyPath'])
-    expect(off[3]?.label).toBe('Follow live status')
+    expect(keys(off)).toEqual(['mute', 'pin', 'followLive', 'copyPath', 'close'])
+    expect(off[2]?.label).toBe('Follow live status')
     expect(keys(sessionActions(session, { ...flags, liveFollow: true }, en))).toContain('unfollowLive')
   })
 
@@ -45,6 +45,8 @@ describe('sessionActions', () => {
     expect(known.find((i) => i.key === 'cleanup')?.detail).toBe(
       '~/app/.claude/worktrees/remote-1 · 5 changes',
     )
+    // Destructive, so last.
+    expect(keys(known)).toEqual(['resume', 'mute', 'pin', 'copyPath', 'hide', 'cleanup'])
     // A live session never offers it: the daemon refuses while the agent runs there.
     expect(
       keys(sessionActions({ controllable: true, cwd }, { muted: false, pinned: false }, en)),
