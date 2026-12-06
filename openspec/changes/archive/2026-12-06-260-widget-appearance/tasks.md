@@ -9,5 +9,5 @@
 
 ## 3. Verification
 
-- [ ] 3.1 `pnpm turbo run typecheck test` (without the Go relay), Biome with `--error-on-warnings`, `npx expo export --platform ios`
-- [ ] 3.2 PR test plan lists the device checks (light/dark Home Screen, StandBy, tinted and clear modes, request block, gallery preview)
+- [x] 3.1 `pnpm turbo run typecheck test` (without the Go relay), Biome with `--error-on-warnings`, `npx expo export --platform ios`
+- [x] 3.2 PR test plan lists the device checks (light/dark Home Screen, StandBy, tinted and clear modes, request block, gallery preview)
