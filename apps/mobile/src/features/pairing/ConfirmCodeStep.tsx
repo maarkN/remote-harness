@@ -3,10 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { TextInput, View } from 'react-native'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { Button, Card, Text } from '@/ui'
+import { codeEntry, shownCode } from './confirm-code'
 
 /**
  * After scanning (ADR-0009): the computer now shows a six-digit confirmation code, typed here to
- * complete the pairing. `machine` is the computer's name from the code.
+ * complete the pairing. `machine` is the computer's name from the code. Pair turns on at the sixth
+ * digit, which also sends the code by itself (#658).
  */
 export function ConfirmCodeStep(props: {
   machine: string
@@ -20,7 +22,17 @@ export function ConfirmCodeStep(props: {
   const styles = useStyles()
   const [digits, setDigits] = useState('')
   const names = props.machine ? { machine: props.machine } : {}
-  const submit = () => props.onSubmit(digits)
+  const complete = codeEntry(digits).complete
+  const submit = () => {
+    if (complete && !props.busy) props.onSubmit(digits)
+  }
+  const change = (text: string) => {
+    const entry = codeEntry(text)
+    // The sixth digit (typed, pasted or filled in from a message) sends it; editing a complete
+    // code that failed sends it again once it is whole.
+    if (entry.complete && entry.digits !== digits && !props.busy) props.onSubmit(entry.digits)
+    setDigits(entry.digits)
+  }
   return (
     <View style={styles.gap}>
       <Text size="xl" weight="bold" accessibilityRole="header">
@@ -35,8 +47,8 @@ export function ConfirmCodeStep(props: {
           {t('pairing.confirm.label')}
         </Text>
         <TextInput
-          value={digits}
-          onChangeText={setDigits}
+          value={shownCode(digits)}
+          onChangeText={change}
           accessibilityLabel={t('pairing.confirm.label')}
           placeholder="000 000"
           placeholderTextColor={colors.textMuted}
@@ -63,7 +75,13 @@ export function ConfirmCodeStep(props: {
           onPress={props.onCancel}
           disabled={props.busy}
         />
-        <Button label={t('pairing.confirm.submit')} variant="primary" onPress={submit} loading={props.busy} />
+        <Button
+          label={t('pairing.confirm.submit')}
+          variant="primary"
+          onPress={submit}
+          disabled={!complete}
+          loading={props.busy}
+        />
       </View>
     </View>
   )

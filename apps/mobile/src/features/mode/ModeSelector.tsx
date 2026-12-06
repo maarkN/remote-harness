@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Alert, Modal, Platform, Pressable, View } from 'react-native'
 import { useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
+import { showFailure } from '@/core/feedback/status-store'
 import { keys, useKeyCommand } from '@/core/keyboard/key-commands'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
 import { agentLabel } from '@/features/sessions/agent'
@@ -54,7 +55,7 @@ export function ModeSelector({
         session_busy: t('mode.errors.sessionBusy'),
         not_controllable: t('mode.errors.notControllable'),
       })
-      Alert.alert(t('mode.changeFailed'), message)
+      showFailure(t('mode.changeFailed'), message)
     } finally {
       setBusy(false)
     }
@@ -208,7 +209,7 @@ export function CodexPermissionsChip({
         session_busy: t('mode.errors.sessionBusy'),
         not_controllable: t('mode.errors.notControllable'),
       })
-      Alert.alert(t('mode.changeFailed'), message)
+      showFailure(t('mode.changeFailed'), message)
     } finally {
       setBusy(false)
     }

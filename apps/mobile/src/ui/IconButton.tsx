@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react-native'
 import { useState } from 'react'
-import { Pressable, StyleSheet } from 'react-native'
+import { type GestureResponderEvent, Pressable, StyleSheet } from 'react-native'
 import { type ColorName, radius, useTheme } from '@/core/theme'
 
 export function IconButton({
@@ -15,8 +15,11 @@ export function IconButton({
   filled = false,
 }: {
   icon: LucideIcon
-  /** Omit when using `onPressIn`/`onPressOut` for a press-and-hold interaction instead. */
-  onPress?: () => void
+  /**
+   * Omit when using `onPressIn`/`onPressOut` for a press-and-hold interaction instead. The event
+   * anchors a menu to the button on iPad (`pressAnchor`).
+   */
+  onPress?: (event: GestureResponderEvent) => void
   onPressIn?: () => void
   onPressOut?: () => void
   label: string

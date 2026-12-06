@@ -16,6 +16,8 @@ const esES = {
     requestAccess: 'Solicitar acceso…',
     continue: 'Continuar',
     notNow: 'Ahora no',
+    dismiss: 'Descartar',
+    copied: 'Copiado',
   },
   demo: {
     tryTitle: 'Probar la demo',
@@ -33,8 +35,8 @@ const esES = {
     genericSentence: 'El agente',
   },
   machine: {
-    generic: 'tu máquina',
-    genericSentence: 'Tu máquina',
+    generic: 'tu ordenador',
+    genericSentence: 'Tu ordenador',
   },
   nav: {
     nameDevice: 'Nombre del dispositivo',
@@ -62,7 +64,8 @@ const esES = {
       authenticating: 'autenticando…',
       reconnecting: 'reconectando…',
       asleep: '{{machine}} no responde: puede estar dormido o sin conexión. Reconectando…',
-      unauthorized: 'vinculación rechazada — vuelve a vincular',
+      unauthorized: 'Este teléfono se quitó de {{machine}}.',
+      pairAgain: 'Volver a vincular',
       incompatible: 'la app y {{machine}} tienen versiones incompatibles — actualiza ambos',
       closed: 'desconectado',
     },
@@ -77,7 +80,7 @@ const esES = {
     },
   },
   errors: {
-    invalidCwd: 'Directorio no válido.',
+    invalidCwd: 'Esa carpeta no existe o está fuera de tu carpeta personal.',
     notFound: 'No encontrado: puede que se haya cerrado o eliminado.',
     disconnected: 'Sin conexión con {{machine}}.',
     timeout: '{{Machine}} no respondió.',
@@ -95,6 +98,7 @@ const esES = {
     sessionBusy: 'La sesión está ocupada: inténtalo de nuevo cuando termine.',
     commandsDisabled: 'Los comandos están desactivados en {{machine}}.',
     internal: 'Algo salió mal en {{machine}}.',
+    unexpected: 'Algo salió mal. Inténtalo de nuevo.',
   },
   time: {
     now: 'ahora',
@@ -111,6 +115,8 @@ const esES = {
     forgetTitle: '¿Olvidar {{name}}?',
     forgetBody:
       'Se borrarán las claves de este dispositivo para él. Para usarlo de nuevo, vincúlalo con un código nuevo.',
+    forgetLastBody:
+      'Se borrarán las claves de este dispositivo para él, junto con los borradores y los comandos recientes de este teléfono. Para usarlo de nuevo, vincúlalo con un código nuevo.',
     revokedTitle: 'Eliminado de un ordenador',
     revokedBody:
       'Otro dispositivo eliminó este de {{name}}. Vuelve a vincularlo con un código nuevo para usarlo.',
@@ -122,7 +128,7 @@ const esES = {
     save: 'Guardar',
     nameInvalid: 'Usa de 1 a 64 caracteres.',
     title: 'Dispositivos',
-    loading: 'cargando…',
+    loading: 'Cargando dispositivos…',
     offline: 'Conéctate al ordenador para ver sus dispositivos.',
     thisDevice: 'este dispositivo',
     lastSeen: 'visto por última vez {{when}}',
@@ -146,7 +152,7 @@ const esES = {
   pairing: {
     name: {
       title: 'Ponle nombre a este dispositivo',
-      body: '{{Machine}} muestra sus dispositivos vinculados por nombre: en Ajustes → Dispositivos, en la bandeja y en `remote-harness devices list`. Con un nombre, distingues tus teléfonos.',
+      body: 'Este nombre aparece en {{machine}} y en tus otros dispositivos, para que distingas tus teléfonos.',
       label: 'Nombre del dispositivo',
       save: 'Guardar',
       skip: 'Omitir',
@@ -170,8 +176,9 @@ const esES = {
       'El acceso a la cámara está desactivado para Remote Harness. Actívalo para leer el código, o pega el enlace.',
     typeManually: 'Pegar el enlace',
     connecting: 'conectando…',
-    linkLabel: 'enlace de vinculación',
+    linkLabel: 'Enlace de vinculación',
     connect: 'Conectar',
+    paste: 'Pegar',
     errors: {
       timeout: 'Tiempo agotado. ¿El ordenador está encendido y con Remote Harness en marcha?',
       unauthorized: '{{Machine}} rechazó la vinculación. Vuelve a vincular.',
@@ -190,7 +197,7 @@ const esES = {
     },
     confirm: {
       title: 'Escribe el código que muestra {{machine}}',
-      body: 'Ahora que este móvil pidió emparejarse, {{machine}} muestra un código de 6 dígitos: en la terminal que mostró el QR, en la bandeja o en el móvil que lo mostró. El código nunca va en el QR, así que un QR copiado no basta para emparejar.',
+      body: '{{Machine}} muestra ahora un código de 6 dígitos: en su terminal, en la bandeja o en el dispositivo que mostró el QR. Escríbelo aquí.',
       label: 'Código de confirmación',
       submit: 'Emparejar',
       cancel: 'Cancelar',
@@ -234,7 +241,7 @@ const esES = {
     interrupted: 'Interrumpido',
     emptyFirstPrompt: 'Escribe tu primer prompt para empezar…',
     emptyNoMessages: 'Todavía no hay mensajes',
-    loading: 'cargando conversación…',
+    loading: 'Cargando la conversación…',
     newMessages: '↓ mensajes nuevos',
     thinking: '✻ pensando…',
     unknownEntry: '· entrada desconocida (toca para verla)',
@@ -273,7 +280,7 @@ const esES = {
     moreLines_one: '… +{{count}} línea',
     moreLines_other: '… +{{count}} líneas',
     errors: {
-      notControllable: 'Sesión sin panel de tmux: solo lectura.',
+      notControllable: 'Sesión de solo lectura: ya no se ejecuta en un terminal del ordenador.',
       tooLarge: 'Prompt demasiado grande (máx. 100 KB).',
     },
   },
@@ -315,8 +322,10 @@ const esES = {
     },
   },
   changes: {
-    loading: 'Cargando…',
-    unsupported: 'El daemon de este ordenador es demasiado antiguo para esta pantalla.',
+    loading: 'Cargando los cambios…',
+    loadingDiff: 'Cargando el diff…',
+    unsupported:
+      'Actualiza Remote Harness en el ordenador para usar esta pantalla (`remote-harness update`).',
     notGit: 'La carpeta de esta sesión no está en un repositorio git.',
     detached: 'HEAD separado',
     clean: 'Sin cambios respecto a HEAD.',
@@ -367,10 +376,8 @@ const esES = {
     prBodyPlaceholder: 'Descripción (Markdown)',
     committed: 'Commit {{commit}} en {{branch}}',
     pushed: 'Push de {{branch}} hecho',
-    openCompare: 'Abrir comparación',
     prOpened: 'Pull request abierto',
     openLink: 'Abrir',
-    failed: 'No ha funcionado',
   },
   sessionMenu: {
     runCommand: 'Ejecutar comando…',
@@ -388,7 +395,8 @@ const esES = {
     stopFollowing: 'Dejar de seguir la salida',
     followLive: 'Seguir estado en vivo',
     unfollowLive: 'Dejar de seguir estado en vivo',
-    readOnly: 'Sesión de solo lectura (sin panel tmux): el terminal y los atajos no están disponibles.',
+    readOnly:
+      'Sesión de solo lectura: ya no se ejecuta en un terminal del ordenador, así que el terminal y los atajos no están disponibles.',
     close: 'Cerrar sesión',
     /** `n` es un número simple entre paréntesis, sin plural. */
     subagents: 'Subagentes ({{n}})',
@@ -413,6 +421,7 @@ const esES = {
   sessionActions: {
     close: 'Cerrar sesión',
     resume: 'Reanudar sesión',
+    resumeFailed: 'No se pudo reanudar la sesión',
     mute: 'Silenciar notificaciones',
     unmute: 'Reactivar notificaciones',
     pin: 'Fijar arriba',
@@ -422,13 +431,15 @@ const esES = {
     cleanupDetail_one: '{{path}} · {{count}} cambio',
     cleanupDetail_other: '{{path}} · {{count}} cambios',
     copyPath: 'Copiar ruta de la carpeta',
+    pathCopied: 'Ruta de la carpeta copiada',
     hide: 'Ocultar de la lista',
+    unhide: 'Mostrar en la lista',
     /** Bar at the bottom of the list after hiding a session; the action brings it back. */
     hidden: 'Sesión oculta',
     undo: 'Deshacer',
+    shown: 'De vuelta en la lista',
     followLive: 'Seguir estado en vivo',
     unfollowLive: 'Dejar de seguir estado en vivo',
-    failed: 'No se pudo completar la acción',
     /** Etiquetas de los botones de swipe: una palabra corta cada una. */
     short: {
       close: 'Cerrar',
@@ -438,6 +449,7 @@ const esES = {
       pin: 'Fijar',
       unpin: 'Desfijar',
       hide: 'Ocultar',
+      unhide: 'Mostrar',
       followLive: 'Seguir',
       unfollowLive: 'Dejar',
       resume: 'Reanudar',
@@ -452,7 +464,7 @@ const esES = {
     stateWaiting: 'está esperando un permiso',
     stateIdle: 'está inactiva',
     /** Sigue a `“<título>” <estado>`; `{{agent}}` es el nombre del agente o "El agente". */
-    body: '. {{agent}} recibe Esc y luego /exit; si no termina en 10 s, se cierra su ventana de tmux. La transcripción se conserva y puedes reanudarla después.',
+    body: '. {{agent}} se detiene, y su conversación se conserva para que la reanudes después.',
     cleanupBody:
       'El worktree de “{{title}}” se elimina del ordenador, junto con su rama. La transcripción se conserva.',
     inspecting: 'Comprobando la carpeta…',
@@ -536,7 +548,7 @@ const esES = {
     },
     detached: 'HEAD desacoplado (sin rama)',
     unknown: 'desconocido',
-    controllable: 'controlable (tmux)',
+    controllable: 'controlable',
     labels: {
       folder: 'Carpeta',
       branch: 'Rama',
@@ -547,7 +559,7 @@ const esES = {
       state: 'Estado',
       mode: 'Modo de permisos',
       access: 'Acceso',
-      pane: 'Panel tmux',
+      pane: 'Terminal',
       id: 'ID de la sesión',
       resume: 'Reanudar en el ordenador',
       updated: 'Última actualización',
@@ -585,7 +597,7 @@ const esES = {
     hint: 'Tus prompts en esta sesión, del más reciente al más antiguo. Toca uno para ir a él.',
     empty: 'Aún no hay prompts cargados.',
     loadEarlier: 'Cargar anteriores',
-    loading: 'cargando…',
+    loading: 'Cargando prompts anteriores…',
     start: 'Inicio de la conversación',
   },
   notificationsIntro: {
@@ -599,7 +611,7 @@ const esES = {
     phone: 'Este móvil',
     status: { ready: 'activadas', issue: 'requiere atención', off: 'desactivadas' },
     modes: {
-      firebase: 'Firebase propio',
+      firebase: 'desde el ordenador',
       relay: 'integrado',
       off: 'desactivado',
       unknown: 'desconocido (actualiza Remote Harness en el ordenador)',
@@ -618,7 +630,7 @@ const esES = {
         'El push está desactivado en el ordenador. Ejecuta `remote-harness push on` para reactivarlo.',
       notRegistered: 'Este móvil aún no se ha registrado en {{machine}}. Deja la app conectada un momento.',
       noRelay:
-        'Esta build no tiene push relay, así que el ordenador necesita una cuenta de servicio de Firebase (ver el README).',
+        'Esta compilación no envía notificaciones por sí sola: el ordenador necesita su propia configuración de push (remoteharness.app/docs).',
       relayFailed:
         'No se pudo contactar con el push relay. La app lo intenta de nuevo en la próxima conexión.',
     },
@@ -778,8 +790,9 @@ const esES = {
     hint: 'Reglas de "permitir siempre" de este ordenador, para deshacer o borrar',
     intro:
       'Las reglas dejan que el agente use las herramientas que coinciden sin preguntar. Las reglas creadas desde un dispositivo se pueden deshacer; las escritas en el ordenador solo se pueden borrar aquí.',
-    unsupported: 'El daemon de este ordenador es demasiado antiguo para esta pantalla.',
-    loading: 'Cargando…',
+    unsupported:
+      'Actualiza Remote Harness en el ordenador para usar esta pantalla (`remote-harness update`).',
+    loading: 'Cargando las reglas…',
     empty: 'No hay reglas de "permitir siempre" en este ordenador.',
     scope: { profile: 'Perfil', project: 'Proyecto' },
     fromApp: 'Creada desde un dispositivo · {{when}}',
@@ -798,6 +811,7 @@ const esES = {
     intro:
       'Respuestas dadas desde dispositivos y cambios de reglas de los últimos 30 días. La entrada de las herramientas nunca se guarda.',
     empty: 'Nada en los últimos 30 días.',
+    loading: 'Cargando la actividad…',
     thisComputer: 'Este ordenador',
     action: {
       allow: 'Permitido',
@@ -811,7 +825,7 @@ const esES = {
     title: 'Permisos',
     onThisPhone: 'En este teléfono',
     onThisComputer: 'En este ordenador',
-    computerUnsupported: 'El daemon de este ordenador es demasiado antiguo para reportar esto.',
+    computerUnsupported: 'Actualiza Remote Harness en el ordenador para ver esto (`remote-harness update`).',
     openOnComputer: 'Abrir en el ordenador',
     status: {
       allowed: 'Permitido',
@@ -1053,15 +1067,15 @@ const esES = {
     errors: {
       invalidCwd: 'Directorio no encontrado o fuera de tu carpeta personal.',
       profileNotFound: 'Este perfil ya no existe en el ordenador. Elige otro.',
-      launchFailed: 'No se pudo abrir {{agent}} en tmux: {{reason}}',
+      launchFailed: 'No se pudo abrir {{agent}} en el ordenador: {{reason}}',
       promptTooLarge:
         'El primer prompt es demasiado largo (8 KB como máximo). Crea la sesión y envíalo desde la conversación.',
     },
   },
   resume: {
     title: 'Sesión de solo lectura',
-    hint: 'Reanúdala para continuar en el tmux del ordenador.',
-    launched: 'Abriendo en el tmux del ordenador. Si tarda, mira el terminal.',
+    hint: 'Reanúdala para continuar en el ordenador.',
+    launched: 'Abriendo en el ordenador. Si tarda, mira su terminal.',
     opening: 'Abriendo…',
     resume: 'Reanudar',
   },
@@ -1069,7 +1083,7 @@ const esES = {
     title: 'Modo de permisos',
     hint: 'Se cambia con Mayús+Tab en el ordenador; el modo mostrado es el confirmado en la línea de estado.',
     switching: 'cambiando…',
-    changeFailed: 'No se ha podido cambiar el modo',
+    changeFailed: 'No se pudo cambiar el modo',
     autoConfirmTitle: '¿Activar el modo auto?',
     autoConfirmBody:
       '{{agent}} decidirá por su cuenta qué acciones ejecutar, sin pedir aprobación, mientras nadie mira el ordenador.',
@@ -1108,7 +1122,7 @@ const esES = {
   },
   mute: {
     notifications: 'Notificaciones',
-    changeFailed: 'No se ha podido cambiar',
+    changeFailed: 'No se pudieron cambiar las notificaciones',
     mute: 'Silenciar notificaciones',
     unmute: 'Reactivar notificaciones',
   },
@@ -1137,12 +1151,13 @@ const esES = {
     all: 'todos',
     active: 'activas',
     ended: 'terminadas',
+    hiddenFilter: 'ocultas ({{count}})',
     searchPlaceholder: 'Buscar sesiones y conversaciones',
     clearSearch: 'Borrar búsqueda',
     noMatch: 'Ninguna sesión coincide con los filtros',
     clearFilters: 'Quitar filtros',
     emptyTitle: 'No hay sesiones',
-    emptyBody: 'Inicia una sesión en el ordenador con los launchers:',
+    emptyBody: 'O inicia una en el ordenador con los launchers:',
     emptyHint: 'Las sesiones abiertas con `claude` a secas aparecen como solo lectura.',
     detailEmptyTitle: 'Selecciona una sesión',
     detailEmptyBody: 'Elige una sesión de la lista para ver la conversación aquí.',
@@ -1153,8 +1168,7 @@ const esES = {
       checklist: {
         computerAwake:
           'El ordenador está encendido y despierto — sin suspenderse, con la tapa abierta o configurado para no suspenderse.',
-        daemonRunning:
-          'El daemon de Remote Harness está en ejecución en el ordenador (`remote-harness status`).',
+        daemonRunning: 'Remote Harness se está ejecutando en el ordenador (`remote-harness status`).',
         online:
           'El ordenador y este móvil tienen conexión (cualquier red: en casa hablan directo, fuera a través del relay de conexión).',
       },
@@ -1220,6 +1234,7 @@ const esES = {
     queueLabel: 'Poner en cola',
     failed: 'No se pudo entregar',
     actionFailed: 'No se pudo actualizar la cola',
+    removed: 'Mensaje eliminado',
     withPhotos_one: '+{{count}} foto',
     withPhotos_other: '+{{count}} fotos',
   },
@@ -1241,6 +1256,7 @@ const esES = {
   liveFollow: {
     following: 'Siguiendo el estado en vivo',
     autoFollow: 'Seguir sesiones nuevas',
+    changeFailed: 'No se pudo cambiar el estado en vivo',
     autoFollowHint: 'Estado en vivo de cada sesión nueva de este perfil en este teléfono.',
   },
   /** Etiquetas de la fila de atajos del teclado físico (cortas, en minúsculas). */
@@ -1368,7 +1384,7 @@ const esES = {
     open: 'Workflow {{name}}: {{summary}}',
   },
   settings: {
-    machine: 'Máquina',
+    machine: 'Ordenador',
     name: 'nombre',
     host: 'host',
     version: 'versión',
@@ -1388,8 +1404,6 @@ const esES = {
       dark: 'Oscuro',
       light: 'Claro',
     },
-    expandedList: 'Lista de sesiones expandida',
-    expandedListHint: 'Muestra el último prompt, respuesta o herramienta debajo de cada sesión.',
     appIcon: {
       title: 'Icono de la app',
       row: 'Icono de la app · {{icon}}',
@@ -1399,19 +1413,15 @@ const esES = {
     },
     profiles: 'Perfiles',
     noProfiles: 'No se ha encontrado ningún perfil en el ordenador.',
-    forgetButton: 'Olvidar esta máquina',
-    forgetTitle: '¿Olvidar esta máquina?',
-    forgetBody:
-      'Se borrarán las claves de este dispositivo para el ordenador. Tendrás que volver a vincularlo.',
     forget: 'Olvidar',
     editName: 'Editar nombre',
-    nameTitle: 'Nombre de la máquina',
+    nameTitle: 'Nombre del ordenador',
     nameHint: 'Se muestra en lugar del hostname ({{host}}). Déjalo vacío para usar el hostname.',
     save: 'Guardar',
     alias: 'alias {{alias}}',
     profileAgent: 'Agente',
     profileAlias: 'Alias',
-    profileConfigDir: 'Carpeta de config',
+    profileConfigDir: 'Carpeta de configuración',
     profileProvider: 'Proveedor',
     profileModel: 'Modelo predeterminado',
     profileCredits: 'Créditos',
@@ -1489,8 +1499,7 @@ const esES = {
     performance: 'Enviar datos de rendimiento',
     performanceHint:
       'Inicio de la app, pantallas congeladas y momentos lentos de la app, para encontrar qué la hace lenta. Nunca tus sesiones ni la dirección de tu ordenador.',
-    unavailable:
-      'Esta compilación no tiene Firebase: los informes solo se pueden compartir o publicar como issue en GitHub.',
+    unavailable: 'Esta compilación no envía informes: compártelos o publícalos como issue en GitHub.',
     recorded_one: '{{count}} error registrado en este teléfono',
     recorded_other: '{{count}} errores registrados en este teléfono',
     crash: {
@@ -1530,9 +1539,9 @@ const esES = {
         'El acceso al micrófono está desactivado para Remote Harness. Actívalo para grabar un audio.',
       includeLogs: 'Incluir los logs del ordenador',
       includeLogsHint:
-        'Los archivos de log del daemon, sin secretos, correos ni direcciones, quitados en el propio ordenador. Se muestran abajo antes de enviar.',
+        'Los logs recientes del ordenador, sin secretos, correos ni direcciones, quitados allí mismo. Se muestran abajo antes de enviar.',
       logsLoading: 'Leyendo los logs del ordenador…',
-      logsUnavailable: 'El ordenador no envió sus logs (sin conexión, o un daemon más antiguo).',
+      logsUnavailable: 'El ordenador no envió sus logs (sin conexión, o un Remote Harness más antiguo).',
       sendHint:
         'Se envía a remoteharness.app y se guarda 30 días. Las capturas, los vídeos y el audio pueden mostrar lo que había en tu pantalla: quita antes lo que sea privado.',
       sentWithId: 'Enviado · informe {{id}}. ¡Gracias!',
@@ -1569,6 +1578,8 @@ const esES = {
     runtime: 'runtime',
     update: 'actualización',
     builtIn: 'integrada',
+    developerOn: 'Modo de desarrollador activado',
+    developerOff: 'Modo de desarrollador desactivado',
     channel: 'canal',
     channels: { production: 'producción', development: 'desarrollo' },
     developmentTitle: '¿Recibir actualizaciones de desarrollo?',
@@ -1594,19 +1605,19 @@ const esES = {
   },
   daemonUpdate: {
     title: 'Ordenador',
-    version: 'daemon',
+    version: 'Versión',
     channel: 'canal',
     channels: { main: 'estable', development: 'development' },
     check: 'Buscar actualizaciones',
     update: 'Actualizar el ordenador',
     checking: 'Buscando una versión nueva…',
-    upToDate: 'El daemon está actualizado.',
+    upToDate: 'Remote Harness está actualizado en el ordenador.',
     available: 'La {{version}} está disponible.',
     older: 'La {{version}} está disponible: una versión anterior, porque el canal cambió.',
     steps: {
       fetching: 'Descargando la versión nueva… (1/3)',
       building: 'Compilando… (2/3)',
-      restarting: 'Reiniciando el daemon… (3/3)',
+      restarting: 'Reiniciando Remote Harness en el ordenador… (3/3)',
     },
     updated: 'Actualizado a la {{version}}.',
     failed: 'La actualización falló: {{error}}.',
@@ -1618,11 +1629,10 @@ const esES = {
       'no-service':
         'El daemon no funciona como servicio en segundo plano y no puede reiniciarse: ejecuta `remote-harness update` en {{machine}}.',
     },
-    unsupported:
-      'Este daemon se actualiza desde el ordenador: ejecuta `remote-harness update` en {{machine}}.',
+    unsupported: '{{Machine}} se actualiza desde su propio terminal: ejecuta `remote-harness update` allí.',
     confirmTitle: '¿Actualizar {{machine}}?',
     confirmBody:
-      'El daemon se reinicia y la app se reconecta en un minuto aproximadamente. Las sesiones siguen en tmux.',
+      'Remote Harness se reinicia en el ordenador y la app se reconecta en un minuto aproximadamente. Tus sesiones siguen en marcha.',
     confirmOlder: 'Esto instala la {{version}}, anterior a la {{current}}, porque el canal cambió.',
     confirmBusy: 'Hay una sesión en marcha o esperándote ahora mismo.',
     confirm: 'Actualizar',
@@ -1630,14 +1640,15 @@ const esES = {
     refused: {
       running: 'Ya hay una actualización en curso en el ordenador.',
       nothing: 'El ordenador ya está actualizado.',
-      notInstaller: 'Este daemon no se ejecuta desde el instalador, así que no puede actualizarse.',
+      notInstaller:
+        'Remote Harness no se instaló con el instalador en este ordenador, así que no puede actualizarse solo.',
     },
   },
   terminal: {
     space: 'espacio',
     readOnly: {
       title: 'Sin terminal',
-      body: 'Esta sesión ya no tiene un panel de tmux en {{machine}}, así que no hay nada que mostrar aquí. Su conversación se conserva.',
+      body: 'Esta sesión ya no se ejecuta en un terminal de {{machine}}, así que no hay nada que mostrar aquí. Su conversación se conserva.',
     },
   },
   push: {
@@ -1710,7 +1721,7 @@ const esES = {
   },
   schedules: {
     title: 'Prompts programados',
-    hint: 'El ordenador envía estos prompts con su propio reloj, con la app cerrada. Una ejecución que se perdió (en reposo, daemon parado) te espera aquí.',
+    hint: 'El ordenador envía estos prompts con su propio reloj, con la app cerrada. Una ejecución que se perdió (en reposo, o con Remote Harness detenido) te espera aquí.',
     new: 'Nueva programación',
     edit: 'Editar programación',
     empty: 'No hay prompts programados',
@@ -1729,28 +1740,30 @@ const esES = {
     profileLabel: 'Perfil',
     folderLabel: 'Carpeta',
     folderPlaceholder: '~/code/app',
+    recentFolders: 'Recientes',
     worktree: 'Copia aislada (git worktree)',
     whenLabel: 'Cuándo',
     repeat: 'Repetir',
     once: 'Una vez',
     daysHint: 'Ningún día marcado = todos los días.',
-    timeLabel: 'Hora (HH:MM)',
-    dateLabel: 'Fecha (AAAA-MM-DD)',
+    timeLabel: 'Hora',
+    dateLabel: 'Fecha',
     clockHint: 'Las horas siguen el reloj del ordenador.',
+    pickHint: 'Abre el selector',
     enabled: 'Activa',
     save: 'Guardar',
     delete: 'Borrar programación',
     deleteTitle: '¿Borrar esta programación?',
     deleteBody: '“{{title}}” no volverá a ejecutarse.',
     runNow: 'Ejecutar ahora',
-    failed: 'No ha funcionado',
+    failed: 'No se pudo actualizar la programación',
     errors: {
       title: 'Ponle un título.',
       prompt: 'Escribe el prompt.',
       promptTooLong: 'El prompt supera los {{max}} caracteres.',
       target: 'Elige dónde se ejecuta.',
-      time: 'Hora como HH:MM.',
-      date: 'Fecha como AAAA-MM-DD.',
+      time: 'Elige una hora.',
+      date: 'Elige una fecha.',
       past: 'Ese momento ya pasó.',
     },
     when: {

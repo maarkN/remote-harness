@@ -441,6 +441,7 @@ export class DemoDaemon {
       case 'attachment.upload':
       case 'queue.update':
       case 'queue.remove':
+      case 'queue.restore':
       case 'queue.sendNow':
       case 'queue.flush':
       case 'live.follow':

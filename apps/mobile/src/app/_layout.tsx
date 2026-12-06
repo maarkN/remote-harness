@@ -41,13 +41,14 @@ import { restoreSessionDensity } from '@/features/sessions/density-store'
 import { restoreSessionPrefs } from '@/features/sessions/prefs-store'
 import { restoreSessionSort } from '@/features/sessions/sort-store'
 import { restoreAppIconPreference, useApplyAppIcon } from '@/features/settings/app-icon-store'
+import { restoreDeveloperMode } from '@/features/settings/developer-store'
 import { restoreMachineAlias, useMachineNameSync } from '@/features/settings/machine-store'
 import { useRevokedNotice } from '@/features/settings/use-revoked-notice'
 import { restoreTemplates } from '@/features/templates/store'
 import { restoreVoiceInteraction } from '@/features/voice/voice-interaction-store'
 import { restoreVoiceLanguage } from '@/features/voice/voice-language-store'
 import { restoreVoicePolish } from '@/features/voice/voice-polish-store'
-import { stackScreenOptions } from '@/ui'
+import { StatusHost, stackScreenOptions } from '@/ui'
 
 void SplashScreen.preventAutoHideAsync()
 // Before anything renders, so a crash at start-up is recorded too.
@@ -90,6 +91,7 @@ export default function RootLayout() {
     void restoreLanguagePreference()
     void restorePerformanceSetting()
     void restoreShakeSetting()
+    void restoreDeveloperMode()
     void restoreThemePreference()
     void restoreAppIconPreference()
     void restoreSessionSort()
@@ -160,6 +162,8 @@ function Shell({ ready }: { ready: boolean }) {
               </Stack>
             ) : null}
             <CrashPromptSheet />
+            {/* How a quick action went (#655), over every screen. */}
+            <StatusHost />
             {/* Hands-free keeps running when the user leaves the session screen or locks the phone. */}
             <HandsFreeRunner />
           </ConnectionProvider>

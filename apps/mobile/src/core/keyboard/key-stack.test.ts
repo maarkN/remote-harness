@@ -85,8 +85,8 @@ test('removing one handler keeps the others of the same key', () => {
 
 test('nativeCommand: the title is listed only while a handler is live', () => {
   expect(nativeCommand('normal', 'Find')).toEqual({ priority: false, title: 'Find' })
-  expect(nativeCommand('priority', 'Send now')).toEqual({ priority: true, title: 'Send now' })
-  expect(nativeCommand('none', 'Older match')).toEqual({ priority: false, title: null })
+  expect(nativeCommand('priority', 'Send Now')).toEqual({ priority: true, title: 'Send Now' })
+  expect(nativeCommand('none', 'Older Match')).toEqual({ priority: false, title: null })
   expect(nativeCommand('normal', undefined)).toEqual({ priority: false, title: null })
 })
 

@@ -16,6 +16,8 @@ const ptBR = {
     requestAccess: 'Pedir acesso…',
     continue: 'Continuar',
     notNow: 'Agora não',
+    dismiss: 'Dispensar',
+    copied: 'Copiado',
   },
   demo: {
     tryTitle: 'Experimentar a demonstração',
@@ -33,8 +35,8 @@ const ptBR = {
     genericSentence: 'O agente',
   },
   machine: {
-    generic: 'sua máquina',
-    genericSentence: 'Sua máquina',
+    generic: 'seu computador',
+    genericSentence: 'Seu computador',
   },
   nav: {
     nameDevice: 'Nome do aparelho',
@@ -62,7 +64,8 @@ const ptBR = {
       authenticating: 'autenticando…',
       reconnecting: 'reconectando…',
       asleep: '{{machine}} não responde: pode estar dormindo ou offline. Reconectando…',
-      unauthorized: 'pareamento recusado — pareie novamente',
+      unauthorized: 'Este celular foi removido de {{machine}}.',
+      pairAgain: 'Parear de novo',
       incompatible: 'o app e {{machine}} estão em versões incompatíveis — atualize os dois',
       closed: 'desconectado',
     },
@@ -77,7 +80,7 @@ const ptBR = {
     },
   },
   errors: {
-    invalidCwd: 'Diretório inválido.',
+    invalidCwd: 'Essa pasta não existe ou fica fora da sua pasta pessoal.',
     notFound: 'Não encontrado: pode ter sido fechado ou removido.',
     disconnected: 'Sem conexão com {{machine}}.',
     timeout: '{{Machine}} não respondeu.',
@@ -95,6 +98,7 @@ const ptBR = {
     sessionBusy: 'A sessão está ocupada: tente de novo quando ela terminar.',
     commandsDisabled: 'Os comandos estão desligados em {{machine}}.',
     internal: 'Algo deu errado em {{machine}}.',
+    unexpected: 'Algo deu errado. Tente de novo.',
   },
   time: {
     now: 'agora',
@@ -111,6 +115,8 @@ const ptBR = {
     forgetTitle: 'Esquecer {{name}}?',
     forgetBody:
       'As chaves deste aparelho para ele serão apagadas. Para usá-lo de novo, pareie com um código novo.',
+    forgetLastBody:
+      'As chaves deste aparelho para ele serão apagadas, junto com os rascunhos e os comandos recentes deste celular. Para usá-lo de novo, pareie com um código novo.',
     revokedTitle: 'Removido de um computador',
     revokedBody:
       'Este aparelho foi removido de {{name}} por outro aparelho. Pareie de novo com um código novo para usá-lo.',
@@ -122,7 +128,7 @@ const ptBR = {
     save: 'Salvar',
     nameInvalid: 'Use de 1 a 64 caracteres.',
     title: 'Aparelhos',
-    loading: 'carregando…',
+    loading: 'Carregando dispositivos…',
     offline: 'Conecte ao computador para ver os aparelhos dele.',
     thisDevice: 'este aparelho',
     lastSeen: 'visto por último {{when}}',
@@ -146,7 +152,7 @@ const ptBR = {
   pairing: {
     name: {
       title: 'Dê um nome a este aparelho',
-      body: '{{Machine}} lista os aparelhos pareados pelo nome: em Configurações → Aparelhos, na bandeja e em `remote-harness devices list`. Com um nome, dá para diferenciar seus celulares.',
+      body: 'Este nome aparece em {{machine}} e nos seus outros aparelhos, para você distinguir seus celulares.',
       label: 'Nome do aparelho',
       save: 'Salvar',
       skip: 'Pular',
@@ -170,8 +176,9 @@ const ptBR = {
       'O acesso à câmera está desligado para o Remote Harness. Ligue para ler o código, ou cole o link.',
     typeManually: 'Colar o link',
     connecting: 'conectando…',
-    linkLabel: 'link de pareamento',
+    linkLabel: 'Link de pareamento',
     connect: 'Conectar',
+    paste: 'Colar',
     errors: {
       timeout: 'Tempo esgotado. O computador está ligado e com o Remote Harness rodando?',
       unauthorized: '{{Machine}} recusou o pareamento. Pareie de novo.',
@@ -190,7 +197,7 @@ const ptBR = {
     },
     confirm: {
       title: 'Digite o código mostrado em {{machine}}',
-      body: 'Agora que este celular pediu para parear, {{machine}} mostra um código de 6 dígitos: no terminal que mostrou o QR, na bandeja ou no celular que o mostrou. O código nunca vai no QR, então um QR copiado sozinho não pareia.',
+      body: '{{Machine}} agora mostra um código de 6 dígitos: no terminal, na bandeja ou no aparelho que mostrou o QR. Digite-o aqui.',
       label: 'Código de confirmação',
       submit: 'Parear',
       cancel: 'Cancelar',
@@ -234,7 +241,7 @@ const ptBR = {
     interrupted: 'Interrompido',
     emptyFirstPrompt: 'Digite seu primeiro prompt para começar…',
     emptyNoMessages: 'Nenhuma mensagem ainda',
-    loading: 'carregando conversa…',
+    loading: 'Carregando a conversa…',
     newMessages: '↓ novas mensagens',
     thinking: '✻ pensando…',
     unknownEntry: '· entrada desconhecida (toque para ver)',
@@ -273,7 +280,7 @@ const ptBR = {
     moreLines_one: '… +{{count}} linha',
     moreLines_other: '… +{{count}} linhas',
     errors: {
-      notControllable: 'Sessão sem painel tmux: somente leitura.',
+      notControllable: 'Sessão somente leitura: ela não roda mais em um terminal do computador.',
       tooLarge: 'Prompt grande demais (máx. 100 KB).',
     },
   },
@@ -315,8 +322,9 @@ const ptBR = {
     },
   },
   changes: {
-    loading: 'Carregando…',
-    unsupported: 'O daemon deste computador é antigo demais para esta tela.',
+    loading: 'Carregando as alterações…',
+    loadingDiff: 'Carregando o diff…',
+    unsupported: 'Atualize o Remote Harness no computador para usar esta tela (`remote-harness update`).',
     notGit: 'A pasta desta sessão não está num repositório git.',
     detached: 'HEAD destacado',
     clean: 'Nenhuma alteração em relação ao HEAD.',
@@ -367,10 +375,8 @@ const ptBR = {
     prBodyPlaceholder: 'Descrição (Markdown)',
     committed: 'Commit {{commit}} em {{branch}}',
     pushed: 'Push de {{branch}} feito',
-    openCompare: 'Abrir comparação',
     prOpened: 'Pull request aberto',
     openLink: 'Abrir',
-    failed: 'Não deu certo',
   },
   sessionMenu: {
     runCommand: 'Rodar comando…',
@@ -388,7 +394,8 @@ const ptBR = {
     stopFollowing: 'Parar de acompanhar a saída',
     followLive: 'Acompanhar status ao vivo',
     unfollowLive: 'Parar de acompanhar status ao vivo',
-    readOnly: 'Sessão somente leitura (sem painel tmux): o terminal e os atalhos não estão disponíveis.',
+    readOnly:
+      'Sessão somente leitura: ela não roda mais em um terminal do computador, então o terminal e os atalhos não estão disponíveis.',
     close: 'Encerrar sessão',
     /** `n` é um número simples entre parênteses, sem plural. */
     subagents: 'Subagentes ({{n}})',
@@ -413,6 +420,7 @@ const ptBR = {
   sessionActions: {
     close: 'Encerrar sessão',
     resume: 'Retomar sessão',
+    resumeFailed: 'Não foi possível retomar a sessão',
     mute: 'Silenciar notificações',
     unmute: 'Reativar notificações',
     pin: 'Fixar no topo',
@@ -422,13 +430,15 @@ const ptBR = {
     cleanupDetail_one: '{{path}} · {{count}} alteração',
     cleanupDetail_other: '{{path}} · {{count}} alterações',
     copyPath: 'Copiar caminho da pasta',
+    pathCopied: 'Caminho da pasta copiado',
     hide: 'Ocultar da lista',
+    unhide: 'Mostrar na lista',
     /** Bar at the bottom of the list after hiding a session; the action brings it back. */
     hidden: 'Sessão oculta',
     undo: 'Desfazer',
+    shown: 'De volta à lista',
     followLive: 'Acompanhar status ao vivo',
     unfollowLive: 'Parar de acompanhar status ao vivo',
-    failed: 'Não foi possível concluir a ação',
     /** Rótulos dos botões de swipe: uma palavra curta cada. */
     short: {
       close: 'Encerrar',
@@ -438,6 +448,7 @@ const ptBR = {
       pin: 'Fixar',
       unpin: 'Desafixar',
       hide: 'Ocultar',
+      unhide: 'Mostrar',
       followLive: 'Acompanhar',
       unfollowLive: 'Parar',
       resume: 'Retomar',
@@ -452,7 +463,7 @@ const ptBR = {
     stateWaiting: 'está aguardando uma permissão',
     stateIdle: 'está ociosa',
     /** Segue `“<título>” <estado>`; `{{agent}}` é o nome do agente ou "O agente". */
-    body: '. {{agent}} recebe Esc e depois /exit; se não encerrar em 10 s, a janela do tmux é fechada. A transcrição fica e você pode retomá-la depois.',
+    body: '. {{agent}} para, e a conversa fica para você retomá-la depois.',
     cleanupBody:
       'O worktree de “{{title}}” é removido do computador, junto com o branch. A transcrição fica.',
     inspecting: 'Verificando a pasta…',
@@ -536,7 +547,7 @@ const ptBR = {
     },
     detached: 'HEAD destacado (sem branch)',
     unknown: 'desconhecido',
-    controllable: 'controlável (tmux)',
+    controllable: 'controlável',
     labels: {
       folder: 'Pasta',
       branch: 'Branch',
@@ -547,7 +558,7 @@ const ptBR = {
       state: 'Estado',
       mode: 'Modo de permissão',
       access: 'Acesso',
-      pane: 'Painel tmux',
+      pane: 'Terminal',
       id: 'ID da sessão',
       resume: 'Retomar no computador',
       updated: 'Última atualização',
@@ -585,7 +596,7 @@ const ptBR = {
     hint: 'Seus prompts nesta sessão, do mais recente ao mais antigo. Toque em um para ir até ele.',
     empty: 'Nenhum prompt carregado ainda.',
     loadEarlier: 'Carregar anteriores',
-    loading: 'carregando…',
+    loading: 'Carregando prompts anteriores…',
     start: 'Início da conversa',
   },
   notificationsIntro: {
@@ -599,7 +610,7 @@ const ptBR = {
     phone: 'Este celular',
     status: { ready: 'ligadas', issue: 'precisa de atenção', off: 'desligadas' },
     modes: {
-      firebase: 'Firebase próprio',
+      firebase: 'pelo computador',
       relay: 'embutido',
       off: 'desligado',
       unknown: 'desconhecido (atualize o Remote Harness no computador)',
@@ -618,7 +629,7 @@ const ptBR = {
       notRegistered:
         'Este celular ainda não se registrou em {{machine}}. Deixe o app conectado por um instante.',
       noRelay:
-        'Este build não tem push relay, então o computador precisa de uma conta de serviço do Firebase (veja o README).',
+        'Este build não envia notificações sozinho: o computador precisa de uma configuração de push própria (remoteharness.app/docs).',
       relayFailed: 'Não foi possível falar com o push relay. O app tenta de novo na próxima conexão.',
     },
     test: 'Enviar notificação de teste',
@@ -783,8 +794,8 @@ const ptBR = {
     hint: 'Regras de "permitir sempre" deste computador, para desfazer ou apagar',
     intro:
       'As regras deixam o agente usar as ferramentas correspondentes sem perguntar. Regras criadas por um aparelho podem ser desfeitas; regras escritas no computador só podem ser apagadas aqui.',
-    unsupported: 'O daemon deste computador é antigo demais para esta tela.',
-    loading: 'Carregando…',
+    unsupported: 'Atualize o Remote Harness no computador para usar esta tela (`remote-harness update`).',
+    loading: 'Carregando as regras…',
     empty: 'Nenhuma regra de "permitir sempre" neste computador.',
     scope: { profile: 'Perfil', project: 'Projeto' },
     fromApp: 'Criada por um aparelho · {{when}}',
@@ -802,6 +813,7 @@ const ptBR = {
     intro:
       'Respostas dadas pelos aparelhos e mudanças de regras nos últimos 30 dias. O input das ferramentas nunca é guardado.',
     empty: 'Nada nos últimos 30 dias.',
+    loading: 'Carregando a atividade…',
     thisComputer: 'Este computador',
     action: {
       allow: 'Permitido',
@@ -815,7 +827,7 @@ const ptBR = {
     title: 'Permissões',
     onThisPhone: 'Neste celular',
     onThisComputer: 'Neste computador',
-    computerUnsupported: 'O daemon deste computador é antigo demais para reportar isso.',
+    computerUnsupported: 'Atualize o Remote Harness no computador para ver isso (`remote-harness update`).',
     openOnComputer: 'Abrir no computador',
     status: {
       allowed: 'Permitido',
@@ -1056,15 +1068,15 @@ const ptBR = {
     errors: {
       invalidCwd: 'Diretório não encontrado ou fora da sua pasta pessoal.',
       profileNotFound: 'Este perfil não existe mais no computador. Escolha outro.',
-      launchFailed: 'Não foi possível abrir {{agent}} no tmux: {{reason}}',
+      launchFailed: 'Não foi possível abrir {{agent}} no computador: {{reason}}',
       promptTooLarge:
         'O primeiro prompt é longo demais (no máximo 8 KB). Inicie a sessão e envie pela conversa.',
     },
   },
   resume: {
     title: 'Sessão somente leitura',
-    hint: 'Retome para continuar no tmux do computador.',
-    launched: 'Abrindo no tmux do computador. Se demorar, veja o terminal.',
+    hint: 'Retome para continuar no computador.',
+    launched: 'Abrindo no computador. Se demorar, veja o terminal dele.',
     opening: 'Abrindo…',
     resume: 'Retomar',
   },
@@ -1111,7 +1123,7 @@ const ptBR = {
   },
   mute: {
     notifications: 'Notificações',
-    changeFailed: 'Não foi possível alterar',
+    changeFailed: 'Não foi possível alterar as notificações',
     mute: 'Silenciar notificações',
     unmute: 'Reativar notificações',
   },
@@ -1140,12 +1152,13 @@ const ptBR = {
     all: 'todos',
     active: 'ativas',
     ended: 'encerradas',
+    hiddenFilter: 'ocultas ({{count}})',
     searchPlaceholder: 'Buscar sessões e conversas',
     clearSearch: 'Limpar busca',
     noMatch: 'Nenhuma sessão com esses filtros',
     clearFilters: 'Limpar filtros',
     emptyTitle: 'Nenhuma sessão',
-    emptyBody: 'Inicie uma sessão no computador usando os launchers:',
+    emptyBody: 'Ou inicie uma no computador usando os launchers:',
     detailEmptyTitle: 'Selecione uma sessão',
     detailEmptyBody: 'Escolha uma sessão na lista para ver a conversa aqui.',
     offlineList: 'lista offline de {{time}}',
@@ -1155,7 +1168,7 @@ const ptBR = {
       checklist: {
         computerAwake:
           'O computador está ligado e acordado — sem suspender, com a tela aberta ou configurado para não suspender.',
-        daemonRunning: 'O daemon do Remote Harness está em execução no computador (`remote-harness status`).',
+        daemonRunning: 'O Remote Harness está rodando no computador (`remote-harness status`).',
         online:
           'O computador e este celular estão on-line (qualquer rede: em casa eles falam direto, fora pelo relay de conexão).',
       },
@@ -1222,6 +1235,7 @@ const ptBR = {
     queueLabel: 'Pôr na fila',
     failed: 'Não foi possível entregar',
     actionFailed: 'Não foi possível atualizar a fila',
+    removed: 'Mensagem removida',
     withPhotos_one: '+{{count}} foto',
     withPhotos_other: '+{{count}} fotos',
   },
@@ -1243,6 +1257,7 @@ const ptBR = {
   liveFollow: {
     following: 'Acompanhando o status ao vivo',
     autoFollow: 'Acompanhar novas sessões',
+    changeFailed: 'Não foi possível alterar o status ao vivo',
     autoFollowHint: 'Status ao vivo de cada nova sessão deste perfil neste celular.',
   },
   /** Rótulos da fileira de dicas do teclado físico (curtos, em minúsculas). */
@@ -1370,7 +1385,7 @@ const ptBR = {
     open: 'Workflow {{name}}: {{summary}}',
   },
   settings: {
-    machine: 'Máquina',
+    machine: 'Computador',
     name: 'nome',
     host: 'host',
     version: 'versão',
@@ -1390,8 +1405,6 @@ const ptBR = {
       dark: 'Escuro',
       light: 'Claro',
     },
-    expandedList: 'Lista de sessões expandida',
-    expandedListHint: 'Mostra o último prompt, resposta ou ferramenta abaixo de cada sessão.',
     appIcon: {
       title: 'Ícone do app',
       row: 'Ícone do app · {{icon}}',
@@ -1401,18 +1414,15 @@ const ptBR = {
     },
     profiles: 'Perfis',
     noProfiles: 'Nenhum perfil encontrado no computador.',
-    forgetButton: 'Esquecer esta máquina',
-    forgetTitle: 'Esquecer esta máquina?',
-    forgetBody: 'As chaves deste aparelho para o computador serão apagadas. Você precisará parear de novo.',
     forget: 'Esquecer',
     editName: 'Editar nome',
-    nameTitle: 'Nome da máquina',
+    nameTitle: 'Nome do computador',
     nameHint: 'Aparece no lugar do hostname ({{host}}). Deixe vazio para usar o hostname.',
     save: 'Salvar',
     alias: 'alias {{alias}}',
     profileAgent: 'Agente',
     profileAlias: 'Alias',
-    profileConfigDir: 'Pasta de config',
+    profileConfigDir: 'Pasta de configuração',
     profileProvider: 'Provedor',
     profileModel: 'Modelo padrão',
     profileCredits: 'Créditos',
@@ -1489,8 +1499,7 @@ const ptBR = {
     performance: 'Enviar dados de desempenho',
     performanceHint:
       'Início do app, telas travadas e momentos lentos do app, para achar o que o deixa lento. Nunca suas sessões nem o endereço do seu computador.',
-    unavailable:
-      'Este build não tem Firebase: os relatórios só podem ser compartilhados ou abertos como issue no GitHub.',
+    unavailable: 'Este build não envia relatórios: compartilhe ou abra como issue no GitHub.',
     recorded_one: '{{count}} erro registrado neste aparelho',
     recorded_other: '{{count}} erros registrados neste aparelho',
     crash: {
@@ -1528,9 +1537,9 @@ const ptBR = {
       micDenied: 'O acesso ao microfone está desligado para o Remote Harness. Ligue para gravar um áudio.',
       includeLogs: 'Incluir os logs do computador',
       includeLogsHint:
-        'Os arquivos de log do daemon, sem segredos, e-mails e endereços, removidos no próprio computador. Aparecem abaixo antes do envio.',
+        'Os logs recentes do computador, sem segredos, e-mails e endereços, removidos lá mesmo. Aparecem abaixo antes do envio.',
       logsLoading: 'Lendo os logs do computador…',
-      logsUnavailable: 'O computador não enviou os logs (offline, ou um daemon mais antigo).',
+      logsUnavailable: 'O computador não enviou os logs (offline, ou um Remote Harness mais antigo).',
       sendHint:
         'Enviado para remoteharness.app e guardado por 30 dias. Prints, vídeos e áudio podem mostrar o que estava na sua tela: tire o que for privado antes.',
       sentWithId: 'Enviado · relatório {{id}}. Obrigado!',
@@ -1567,6 +1576,8 @@ const ptBR = {
     runtime: 'runtime',
     update: 'atualização',
     builtIn: 'embutida',
+    developerOn: 'Modo de desenvolvedor ligado',
+    developerOff: 'Modo de desenvolvedor desligado',
     channel: 'canal',
     channels: { production: 'produção', development: 'desenvolvimento' },
     developmentTitle: 'Receber atualizações de desenvolvimento?',
@@ -1591,19 +1602,19 @@ const ptBR = {
   },
   daemonUpdate: {
     title: 'Computador',
-    version: 'daemon',
+    version: 'Versão',
     channel: 'canal',
     channels: { main: 'estável', development: 'development' },
     check: 'Procurar atualizações',
     update: 'Atualizar o computador',
     checking: 'Procurando uma versão nova…',
-    upToDate: 'O daemon está atualizado.',
+    upToDate: 'O Remote Harness está atualizado no computador.',
     available: 'A {{version}} está disponível.',
     older: 'A {{version}} está disponível: uma versão anterior, porque o canal mudou.',
     steps: {
       fetching: 'Baixando a versão nova… (1/3)',
       building: 'Compilando… (2/3)',
-      restarting: 'Reiniciando o daemon… (3/3)',
+      restarting: 'Reiniciando o Remote Harness no computador… (3/3)',
     },
     updated: 'Atualizado para a {{version}}.',
     failed: 'A atualização falhou: {{error}}.',
@@ -1614,10 +1625,10 @@ const ptBR = {
       'no-service':
         'O daemon não roda como serviço em segundo plano e não consegue se reiniciar: rode `remote-harness update` em {{machine}}.',
     },
-    unsupported: 'Este daemon se atualiza pelo computador: rode `remote-harness update` em {{machine}}.',
+    unsupported: '{{Machine}} se atualiza pelo próprio terminal: rode `remote-harness update` nele.',
     confirmTitle: 'Atualizar {{machine}}?',
     confirmBody:
-      'O daemon reinicia e o app reconecta em cerca de um minuto. As sessões continuam rodando no tmux.',
+      'O Remote Harness reinicia no computador e o app reconecta em cerca de um minuto. Suas sessões continuam rodando.',
     confirmOlder: 'Isto instala a {{version}}, anterior à {{current}}, porque o canal mudou.',
     confirmBusy: 'Há uma sessão rodando ou esperando por você agora.',
     confirm: 'Atualizar',
@@ -1625,14 +1636,15 @@ const ptBR = {
     refused: {
       running: 'Já há uma atualização em andamento no computador.',
       nothing: 'O computador já está atualizado.',
-      notInstaller: 'Este daemon não roda pelo instalador, então não consegue se atualizar.',
+      notInstaller:
+        'O Remote Harness não foi instalado pelo instalador neste computador, então não consegue se atualizar.',
     },
   },
   terminal: {
     space: 'espaço',
     readOnly: {
       title: 'Sem terminal',
-      body: 'Esta sessão não tem mais um painel do tmux em {{machine}}, então não há nada para mostrar aqui. A conversa dela continua guardada.',
+      body: 'Esta sessão não roda mais em um terminal de {{machine}}, então não há nada para mostrar aqui. A conversa dela continua guardada.',
     },
   },
   push: {
@@ -1705,7 +1717,7 @@ const ptBR = {
   },
   schedules: {
     title: 'Prompts agendados',
-    hint: 'O computador envia estes prompts pelo próprio relógio, com o app fechado. Uma execução que ele perdeu (dormindo, daemon parado) espera por você aqui.',
+    hint: 'O computador envia estes prompts pelo próprio relógio, com o app fechado. Uma execução que ele perdeu (dormindo, ou com o Remote Harness parado) espera por você aqui.',
     new: 'Novo agendamento',
     edit: 'Editar agendamento',
     empty: 'Nenhum prompt agendado',
@@ -1724,28 +1736,30 @@ const ptBR = {
     profileLabel: 'Perfil',
     folderLabel: 'Pasta',
     folderPlaceholder: '~/code/app',
+    recentFolders: 'Recentes',
     worktree: 'Cópia isolada (git worktree)',
     whenLabel: 'Quando',
     repeat: 'Repetir',
     once: 'Uma vez',
     daysHint: 'Nenhum dia marcado = todo dia.',
-    timeLabel: 'Horário (HH:MM)',
-    dateLabel: 'Data (AAAA-MM-DD)',
+    timeLabel: 'Horário',
+    dateLabel: 'Data',
     clockHint: 'Os horários seguem o relógio do computador.',
+    pickHint: 'Abre o seletor',
     enabled: 'Ativo',
     save: 'Salvar',
     delete: 'Apagar agendamento',
     deleteTitle: 'Apagar este agendamento?',
     deleteBody: '“{{title}}” não vai mais rodar.',
     runNow: 'Rodar agora',
-    failed: 'Não deu certo',
+    failed: 'Não foi possível atualizar o agendamento',
     errors: {
       title: 'Dê um título.',
       prompt: 'Escreva o prompt.',
       promptTooLong: 'O prompt passa de {{max}} caracteres.',
       target: 'Escolha onde ele roda.',
-      time: 'Horário como HH:MM.',
-      date: 'Data como AAAA-MM-DD.',
+      time: 'Escolha um horário.',
+      date: 'Escolha uma data.',
       past: 'Esse momento já passou.',
     },
     when: {

@@ -1,22 +1,11 @@
 import * as Haptics from 'expo-haptics'
-import { ActionSheetIOS, Alert, findNodeHandle, type GestureResponderEvent, Platform } from 'react-native'
+import { ActionSheetIOS, Alert, Platform } from 'react-native'
 import type { TFunction } from '@/core/i18n/create'
 import type { Theme } from '@/core/theme'
-import { copyText } from '../conversation/copy-text'
+import { copyText } from '@/ui/copy-text'
 
 /** Longest command shown in the menu's title. */
 const TITLE_MAX = 200
-
-/**
- * The view a long press landed on, to anchor a menu to it on iPad (#651). Only a view the press
- * handler belongs to (a `Pressable`): a nested text has no view of its own to point at.
- */
-export function pressAnchor(event: GestureResponderEvent | undefined): number | undefined {
-  const target = event?.currentTarget
-  if (!target || typeof target !== 'object') return undefined
-  // A host instance (the pressable's view); `findNodeHandle` takes it at runtime, its types predate it.
-  return findNodeHandle(target as unknown as Parameters<typeof findNodeHandle>[0]) ?? undefined
-}
 
 /**
  * Long-press menu of a command in the conversation (#477): Copy, and Run on the computer (which

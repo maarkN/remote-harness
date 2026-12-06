@@ -2,9 +2,10 @@ import type { Profile } from '@remote-harness/protocol'
 import { ChevronRight } from 'lucide-react-native'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Pressable, StyleSheet, Switch, View } from 'react-native'
+import { Pressable, StyleSheet, Switch, View } from 'react-native'
 import { selectProfiles, useConnectionStore, useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
+import { showFailure } from '@/core/feedback/status-store'
 import { makeStyles, radius, readableTextColor, space, useTheme } from '@/core/theme'
 import { AGENT_NAMES } from '@/core/theme/agents'
 import { shortPath } from '@/core/utils/time'
@@ -85,7 +86,7 @@ function ProfileDetailsSheet({
   const toggle = (on: boolean) => {
     if (!client || !profile) return
     setMuted(client, 'profile', profile.id, !on).catch((error: unknown) =>
-      Alert.alert(t('mute.changeFailed'), errorMessage(error, t)),
+      showFailure(t('mute.changeFailed'), errorMessage(error, t)),
     )
   }
   return (
@@ -151,7 +152,7 @@ function AutoFollowRow({ profileId }: { profileId: string }) {
         value={enabled}
         onValueChange={(on) =>
           void setAutoFollow(profileId, on).catch((error: unknown) =>
-            Alert.alert(t('sessionActions.failed'), errorMessage(error, t)),
+            showFailure(t('liveFollow.changeFailed'), errorMessage(error, t)),
           )
         }
         accessibilityLabel={t('liveFollow.autoFollow')}

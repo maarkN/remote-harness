@@ -9,11 +9,11 @@ afterEach(() => setMachineName(null))
 describe('machine name in the catalogs', () => {
   test('falls back to the generic form, capitalized at the start of a sentence', () => {
     const en = createI18n('en-US').t
-    expect(en('errors.disconnected')).toBe("Can't reach your machine.")
-    expect(en('errors.timeout')).toBe('Your machine did not respond.')
-    expect(createI18n('pt-BR').t('connection.banner.connecting')).toBe('conectando a sua máquina…')
+    expect(en('errors.disconnected')).toBe("Can't reach your computer.")
+    expect(en('errors.timeout')).toBe('Your computer did not respond.')
+    expect(createI18n('pt-BR').t('connection.banner.connecting')).toBe('conectando a seu computador…')
     expect(createI18n('es-ES').t('pairing.errors.unauthorized')).toBe(
-      'Tu máquina rechazó la vinculación. Vuelve a vincular.',
+      'Tu ordenador rechazó la vinculación. Vuelve a vincular.',
     )
   })
 

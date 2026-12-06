@@ -20,11 +20,15 @@ Sessions with `controllable: false` SHALL show a "read-only" badge.
 - **THEN** it appears with a "read-only" badge
 
 ### Requirement: Empty state
-With no sessions, the screen SHALL show instructions to start one with `claudin` or `drclaude`.
+With no sessions, the screen SHALL show a primary **New Session** button that opens New session and, under it as the other way, instructions to start one on the computer with the launchers (`claudin`, `drclaude` or the profiles' aliases).
 
 #### Scenario: No sessions
 - **WHEN** the snapshot is empty
-- **THEN** the screen shows the launcher usage instructions
+- **THEN** the screen shows New Session first and the launcher usage instructions under it
+
+#### Scenario: New session from the empty list
+- **WHEN** the user taps New Session on the empty list
+- **THEN** New session opens
 
 ### Requirement: Shared checkout in the list
 Each session row SHALL show the branch of its checkout next to the directory, and a live session that shares its checkout with other live sessions SHALL show "shared checkout (N)" in the warning color on the same line.
@@ -184,7 +188,7 @@ Each session row SHALL support swipe actions: swipe left reveals **More** and **
 - **THEN** the sheet shows both counts and offers "Commit & push, then delete", "Discard changes and delete…" (with a second confirmation) and "Keep the worktree, just close"
 
 ### Requirement: Pinned and hidden sessions
-Pinned sessions SHALL appear first in the list, in the chosen order among themselves; hidden sessions SHALL leave the list until they become live again (controllable and not ended), which also clears the hidden flag. Both are stored on the device. Hiding a session (a full swipe, the Hide button or Hide from list in the action sheet) SHALL show "Session hidden" with **Undo** at the bottom of the list for 5 seconds, announced to screen readers; Undo SHALL bring the session back where it was. Hiding another session replaces the bar with the newer one.
+Pinned sessions SHALL appear first in the list, in the chosen order among themselves; hidden sessions SHALL leave the list until they become live again (controllable and not ended), which also clears the hidden flag. Both are stored on the device. While some session is hidden, the filter chips (in the header row and the filters sheet) SHALL offer **Hidden** with their count, listing only the hidden sessions; there a hidden session offers **Show in list** (menu, action sheet, swipe and screen reader action) instead of Hide, which clears the flag and says "Back in the list". Hiding a session (a full swipe, the Hide button or Hide from list in the action sheet) SHALL show "Session hidden" with **Undo** at the bottom of the list for 5 seconds, announced to screen readers; Undo SHALL bring the session back where it was. Hiding another session replaces the bar with the newer one.
 
 #### Scenario: Pin
 - **WHEN** the user pins an idle session while the list is sorted by recency
@@ -201,6 +205,10 @@ Pinned sessions SHALL appear first in the list, in the chosen order among themse
 #### Scenario: Undo expires
 - **WHEN** the user hides a session and does nothing for 5 seconds
 - **THEN** the bar goes away and the session stays hidden
+
+#### Scenario: Bring back a hidden session
+- **WHEN** the user opens Filters, taps Hidden (1) and picks Show in list on the hidden session
+- **THEN** the session is back in the list once the filter is off, and the Hidden chip goes away
 
 ### Requirement: Draft marker
 A session row SHALL show a `Draft:` line with the start of the session's draft (whitespace collapsed, cut at 60 characters with an ellipsis), or the number of photos when the draft has no text. The line MUST be translated and readable by screen readers, and MUST disappear when the draft is sent or discarded.
@@ -294,7 +302,7 @@ While the client is `reconnecting` and `unreachable` (the computer answered no c
 - **THEN** the checklist or the compact notice is gone immediately
 
 ### Requirement: List density
-The session list SHALL offer two densities, remembered on the device: **Compact** (the default), whose rows follow the row anatomy, and **Expanded**, whose rows add, under the folder line, the session's last activity: an icon telling a prompt, a reply or a tool call apart, its text in up to two lines (ellipsized) and its relative time. A row without a known last activity SHALL look the same in both densities. The density SHALL be switched from a ghost chip after the sort chip (also in the compact bar's filters sheet) and from Settings → Appearance; every label MUST be translated (pt-BR, en-US, es-ES) and the preview line SHALL have an accessibility label naming its kind.
+The session list SHALL offer two densities, remembered on the device: **Compact** (the default), whose rows follow the row anatomy, and **Expanded**, whose rows add, under the folder line, the session's last activity: an icon telling a prompt, a reply or a tool call apart, its text in up to two lines (ellipsized) and its relative time. A row without a known last activity SHALL look the same in both densities. The density SHALL be switched from a ghost chip after the sort chip (also in the compact bar's filters sheet), next to the list it changes; Settings → Appearance MUST NOT offer it; every label MUST be translated (pt-BR, en-US, es-ES) and the preview line SHALL have an accessibility label naming its kind.
 
 #### Scenario: Expanded row
 - **WHEN** the density is Expanded and a session's last activity is the reply "Raised the pool to 20" two minutes ago

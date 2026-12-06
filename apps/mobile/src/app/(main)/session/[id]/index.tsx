@@ -2,8 +2,9 @@ import { router, Stack, useIsFocused, useLocalSearchParams } from 'expo-router'
 import { ChevronDown, Ellipsis, EllipsisVertical, PanelRight, Radio, Terminal } from 'lucide-react-native'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Keyboard, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native'
+import { Keyboard, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { useConnectionStore, useDaemonClient } from '@/core/connection'
+import { showFailure } from '@/core/feedback/status-store'
 import { inspectorMode, paneShown, useLayout } from '@/core/layout'
 import { usePanesStore } from '@/core/layout/panes-store'
 import { makeStyles, radius, space, useLargeText, useTheme } from '@/core/theme'
@@ -160,7 +161,7 @@ export default function SessionRoute() {
     setModelOpen(false)
     client
       ?.request({ type: 'session.input', sessionId: id, text: `/model ${modelId}`, mode: 'now' })
-      .catch((error: unknown) => Alert.alert(t('modelPicker.switchFailed'), promptErrorMessage(error, t)))
+      .catch((error: unknown) => showFailure(t('modelPicker.switchFailed'), promptErrorMessage(error, t)))
   }
   const actions: Record<SessionMenuAction, () => void> = {
     terminal: () => router.push({ pathname: '/session/[id]/terminal', params: { id } }),
@@ -200,7 +201,9 @@ export default function SessionRoute() {
     toggleFollow: () => void setFollow(!following),
     toggleLiveFollow: () => {
       const change = liveFollowed ? unfollowSession(id) : followSession(id)
-      change.catch((error: unknown) => Alert.alert(t('sessionActions.failed'), promptErrorMessage(error, t)))
+      change.catch((error: unknown) =>
+        showFailure(t('liveFollow.changeFailed'), promptErrorMessage(error, t)),
+      )
     },
     close: () => {
       Keyboard.dismiss()

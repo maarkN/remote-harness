@@ -1,12 +1,10 @@
 import type { Session } from '@remote-harness/protocol'
 import { FlashList, type FlashListRef } from '@shopify/flash-list'
-import * as Clipboard from 'expo-clipboard'
 import { router } from 'expo-router'
-import { Settings, SlidersHorizontal } from 'lucide-react-native'
+import { Plus, Settings, SlidersHorizontal } from 'lucide-react-native'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  Alert,
   type LayoutChangeEvent,
   RefreshControl,
   ScrollView,
@@ -26,6 +24,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import { selectProfiles, useConnectionStore, useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
+import { showFailure, showStatus } from '@/core/feedback/status-store'
 import { keys, useKeyCommand } from '@/core/keyboard/key-commands'
 import { useWidthClass } from '@/core/layout'
 import { makeStyles, space, useLargeText, useTheme } from '@/core/theme'
@@ -35,6 +34,7 @@ import { DemoBanner } from '@/features/demo/components/DemoBanner'
 import {
   Button,
   ConnectionBanner,
+  copyText,
   DaemonUpdateBanner,
   EmptyState,
   IconButton,
@@ -73,7 +73,15 @@ import { SessionSearch } from './components/SessionSearch'
 import { closeOpenRow } from './components/SwipeableRow'
 import { UnreachableEmptyState } from './components/UnreachableEmptyState'
 import { UnreachableNotice } from './components/UnreachableNotice'
-import { isFiltering, listSessions, NO_FILTER, type SessionFilter, type StateFilter } from './filter'
+import {
+  countHidden,
+  isFiltering,
+  isHidden,
+  listSessions,
+  NO_FILTER,
+  type SessionFilter,
+  type StateFilter,
+} from './filter'
 import { useStateFilterRequest } from './filter-request'
 import { moveCursor } from './keyboard-nav'
 import { openSession } from './open-session'
@@ -138,6 +146,7 @@ export function SessionsScreen({
   const pinned = useSessionPrefsStore((s) => s.pinned)
   const hidden = useSessionPrefsStore((s) => s.hidden)
   const prefs = useMemo(() => ({ pinned, hidden }), [pinned, hidden])
+  const hiddenCount = useMemo(() => countHidden(Object.values(sessions), prefs), [sessions, prefs])
   const [filter, setFilter] = useState<SessionFilter>(NO_FILTER)
   // What the search field shows; the filter takes it once typing pauses.
   const [query, setQuery] = useState('')
@@ -341,13 +350,16 @@ export function SessionsScreen({
   const isMuted = (session: Session) =>
     mutedSessions.includes(session.id) || mutedProfiles.includes(session.profileId)
   const isPinned = (session: Session) => pinned.includes(session.id)
+  // Hidden sessions only show under the Hidden filter (#659), offering Show in List.
+  const isHiddenRow = (session: Session) => isHidden(session, prefs)
   // Follow needs a daemon that can follow, the live status on and a session that has not ended.
   const followSupported = useLiveFollowStore((s) => s.supported)
   const followed = useLiveFollowStore((s) => s.sessionIds)
   const liveEnabled = useLiveStatusSettings((s) => s.enabled)
   const liveFollow = (session: Session) =>
     followSupported && liveEnabled && session.state !== 'ended' ? followed.includes(session.id) : null
-  const fail = (error: unknown) => Alert.alert(t('sessionActions.failed'), errorMessage(error, t))
+  // Each failure says which action failed (#661); the reason says how to fix it.
+  const failed = (title: string) => (error: unknown) => showFailure(title, errorMessage(error, t))
 
   const act = useStableCallback((session: Session, action: SwipeKey) => {
     setActionsFor(action === 'more' ? session : null)
@@ -362,11 +374,12 @@ export function SessionsScreen({
         if (!client) return
         client
           .request({ type: 'session.resume', profileId: session.profileId, sessionId: session.id })
-          .then(() => openSession(session.id), fail)
+          .then(() => openSession(session.id), failed(t('sessionActions.resumeFailed')))
         break
       case 'mute':
       case 'unmute':
-        if (client) setMuted(client, 'session', session.id, action === 'mute').catch(fail)
+        if (client)
+          setMuted(client, 'session', session.id, action === 'mute').catch(failed(t('mute.changeFailed')))
         break
       case 'pin':
       case 'unpin':
@@ -377,14 +390,19 @@ export function SessionsScreen({
         // A full swipe hides at once: the bar offers the way back (#559).
         setUndoHide({ id: `${session.id}:${Date.now()}`, sessionId: session.id })
         break
+      case 'unhide':
+        void setHidden(session.id, false)
+        showStatus({ message: t('sessionActions.shown') })
+        break
       case 'copyPath':
-        void Clipboard.setStringAsync(session.cwd)
+        // A menu or swipe action: nothing on screen to turn into a check, so the status says it (#655).
+        void copyText(session.cwd, t('sessionActions.pathCopied'), { toast: true })
         break
       case 'followLive':
-        followSession(session.id).catch(fail)
+        followSession(session.id).catch(failed(t('liveFollow.changeFailed')))
         break
       case 'unfollowLive':
-        unfollowSession(session.id).catch(fail)
+        unfollowSession(session.id).catch(failed(t('liveFollow.changeFailed')))
         break
       case 'more':
         break
@@ -419,6 +437,7 @@ export function SessionsScreen({
           profile={profilesById.get(session.profileId)}
           muted={mutedSessions.includes(session.id) || mutedProfiles.includes(session.profileId)}
           pinned={pinned.includes(session.id)}
+          hidden={isHidden(session, prefs)}
           following={following}
           followOffered={followOffered}
           pendingPermissions={pendingBySession[session.id] ?? 0}
@@ -444,6 +463,7 @@ export function SessionsScreen({
       mutedSessions,
       mutedProfiles,
       pinned,
+      prefs,
       pendingBySession,
       sharedCheckout,
       selectedSessionId,
@@ -451,8 +471,8 @@ export function SessionsScreen({
     ],
   )
   const extraData = useMemo(
-    () => [mutedSessions, mutedProfiles, pinned, followed],
-    [mutedSessions, mutedProfiles, pinned, followed],
+    () => [mutedSessions, mutedProfiles, pinned, prefs, followed],
+    [mutedSessions, mutedProfiles, pinned, prefs, followed],
   )
 
   const header = (
@@ -492,6 +512,7 @@ export function SessionsScreen({
             filter={filter}
             sort={sort}
             onChangeFilter={changeFilter}
+            hiddenCount={hiddenCount}
             onToggleState={toggleState}
             onChangeSort={changeSort}
           />
@@ -599,6 +620,13 @@ export function SessionsScreen({
             </EmptyState>
           ) : loaded ? (
             <EmptyState title={t('sessions.emptyTitle')}>
+              {/* The app can start one itself (#660); the launchers stay as the other way. */}
+              <Button
+                label={t('nav.newSession')}
+                variant="primary"
+                icon={<Plus size={16} color={colors.accentInk} />}
+                onPress={() => router.push('/new')}
+              />
               <Text color="textMuted">{t('sessions.emptyBody')}</Text>
               <View style={styles.code}>
                 {(profiles.length > 0 ? profiles.map((p) => p.id) : ['claudin']).map((alias) => (
@@ -625,6 +653,7 @@ export function SessionsScreen({
                 {
                   muted: isMuted(actionsFor),
                   pinned: isPinned(actionsFor),
+                  hidden: isHiddenRow(actionsFor),
                   liveFollow: liveFollow(actionsFor),
                 },
                 t,
@@ -671,6 +700,7 @@ export function SessionsScreen({
         filter={filter}
         sort={sort}
         onChangeFilter={changeFilter}
+        hiddenCount={hiddenCount}
         onToggleState={toggleState}
         onChangeSort={changeSort}
         onClose={() => setFiltersSheetOpen(false)}

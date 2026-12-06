@@ -1,11 +1,21 @@
-import * as Clipboard from 'expo-clipboard'
 import { router, Stack } from 'expo-router'
-import { Copy, ExternalLink, QrCode, Share2 } from 'lucide-react-native'
+import { Check, Copy, ExternalLink, QrCode, Share2 } from 'lucide-react-native'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AccessibilityInfo, Linking, ScrollView, Share, View } from 'react-native'
+import { Linking, ScrollView, Share, View } from 'react-native'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
-import { BarButton, Button, Card, Chip, Heading, headerActions, Screen, Text } from '@/ui'
+import {
+  BarButton,
+  Button,
+  Card,
+  Chip,
+  copyText,
+  Heading,
+  headerActions,
+  Screen,
+  Text,
+  useCopied,
+} from '@/ui'
 import {
   buildSetupGuide,
   COMPUTER_SYSTEMS,
@@ -31,11 +41,14 @@ export function SetupGuideScreen() {
   const styles = useStyles()
   const [system, setSystem] = useState<ComputerSystem | null>(null)
   const guide = useMemo(() => buildSetupGuide(t, system), [t, system])
+  // The copy button turns into a check with "Copied" for a moment (#655).
+  const { copied, flash } = useCopied()
   const runAction = (action: GuideAction) => {
     if (action.kind === 'link') void Linking.openURL(action.url)
     else if (action.kind === 'copy') {
-      void Clipboard.setStringAsync(action.text)
-      AccessibilityInfo.announceForAccessibility(t('setupGuide.steps.install.copied'))
+      void copyText(action.text, t('setupGuide.steps.install.copied')).then((ok) => {
+        if (ok) flash()
+      })
     } else if (action.kind === 'share') void Share.share({ message: action.text })
     else router.back()
   }
@@ -95,12 +108,19 @@ export function SetupGuideScreen() {
                 ) : null}
                 {step.actions.map((action) => {
                   const primary = action.kind === 'scan'
+                  const done = action.kind === 'copy' && copied
                   return (
                     <Button
                       key={action.label}
-                      label={action.label}
+                      label={done ? t('common.copied') : action.label}
                       variant={primary ? 'primary' : 'secondary'}
-                      icon={actionIcon(action, primary ? colors.accentInk : colors.text)}
+                      icon={
+                        done ? (
+                          <Check size={16} color={colors.success} />
+                        ) : (
+                          actionIcon(action, primary ? colors.accentInk : colors.text)
+                        )
+                      }
                       onPress={() => runAction(action)}
                     />
                   )

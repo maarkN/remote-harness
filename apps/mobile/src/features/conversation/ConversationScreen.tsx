@@ -18,7 +18,7 @@ import { keyboardBehavior, keyboardOffset } from '@/core/platform/platform'
 import { makeStyles, maxContentWidth, radius, space, useLargeText, useTheme } from '@/core/theme'
 import { useStableCallback } from '@/core/utils/use-stable-callback'
 import { DemoBanner } from '@/features/demo/components/DemoBanner'
-import { ConnectionBanner, Screen, Text } from '@/ui'
+import { ConnectionBanner, LoadingRow, Screen, Text } from '@/ui'
 import { TranscriptImagesContext } from '../images/use-transcript-image'
 import { useConversationBench } from '../performance/use-conversation-bench'
 import { FindBar } from '../search/components/FindBar'
@@ -92,13 +92,11 @@ function renderItem({ item }: { item: TimelineItem }) {
   }
 }
 
-/** The text of an empty conversation: its error, loading, or the empty state (#554). */
-function emptyText(state: EmptyConversation, error: unknown, t: TFunction): string {
+/** The text of an empty conversation: its error or the empty state (#554); loading has a spinner. */
+function emptyText(state: Exclude<EmptyConversation, 'loading'>, error: unknown, t: TFunction): string {
   switch (state) {
     case 'error':
       return errorMessage(error, t)
-    case 'loading':
-      return t('conversation.loading')
     case 'firstPrompt':
       return t('conversation.emptyFirstPrompt')
     case 'noMessages':
@@ -153,6 +151,7 @@ export function ConversationScreen({
   const keyBarVisible = keyBarShown && !keyBarHidden
   // Built in the store as entries arrive: new entries add items, the others keep their objects.
   const items = stream.timeline.items
+  const empty = emptyConversation(stream, composer != null && controllable)
   // Where the conversation starts in the window (under the header, the banner, the session header):
   // the keyboard offset, so the composer and its toolbar sit right above the keyboard.
   const anchor = useRef<View>(null)
@@ -304,13 +303,15 @@ export function ConversationScreen({
                     // Fixed header: swapping it for the spinner would shift the content (anchoring ignores it).
                     ListHeaderComponent={<View style={styles.top} />}
                     ListEmptyComponent={
-                      <Text color="textMuted" style={styles.empty}>
-                        {emptyText(
-                          emptyConversation(stream, composer != null && controllable),
-                          stream.error,
-                          t,
-                        )}
-                      </Text>
+                      empty === 'loading' ? (
+                        <View style={styles.loading}>
+                          <LoadingRow center label={t('conversation.loading')} />
+                        </View>
+                      ) : (
+                        <Text color="textMuted" style={styles.empty}>
+                          {emptyText(empty, stream.error, t)}
+                        </Text>
+                      )
                     }
                     contentContainerStyle={styles.content}
                   />
@@ -380,6 +381,7 @@ const useStyles = makeStyles((theme) => ({
     backgroundColor: theme.colors.accentSoft,
   },
   empty: { padding: space.xl, textAlign: 'center' },
+  loading: { padding: space.xl },
   unseen: {
     position: 'absolute',
     bottom: space.md,

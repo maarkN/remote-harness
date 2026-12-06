@@ -1,6 +1,7 @@
 import { type BarcodeScanningResult, CameraView, useCameraPermissions } from 'expo-camera'
+import * as Clipboard from 'expo-clipboard'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
-import { ChevronRight, CirclePlay, Keyboard, QrCode, Rocket } from 'lucide-react-native'
+import { ChevronRight, CirclePlay, ClipboardPaste, Keyboard, QrCode, Rocket, X } from 'lucide-react-native'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import {
@@ -18,7 +19,7 @@ import { useConnectionStore } from '@/core/connection'
 import { keyboardBehavior } from '@/core/platform/platform'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { isScreenshotBuild, startDemo } from '@/features/demo/demo-mode'
-import { BarButton, Button, Card, headerLeftAction, Screen, Text } from '@/ui'
+import { BarButton, Button, Card, Heading, headerLeftAction, IconButton, Screen, Text } from '@/ui'
 import { ConfirmCodeStep } from './ConfirmCodeStep'
 import { type ParsedPairingCode, pairingCodeFromRoute, parsePairingLink } from './parse-pairing-url'
 import { usePairing } from './use-pairing'
@@ -34,6 +35,8 @@ export function PairScreen() {
   const [mode, setMode] = useState<Mode>('scan')
   const { pair, confirm, cancel, pending, busy, error, setError } = usePairing()
   const pairAgain = useConnectionStore((s) => s.pairAgain)
+  // Another device removed this one from its last computer (#655): said here, not in an alert.
+  const revokedFrom = useConnectionStore((s) => s.revokedFrom)
   // Only before the first pairing, so the demo never mixes with real computers.
   const canDemo = useConnectionStore((s) => s.computers.length === 0)
   const locked = useRef(false)
@@ -125,6 +128,23 @@ export function PairScreen() {
           <Text color="textMuted">
             <Trans i18nKey="pairing.intro" components={{ cmd: <Text color="accentText" /> }} />
           </Text>
+          {revokedFrom ? (
+            <Card accent={colors.warning}>
+              <View style={styles.revoked}>
+                <View style={styles.flex}>
+                  <Heading>{t('computers.revokedTitle')}</Heading>
+                  <Text size="sm" color="textMuted">
+                    {t('computers.revokedBody', { name: revokedFrom })}
+                  </Text>
+                </View>
+                <IconButton
+                  icon={X}
+                  label={t('common.dismiss')}
+                  onPress={() => useConnectionStore.getState().dismissRevoked()}
+                />
+              </View>
+            </Card>
+          ) : null}
           {pairAgain ? (
             <Card accent={colors.warning}>
               <Text color="warning">
@@ -275,54 +295,67 @@ function Scanner(props: {
   )
 }
 
-/** For simulators and phones without a camera: the link `remote-harness pair` prints. */
+/**
+ * For simulators and phones without a camera: the link `remote-harness pair` prints, typed or pasted
+ * (#658). The URL keyboard, Go connects, and Connect waits for a link.
+ */
 function PasteForm({ busy, onSubmit }: { busy: boolean; onSubmit: (link: string) => void }) {
   const { t } = useTranslation()
+  const { colors } = useTheme()
   const styles = useStyles()
   const [link, setLink] = useState('')
+  const ready = link.trim().length > 0
+  const submit = () => {
+    if (ready && !busy) onSubmit(link.trim())
+  }
+  const paste = async () => {
+    const text = await Clipboard.getStringAsync().catch(() => '')
+    if (text.trim()) setLink(text.trim())
+  }
   return (
     <Card>
       <View style={styles.gap}>
-        <Field
-          label={t('pairing.linkLabel')}
-          value={link}
-          onChangeText={setLink}
-          placeholder="remoteharness://pair?v=2&…"
-        />
-        <Button
-          label={t('pairing.connect')}
-          variant="primary"
-          loading={busy}
-          onPress={() => onSubmit(link)}
-        />
+        <View style={styles.field}>
+          <Text size="xs" color="textMuted">
+            {t('pairing.linkLabel')}
+          </Text>
+          <TextInput
+            value={link}
+            onChangeText={setLink}
+            placeholder="remoteharness://pair?v=2&…"
+            placeholderTextColor={colors.textMuted}
+            accessibilityLabel={t('pairing.linkLabel')}
+            keyboardType="url"
+            textContentType="URL"
+            autoCapitalize="none"
+            autoCorrect={false}
+            spellCheck={false}
+            returnKeyType="go"
+            enablesReturnKeyAutomatically
+            onSubmitEditing={submit}
+            editable={!busy}
+            style={styles.input}
+          />
+        </View>
+        <View style={styles.pasteRow}>
+          <Button
+            label={t('pairing.paste')}
+            icon={<ClipboardPaste size={16} color={colors.text} />}
+            disabled={busy}
+            onPress={() => void paste()}
+          />
+          <View style={styles.flex}>
+            <Button
+              label={t('pairing.connect')}
+              variant="primary"
+              loading={busy}
+              disabled={!ready}
+              onPress={submit}
+            />
+          </View>
+        </View>
       </View>
     </Card>
-  )
-}
-
-function Field(props: {
-  label: string
-  value: string
-  onChangeText: (v: string) => void
-  placeholder?: string
-}) {
-  const { colors } = useTheme()
-  const styles = useStyles()
-  return (
-    <View style={styles.field}>
-      <Text size="xs" color="textMuted">
-        {props.label}
-      </Text>
-      <TextInput
-        value={props.value}
-        onChangeText={props.onChangeText}
-        placeholder={props.placeholder}
-        placeholderTextColor={colors.textMuted}
-        autoCapitalize="none"
-        autoCorrect={false}
-        style={styles.input}
-      />
-    </View>
   )
 }
 
@@ -331,6 +364,7 @@ const useStyles = makeStyles((theme) => ({
   content: { padding: space.lg, gap: space.lg },
   tabs: { flexDirection: 'row', gap: space.sm },
   guide: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  revoked: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
   gap: { gap: space.md },
   cameraFrame: {
     aspectRatio: 1,
@@ -357,6 +391,7 @@ const useStyles = makeStyles((theme) => ({
     backgroundColor: theme.colors.backdrop,
   },
   field: { gap: space.xs },
+  pasteRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   input: {
     backgroundColor: theme.colors.background,
     borderColor: theme.colors.border,

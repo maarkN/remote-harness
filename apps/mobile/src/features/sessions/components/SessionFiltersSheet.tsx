@@ -13,6 +13,7 @@ export function SessionFiltersSheet({
   filter,
   sort,
   onChangeFilter,
+  hiddenCount,
   onToggleState,
   onChangeSort,
   onClose,
@@ -22,6 +23,7 @@ export function SessionFiltersSheet({
   filter: SessionFilter
   sort: SessionSort
   onChangeFilter: (patch: Partial<SessionFilter>) => void
+  hiddenCount: number
   onToggleState: (state: Exclude<StateFilter, 'all'>) => void
   onChangeSort: () => void
   onClose: () => void
@@ -34,6 +36,7 @@ export function SessionFiltersSheet({
         filter={filter}
         sort={sort}
         onChangeFilter={onChangeFilter}
+        hiddenCount={hiddenCount}
         onToggleState={onToggleState}
         onChangeSort={onChangeSort}
       />

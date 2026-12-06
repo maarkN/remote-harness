@@ -9,12 +9,26 @@ describe('sessionActions', () => {
   test('a live session: mute, pin, copy path, and Close last (#651)', () => {
     const items = sessionActions({ controllable: true, cwd: '/w/app' }, { muted: false, pinned: false }, en)
     expect(keys(items)).toEqual(['mute', 'pin', 'copyPath', 'close'])
-    expect(items.at(-1)).toMatchObject({ label: 'Close session', destructive: true })
+    expect(items.at(-1)).toMatchObject({ label: 'Close Session', destructive: true })
   })
 
   test('a read-only session: resume, hide, and the toggles reflect the flags', () => {
     const items = sessionActions({ controllable: false, cwd: '/w/app' }, { muted: true, pinned: true }, en)
     expect(keys(items)).toEqual(['resume', 'unmute', 'unpin', 'copyPath', 'hide'])
+  })
+
+  test('a hidden session offers Show in List instead of Hide (#659)', () => {
+    const items = sessionActions(
+      { controllable: false, cwd: '/w/app' },
+      { muted: false, pinned: false, hidden: true },
+      en,
+    )
+    expect(keys(items)).toEqual(['resume', 'mute', 'pin', 'copyPath', 'unhide'])
+    expect(items.at(-1)?.label).toBe('Show in List')
+    expect(swipeSides({ controllable: false }, { muted: false, pinned: false, hidden: true }).end).toEqual([
+      'more',
+      'unhide',
+    ])
   })
 
   test('the live status follow toggle follows the pin toggle when the daemon can follow', () => {
@@ -23,7 +37,7 @@ describe('sessionActions', () => {
     expect(keys(sessionActions(session, { ...flags, liveFollow: null }, en))).not.toContain('followLive')
     const off = sessionActions(session, { ...flags, liveFollow: false }, en)
     expect(keys(off)).toEqual(['mute', 'pin', 'followLive', 'copyPath', 'close'])
-    expect(off[2]?.label).toBe('Follow live status')
+    expect(off[2]?.label).toBe('Follow Live Status')
     expect(keys(sessionActions(session, { ...flags, liveFollow: true }, en))).toContain('unfollowLive')
   })
 
