@@ -44,9 +44,27 @@ function SessionsWidgetLayout(snapshot: Partial<WidgetSnapshot>, environment: Wi
     waiting: 1,
     running: 2,
     sessions: [
-      { id: 'a', title: 'api-refactor', state: 'waiting', since: Date.now() - 120_000, link: '' },
-      { id: 'b', title: 'docs-site', state: 'running', since: Date.now() - 600_000, link: '' },
-      { id: 'c', title: 'release-notes', state: 'running', since: Date.now() - 900_000, link: '' },
+      {
+        id: 'a',
+        title: 'api-refactor',
+        state: 'waiting',
+        since: Date.now() - 120_000,
+        link: 'remoteharness://',
+      },
+      {
+        id: 'b',
+        title: 'docs-site',
+        state: 'running',
+        since: Date.now() - 600_000,
+        link: 'remoteharness://',
+      },
+      {
+        id: 'c',
+        title: 'release-notes',
+        state: 'running',
+        since: Date.now() - 900_000,
+        link: 'remoteharness://',
+      },
     ],
     labels: {
       waiting: 'waiting',
