@@ -142,6 +142,39 @@ const SYSTEM_PROMPTS = {
 const APP_LOCALIZATIONS = Object.keys(SYSTEM_PROMPTS)
 
 /**
+ * Home Screen quick actions available before the app first runs (#666). Their titles are keys of
+ * `InfoPlist.strings`, translated below; the app routes them (`features/assistant/quick-actions.ts`,
+ * same types) and adds up to two live sessions as dynamic ones.
+ */
+export const STATIC_QUICK_ACTIONS = [
+  { type: 'newSession', title: 'QuickActionNewSession', symbol: 'plus' },
+  { type: 'waiting', title: 'QuickActionWaiting', symbol: 'hand.raised' },
+] as const
+
+const QUICK_ACTION_TITLES: Record<keyof typeof SYSTEM_PROMPTS, Record<string, string>> = {
+  en: { QuickActionNewSession: 'New Session', QuickActionWaiting: 'Waiting for You' },
+  'pt-BR': { QuickActionNewSession: 'Nova sessão', QuickActionWaiting: 'Esperando por você' },
+  es: { QuickActionNewSession: 'Nueva sesión', QuickActionWaiting: 'Esperándote' },
+}
+
+/** `UIApplicationShortcutItems` of the Info.plist. */
+export function quickActionItems(): Record<string, string>[] {
+  return STATIC_QUICK_ACTIONS.map((action) => ({
+    UIApplicationShortcutItemType: action.type,
+    UIApplicationShortcutItemTitle: action.title,
+    UIApplicationShortcutItemIconSymbolName: action.symbol,
+  }))
+}
+
+/** The `locales` of the app (`<lang>.lproj/InfoPlist.strings`): system prompts and quick action titles. */
+export const APP_LOCALES = Object.fromEntries(
+  Object.entries(SYSTEM_PROMPTS).map(([language, prompts]) => [
+    language,
+    { ...prompts, ...QUICK_ACTION_TITLES[language as keyof typeof SYSTEM_PROMPTS] },
+  ]),
+)
+
+/**
  * Over-the-air updates (expo-updates): any Expo Updates server (`REMOTE_HARNESS_UPDATES_URL`,
  * or `CLAUDE_REMOTE_UPDATES_URL` from before the rename) or EAS
  * Update (`EAS_PROJECT_ID`). Without either, updates are off. Manifests are verified against the
@@ -1081,6 +1114,7 @@ const appConfig = (config: ConfigContext['config']): ExpoConfig => ({
       [APP_GROUP_INFO_KEY]: APP_GROUP,
       NSLocalNetworkUsageDescription: SYSTEM_PROMPTS.en.NSLocalNetworkUsageDescription,
       ITSAppUsesNonExemptEncryption: false,
+      UIApplicationShortcutItems: quickActionItems(),
     },
   },
   // Edge-to-edge is always on in this SDK; screens pad themselves with the safe area insets.
@@ -1100,7 +1134,7 @@ const appConfig = (config: ConfigContext['config']): ExpoConfig => ({
     permissions: ANDROID_PERMISSIONS,
     blockedPermissions: ANDROID_BLOCKED_PERMISSIONS,
   },
-  locales: SYSTEM_PROMPTS,
+  locales: APP_LOCALES,
   // Updates only reach binaries with the same native code; src/core/updates decides when to check.
   runtimeVersion: { policy: 'fingerprint' },
   updates: UPDATES_URL

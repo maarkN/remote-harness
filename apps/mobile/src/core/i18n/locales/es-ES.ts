@@ -991,6 +991,9 @@ const esES = {
     pushToTalkTitle: 'Mantener pulsado para grabar',
     pushToTalkHint:
       'Mantén pulsado el micrófono para grabar y suéltalo para detener, en vez de tocar para alternar.',
+    siriTitle: 'Siri y Atajos',
+    siriHint: 'Sin abrir la app, pídele a Siri:',
+    siriOpenShortcuts: 'Abrir Atajos',
     polishUnsupportedTitle: 'Mejorar dictado no disponible',
     polishUnsupported:
       '{{Machine}} aún no mejora el dictado. En el ordenador, ejecuta `remote-harness update`. Usando la transcripción original.',
@@ -1788,6 +1791,8 @@ const esES = {
     running_one: '{{count}} sesión está en marcha.',
     running_other: '{{count}} sesiones están en marcha.',
     unreachable: 'No pude contactar con tu ordenador. Comprueba que está encendido y conectado.',
+    /** Siri reads it before sending a reply (#666). */
+    confirmSend: '¿Enviar “{{text}}” a “{{title}}”?',
     failed: 'Algo salió mal, así que no se envió nada.',
   },
   assistantLink: {

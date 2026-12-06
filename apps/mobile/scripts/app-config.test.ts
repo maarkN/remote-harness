@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import {
   ANDROID_BLOCKED_PERMISSIONS,
   ANDROID_PROGUARD_RULES,
+  APP_LOCALES,
   addShortcutsMetaData,
   androidVersionCode,
   appIntentFiles,
@@ -15,8 +16,10 @@ import {
   NOTIFICATION_SERVICE_TARGET,
   notificationServiceEntitlements,
   notificationServiceInfoPlist,
+  quickActionItems,
   resourceKeepXml,
   SPLASH,
+  STATIC_QUICK_ACTIONS,
   USER_LEAVE_HINT_EVENT,
   widgetGalleryStrings,
   widgetPickerStrings,
@@ -280,5 +283,30 @@ describe('app icon and launch screen (#665)', () => {
     expect(SPLASH.backgroundColor).toBe('#F3F3F1')
     expect(SPLASH.dark.backgroundColor).toBe('#0D0D0D')
     expect(SPLASH.android.image).toBe('./assets/splash-icon.png')
+  })
+})
+
+describe('Home Screen quick actions (#666)', () => {
+  it('declares New Session and Waiting for You with their symbols', () => {
+    expect(quickActionItems()).toEqual([
+      {
+        UIApplicationShortcutItemType: 'newSession',
+        UIApplicationShortcutItemTitle: 'QuickActionNewSession',
+        UIApplicationShortcutItemIconSymbolName: 'plus',
+      },
+      {
+        UIApplicationShortcutItemType: 'waiting',
+        UIApplicationShortcutItemTitle: 'QuickActionWaiting',
+        UIApplicationShortcutItemIconSymbolName: 'hand.raised',
+      },
+    ])
+  })
+
+  it('translates every title in every language, next to the system prompts', () => {
+    for (const locale of Object.values(APP_LOCALES)) {
+      for (const action of STATIC_QUICK_ACTIONS) expect(locale[action.title]).toBeTruthy()
+      expect(locale.NSCameraUsageDescription).toBeTruthy()
+    }
+    expect(APP_LOCALES['pt-BR']?.QuickActionNewSession).toBe('Nova sessão')
   })
 })

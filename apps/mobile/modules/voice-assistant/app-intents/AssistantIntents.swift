@@ -20,11 +20,24 @@ struct ReplyToSessionIntent: AppIntent {
   }
 
   func perform() async throws -> some IntentResult & ProvidesDialog {
-    var payload: [String: Any] = ["action": "reply", "text": text]
+    // Which session gets the text, without sending it: Siri reads it and waits for Send (#666).
+    var payload: [String: Any] = ["action": "replyTarget", "text": text]
     if let session {
       payload["sessionId"] = session.id
     }
-    let reply = try await askApp(payload, continueInForeground: continueInForeground)
+    let target = try await askApp(payload, continueInForeground: continueInForeground)
+    guard target.ok, let sessionId = target.sessionId else {
+      return .result(dialog: IntentDialog(stringLiteral: target.message))
+    }
+    // Throws (and nothing is sent) when the user cancels.
+    try await requestConfirmation(
+      result: .result(dialog: IntentDialog(stringLiteral: target.message)),
+      confirmationActionName: .send
+    )
+    let reply = try await askApp(
+      ["action": "reply", "text": text, "sessionId": sessionId],
+      continueInForeground: continueInForeground
+    )
     return .result(dialog: IntentDialog(stringLiteral: reply.message))
   }
 
@@ -75,8 +88,19 @@ struct AnswerPermissionIntent: AppIntent {
     guard pending.ok, let requestId = pending.requestId else {
       return .result(dialog: IntentDialog(stringLiteral: pending.message))
     }
-    // Throws (and nothing is answered) when the user says no.
-    try await requestConfirmation(result: .result(dialog: IntentDialog(stringLiteral: pending.message)))
+    // Throws (and nothing is answered) when the user says no. The button names the answer instead
+    // of the system's "Continue" (#666).
+    let accept: LocalizedStringResource = answer == .allow ? "Allow" : "Deny"
+    try await requestConfirmation(
+      result: .result(dialog: IntentDialog(stringLiteral: pending.message)),
+      confirmationActionName: .custom(
+        acceptLabel: accept,
+        acceptAlternatives: [],
+        denyLabel: "Cancel",
+        denyAlternatives: [],
+        destructive: answer == .deny
+      )
+    )
     let done = try await askApp(
       ["action": "answer", "requestId": requestId, "decision": answer.rawValue],
       continueInForeground: continueInForeground
@@ -121,7 +145,8 @@ struct WaitingSessionsIntent: AppIntent {
 @available(iOS 17.0, *)
 extension WaitingSessionsIntent: ForegroundContinuableIntent {}
 
-/// Phrases Siri recognizes without setup; every phrase names the app (Apple's rule).
+/// Phrases Siri recognizes without setup; every phrase names the app (Apple's rule). Each shortcut has
+/// a short title and an SF Symbol for the Shortcuts app and Spotlight (#666).
 @available(iOS 16.0, *)
 struct RemoteHarnessShortcuts: AppShortcutsProvider {
   static var appShortcuts: [AppShortcut] {
@@ -130,21 +155,27 @@ struct RemoteHarnessShortcuts: AppShortcutsProvider {
       phrases: [
         "Reply in \(.applicationName)",
         "Send a message in \(.applicationName)",
-      ]
+      ],
+      shortTitle: "Reply",
+      systemImageName: "text.bubble"
     )
     AppShortcut(
       intent: AnswerPermissionIntent(),
       phrases: [
         "Answer the permission in \(.applicationName)",
         "Answer \(.applicationName)",
-      ]
+      ],
+      shortTitle: "Answer permission",
+      systemImageName: "checkmark.shield"
     )
     AppShortcut(
       intent: WaitingSessionsIntent(),
       phrases: [
         "What’s waiting in \(.applicationName)",
         "Check \(.applicationName)",
-      ]
+      ],
+      shortTitle: "What’s waiting",
+      systemImageName: "hand.raised"
     )
   }
 }

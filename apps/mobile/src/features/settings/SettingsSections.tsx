@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 import { useConnectionStore } from '@/core/connection'
 import { space } from '@/core/theme'
+import { SiriTipCard } from '@/features/assistant/components/SiriTipCard'
 import { DaemonUpdateCard } from '@/features/daemon-update/DaemonUpdateCard'
 import { DemoCard } from '@/features/demo/components/DemoCard'
 import { ErrorReportsCard } from '@/features/error-reports/components/ErrorReportsCard'
@@ -98,6 +99,7 @@ export function VoiceSettings() {
   return (
     <SettingsSectionScreen>
       <VoiceLanguageCard />
+      <SiriTipCard />
     </SettingsSectionScreen>
   )
 }

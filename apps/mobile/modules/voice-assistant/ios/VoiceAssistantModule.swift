@@ -7,6 +7,7 @@ private let ackNotification = Notification.Name("RemoteHarnessAssistantAck")
 private let responseNotification = Notification.Name("RemoteHarnessAssistantResponse")
 private let sessionsKey = "RemoteHarnessAssistantSessions"
 private let onRequest = "onRequest"
+private let onQuickAction = "onQuickAction"
 
 /**
  * Forwards voice assistant requests (posted by the App Intents) to JavaScript as `onRequest` events,
@@ -15,6 +16,7 @@ private let onRequest = "onRequest"
  */
 public final class VoiceAssistantModule: Module {
   private var observer: NSObjectProtocol?
+  private var quickActionObserver: NSObjectProtocol?
   private var listening = false
   private var queued: [[String: Any]] = []
   private var delivered = Set<String>()
@@ -23,7 +25,7 @@ public final class VoiceAssistantModule: Module {
   public func definition() -> ModuleDefinition {
     Name("VoiceAssistant")
 
-    Events(onRequest)
+    Events(onRequest, onQuickAction)
 
     OnCreate {
       self.observer = NotificationCenter.default.addObserver(
@@ -39,6 +41,34 @@ public final class VoiceAssistantModule: Module {
       if let observer = self.observer {
         NotificationCenter.default.removeObserver(observer)
       }
+      if let observer = self.quickActionObserver {
+        NotificationCenter.default.removeObserver(observer)
+      }
+    }
+
+    // A quick action picked while JavaScript listens: sent once (and no longer pending).
+    OnStartObserving(onQuickAction) {
+      self.quickActionObserver = NotificationCenter.default.addObserver(
+        forName: QuickActionStore.notification,
+        object: nil,
+        queue: nil
+      ) { [weak self] _ in
+        if let action = QuickActionStore.take() {
+          self?.sendEvent(onQuickAction, action)
+        }
+      }
+    }
+
+    OnStopObserving(onQuickAction) {
+      if let observer = self.quickActionObserver {
+        NotificationCenter.default.removeObserver(observer)
+      }
+      self.quickActionObserver = nil
+    }
+
+    /// The quick action that launched the app (or is still pending), once; `null` when none.
+    Function("takeQuickAction") { () -> [String: String]? in
+      QuickActionStore.take()
     }
 
     OnStartObserving(onRequest) {
@@ -70,6 +100,8 @@ public final class VoiceAssistantModule: Module {
     /// Sessions offered to Siri (JSON array of `{ id, title, state, updatedAt }`); stays on the device.
     Function("setSessions") { (json: String) in
       UserDefaults.standard.set(json, forKey: sessionsKey)
+      // The same sessions as Home Screen quick actions (#666), like Android's launcher shortcuts.
+      QuickActionStore.publish(sessionsJSON: json)
     }
   }
 

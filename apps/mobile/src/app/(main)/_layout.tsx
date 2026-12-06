@@ -10,6 +10,7 @@ import { edgeSwipeEnabled, inspectorMode, paneShown, sidebarMode, togglePane, us
 import { setPanesHidden, usePanesStore } from '@/core/layout/panes-store'
 import { space, useTheme } from '@/core/theme'
 import { useAssistantSessions } from '@/features/assistant/use-assistant-sessions'
+import { useQuickActions } from '@/features/assistant/use-quick-actions'
 import { ShakeToReport } from '@/features/error-reports/components/ShakeToReport'
 import { InspectorPane } from '@/features/inspector/InspectorPane'
 import { setInspectorOpen, toggleInspector, useInspectorStore } from '@/features/inspector/store'
@@ -83,6 +84,7 @@ export default function MainLayout() {
   useLiveFollow()
   useWidgets()
   useAssistantSessions()
+  useQuickActions()
   const { layout, portrait } = useLayout()
   const pathname = usePathname()
   const pending = usePermissionsStore(useShallow(selectPendingCounts))

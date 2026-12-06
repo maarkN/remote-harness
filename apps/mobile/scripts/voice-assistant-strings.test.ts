@@ -38,6 +38,11 @@ const NOT_TEXT = new Set([
   'RemoteHarnessAssistantResponse',
   'RemoteHarnessAssistantSessions',
   '{title}',
+  'replyTarget',
+  // SF Symbols of the App Shortcuts.
+  'text.bubble',
+  'checkmark.shield',
+  'hand.raised',
 ])
 
 /** Swift interpolations as `strings.ts` placeholders: `\(\.$x)` and `\(.applicationName)` → `{x}`. */
