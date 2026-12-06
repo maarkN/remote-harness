@@ -12,6 +12,10 @@ import { selectProfiles, useConnectionStore, useDaemonClient } from '@/core/conn
 import { errorMessage } from '@/core/connection/error-message'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { Button, Chip, Text, useSheetActions } from '@/ui'
+import { DirectoryBrowser } from '../lifecycle/DirectoryBrowser'
+import { directoryToBrowse } from '../lifecycle/directory-input'
+import { RecentFoldersList } from '../lifecycle/RecentFoldersList'
+import { useRecentProjects } from '../lifecycle/use-recent-projects'
 import { useSessionsStore } from '../sessions/store'
 import { TemplatesPicker } from '../templates/TemplatesSheet'
 import {
@@ -24,8 +28,16 @@ import {
   WEEKDAYS,
 } from './logic'
 import { createSchedule, removeSchedule, updateSchedule } from './store'
+import { ScheduleDateField, ScheduleTimeField } from './WhenPickers'
 
 type NewTarget = Extract<ScheduleTarget, { kind: 'new' }>
+
+/**
+ * What the editor's sheet shows: the fields, or one of the pages they open (#649, #657) — the
+ * templates picker, the recent folders of the profile or the folder browser. The fields keep what
+ * was typed meanwhile.
+ */
+export type SchedulePage = 'form' | 'templates' | 'recent' | 'browse'
 
 /** Titles of the open sessions that take input, by id (strings, so the selection stays shallow-equal). */
 const selectOpenSessions = (s: {
@@ -45,20 +57,16 @@ const selectOpenSessions = (s: {
 export function ScheduleEditorForm({
   schedule,
   preset,
-  templatesOpen,
-  onTemplatesOpenChange,
+  page,
+  onPageChange,
   onDone,
   onCancel,
 }: {
   schedule: Schedule | null
   /** A new schedule's starting point (the session menu passes its session). */
   preset?: { target?: ScheduleTarget | null }
-  /**
-   * The templates picker shows instead of the fields (a page of the editor's sheet, #649); the
-   * fields keep what was typed meanwhile.
-   */
-  templatesOpen: boolean
-  onTemplatesOpenChange: (open: boolean) => void
+  page: SchedulePage
+  onPageChange: (page: SchedulePage) => void
   onDone: () => void
   onCancel: () => void
 }) {
@@ -84,6 +92,12 @@ export function ScheduleEditorForm({
   const [initial] = useState(() => JSON.stringify({ form, mode, sessionId, draft }))
   const dirty = JSON.stringify({ form, mode, sessionId, draft }) !== initial
   const sessionCwd = useSessionsStore((s) => (sessionId ? (s.sessions[sessionId]?.cwd ?? null) : null))
+  // The new session's folder, like New session: typed, from the recent ones, or browsed (#657).
+  const projects = useRecentProjects(mode === 'new' ? draft.profileId || null : null)
+  const chooseFolder = (cwd: string) => {
+    setDraft((d) => ({ ...d, cwd }))
+    onPageChange('form')
+  }
 
   const patch = (changes: Partial<ScheduleForm>) => setForm((current) => ({ ...current, ...changes }))
   const target: ScheduleTarget | null =
@@ -135,7 +149,7 @@ export function ScheduleEditorForm({
   const sessionIds = Object.keys(openSessions)
   // In its sheet, Cancel and Save sit in the top bar (#650); the templates page shows neither.
   const inSheet = useSheetActions(
-    templatesOpen
+    page !== 'form'
       ? null
       : {
           confirmLabel: t('schedules.save'),
@@ -147,19 +161,25 @@ export function ScheduleEditorForm({
         },
   )
 
-  if (templatesOpen) {
+  if (page === 'templates') {
     return (
       <TemplatesPicker
         context={{ cwd: mode === 'new' ? draft.cwd.trim() || null : sessionCwd }}
         currentText={form.prompt}
         onPick={(text) => {
           patch({ prompt: form.prompt.trim() ? `${form.prompt.trimEnd()}\n${text}` : text })
-          onTemplatesOpenChange(false)
+          onPageChange('form')
         }}
-        onClose={() => onTemplatesOpenChange(false)}
+        onClose={() => onPageChange('form')}
       />
     )
   }
+  if (page === 'recent')
+    return (
+      <RecentFoldersList items={projects.data ?? []} selected={draft.cwd.trim()} onChoose={chooseFolder} />
+    )
+  if (page === 'browse')
+    return <DirectoryBrowser initialPath={directoryToBrowse(draft.cwd)} onChoose={chooseFolder} />
 
   return (
     <View style={styles.form}>
@@ -190,7 +210,7 @@ export function ScheduleEditorForm({
           label={t('schedules.useTemplate')}
           variant="ghost"
           compact
-          onPress={() => onTemplatesOpenChange(true)}
+          onPress={() => onPageChange('templates')}
         />
       </View>
 
@@ -248,6 +268,21 @@ export function ScheduleEditorForm({
             accessibilityLabel={t('schedules.folderLabel')}
             style={styles.input}
           />
+          <View style={styles.row}>
+            <Button
+              label={t('schedules.recentFolders')}
+              variant="ghost"
+              compact
+              disabled={!draft.profileId}
+              onPress={() => onPageChange('recent')}
+            />
+            <Button
+              label={t('newSession.browse')}
+              variant="ghost"
+              compact
+              onPress={() => onPageChange('browse')}
+            />
+          </View>
           <View style={styles.switchRow}>
             <Text size="sm" style={styles.flex}>
               {t('schedules.worktree')}
@@ -286,26 +321,20 @@ export function ScheduleEditorForm({
       ) : (
         <>
           {label(t('schedules.dateLabel'))}
-          <TextInput
-            value={form.date}
-            onChangeText={(date) => patch({ date })}
-            placeholder="2026-12-31"
-            placeholderTextColor={colors.textMuted}
-            keyboardType="numbers-and-punctuation"
-            accessibilityLabel={t('schedules.dateLabel')}
-            style={styles.input}
+          <ScheduleDateField
+            date={form.date}
+            time={form.time}
+            label={t('schedules.dateLabel')}
+            onChange={(date) => patch({ date })}
           />
         </>
       )}
       {label(t('schedules.timeLabel'))}
-      <TextInput
-        value={form.time}
-        onChangeText={(time) => patch({ time })}
-        placeholder="09:00"
-        placeholderTextColor={colors.textMuted}
-        keyboardType="numbers-and-punctuation"
-        accessibilityLabel={t('schedules.timeLabel')}
-        style={styles.input}
+      <ScheduleTimeField
+        date={form.date}
+        time={form.time}
+        label={t('schedules.timeLabel')}
+        onChange={(time) => patch({ time })}
       />
       <Text size="xs" color="textMuted">
         {t('schedules.clockHint')}
