@@ -6,6 +6,8 @@ import {
   answerGlyphs,
   backAction,
   cycleMode,
+  findTarget,
+  keyCommandTitles,
   nthSessionId,
   shortcutGlyph,
   shortcutSheet,
@@ -105,6 +107,9 @@ test('the shortcuts sheet has a translated label for every entry in every langua
   const keys = en.flatMap((g) => g.items.map((i) => i.keys))
   expect(keys).toContain('⌘⇧O')
   expect(keys).toContain('⌘⇧Y ⌘⇧N')
+  expect(keys).toContain('⌘F')
+  expect(keys).toContain('⌘G ⇧⌘G')
+  expect(keys).toContain('⌘K ⌥⌘F')
   expect(keys.join(' ')).not.toMatch(/⌘A|⌘D/)
 })
 
@@ -112,4 +117,54 @@ test('⌘/ closes its own sheet and never opens over another one', () => {
   expect(toggleShortcutsSheet(false, false)).toBe(true)
   expect(toggleShortcutsSheet(true, true)).toBe(false)
   expect(toggleShortcutsSheet(false, true)).toBe(false)
+})
+
+test('findTarget: only the conversation route finds in it; elsewhere ⌘F searches the list', () => {
+  expect(findTarget('/session/abc')).toBe('abc')
+  expect(findTarget('/session/abc/')).toBe('abc')
+  expect(findTarget('/session/abc/terminal')).toBeNull()
+  expect(findTarget('/session/abc/changes')).toBeNull()
+  expect(findTarget('/')).toBeNull()
+  expect(findTarget('/settings')).toBeNull()
+})
+
+const TITLE_KEYS = {
+  command: 1,
+  shift: 2,
+  controlCommand: 4,
+  optionCommand: 8,
+  up: 'up',
+  down: 'down',
+  enter: '\r',
+}
+
+test('keyCommandTitles: one translated title per shortcut with a modifier, in every language', () => {
+  for (const lang of ['en-US', 'pt-BR', 'es-ES'] as const) {
+    const titled = keyCommandTitles(createI18n(lang).t, TITLE_KEYS)
+    const ids = titled.map((c) => `${c.input}|${c.modifierFlags}`)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const combo of titled) {
+      expect(combo.modifierFlags).not.toBe(0)
+      expect(combo.title).not.toMatch(/^(shortcuts|common)\./)
+      expect(combo.title.length).toBeGreaterThan(0)
+    }
+  }
+  const en = keyCommandTitles(createI18n('en-US').t, TITLE_KEYS)
+  const title = (input: string, flags: number) =>
+    en.find((c) => c.input === input && c.modifierFlags === flags)?.title
+  expect(title('f', 1)).toBe('Find')
+  expect(title('g', 1)).toBe('Older match')
+  expect(title('g', 3)).toBe('Newer match')
+  expect(title('3', 1)).toBe('Session 3')
+  expect(title('y', 3)).toBe('Allow the oldest permission')
+  expect(title('f', 8)).toBe('Search sessions')
+})
+
+test('keyCommandTitles: no Option or Control titles where those modifiers do not exist (Android)', () => {
+  const titled = keyCommandTitles(createI18n('en-US').t, {
+    ...TITLE_KEYS,
+    controlCommand: undefined,
+    optionCommand: undefined,
+  })
+  expect(titled.every((c) => (c.modifierFlags & (4 | 8)) === 0)).toBe(true)
 })

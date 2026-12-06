@@ -27,6 +27,7 @@ import { SessionsScreen } from '@/features/sessions/SessionsScreen'
 import { KeyboardShortcutsSheet } from '@/features/shortcuts/KeyboardShortcutsSheet'
 import { backAction, toggleShortcutsSheet } from '@/features/shortcuts/logic'
 import { setShortcutsSheetOpen, useShortcutsStore } from '@/features/shortcuts/store'
+import { useKeyCommandTitles } from '@/features/shortcuts/use-key-command-titles'
 import { useSessionShortcuts } from '@/features/shortcuts/use-session-shortcuts'
 import { useDaemonSync } from '@/features/sync/use-daemon-sync'
 import { useWidgets } from '@/features/widgets/use-widgets'
@@ -96,7 +97,9 @@ export default function MainLayout() {
   const inspectorHidden = usePanesStore((s) => s.inspectorHidden)
   const inspectorWidth = useInspectorStore((s) => s.width)
   useShellKeyCommands(pathname)
-  useSessionShortcuts(selectedSessionId, layout)
+  // Translated titles, so iPadOS lists the shortcuts while ⌘ is held (#654).
+  useKeyCommandTitles()
+  useSessionShortcuts(selectedSessionId, pathname, layout)
   // Events of the other sessions, announced in-app while this one is on screen (#472).
   useNotices(selectedSessionId)
   trackPathname(pathname)

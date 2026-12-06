@@ -59,6 +59,14 @@ export function answerGlyphs(separator: string): string {
   return ANSWER_SHORTCUTS.map(shortcutGlyph).join(separator)
 }
 
+/**
+ * ⌘F (#654): the session whose conversation is on screen, whose find bar it opens; `null` elsewhere
+ * (the list, Settings, a session's terminal or changes), where it focuses the session search.
+ */
+export function findTarget(pathname: string): string | null {
+  return pathname.match(/^\/session\/([^/]+)\/?$/)?.[1] ?? null
+}
+
 /** What Esc / ⌘[ do: leave the focused field, go to the list (from a session), one screen back, or nothing. */
 export type BackAction = 'blur' | 'list' | 'back' | null
 
@@ -98,7 +106,7 @@ export function shortcutSheet(t: TFunction): ShortcutGroup[] {
         { keys: '↑ ↓ ⏎', label: t('shortcuts.listArrows') },
         { keys: '⌘↑ ⌘↓', label: t('shortcuts.adjacentSession') },
         { keys: 'Esc ⌘[', label: t('shortcuts.back') },
-        { keys: '⌘K ⌘F', label: t('shortcuts.search') },
+        { keys: '⌘K ⌥⌘F', label: t('shortcuts.search') },
         { keys: '⌘N', label: t('shortcuts.newSession') },
         { keys: '⌘,', label: t('shortcuts.settings') },
         { keys: '⌘/', label: t('shortcuts.help') },
@@ -110,6 +118,8 @@ export function shortcutSheet(t: TFunction): ShortcutGroup[] {
       title: t('shortcuts.session'),
       items: [
         { keys: '⌘L', label: t('shortcuts.focusInput') },
+        { keys: '⌘F', label: t('shortcuts.findInConversation') },
+        { keys: '⌘G ⇧⌘G', label: t('shortcuts.findMatches') },
         { keys: '⌘⇧O', label: t('shortcuts.moreOptions') },
         { keys: '⌘T', label: t('shortcuts.terminal') },
         { keys: '⌘.', label: t('shortcuts.sendEsc') },
@@ -127,4 +137,66 @@ export function shortcutSheet(t: TFunction): ShortcutGroup[] {
       ],
     },
   ]
+}
+
+/** The `react-native-key-command` constants the titles need; the Option ones are absent on Android. */
+export type TitleKeys = {
+  command: number
+  shift: number
+  controlCommand?: number
+  optionCommand?: number
+  up: string
+  down: string
+  enter: string
+}
+
+export type TitledCombo = { input: string; modifierFlags: number; title: string }
+
+/**
+ * Titles of the shortcuts the system lists while ⌘ is held on iPadOS (and in its menu bar), from the
+ * same strings as the ⌘/ sheet (#654). Only shortcuts with a modifier: plain keys (arrows, Enter, Esc,
+ * Tab) stay unlisted.
+ */
+export function keyCommandTitles(t: TFunction, keys: TitleKeys): TitledCombo[] {
+  const { command, shift } = keys
+  const titled: TitledCombo[] = [
+    ...['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => ({
+      input: digit,
+      modifierFlags: command,
+      title: t('shortcuts.sessionN', { n: Number(digit) }),
+    })),
+    { input: keys.up, modifierFlags: command, title: t('shortcuts.previousSession') },
+    { input: keys.down, modifierFlags: command, title: t('shortcuts.nextSession') },
+    { input: '[', modifierFlags: command, title: t('common.back') },
+    { input: 'f', modifierFlags: command, title: t('shortcuts.find') },
+    { input: 'k', modifierFlags: command, title: t('shortcuts.search') },
+    { input: 'g', modifierFlags: command, title: t('shortcuts.olderMatch') },
+    { input: 'g', modifierFlags: command | shift, title: t('shortcuts.newerMatch') },
+    { input: 'n', modifierFlags: command, title: t('shortcuts.newSession') },
+    { input: ',', modifierFlags: command, title: t('shortcuts.settings') },
+    { input: '/', modifierFlags: command, title: t('shortcuts.title') },
+    { input: 'l', modifierFlags: command, title: t('shortcuts.focusInput') },
+    { input: 'o', modifierFlags: command | shift, title: t('shortcuts.moreOptions') },
+    { input: 't', modifierFlags: command, title: t('shortcuts.terminal') },
+    { input: '.', modifierFlags: command, title: t('shortcuts.sendEsc') },
+    { input: 'm', modifierFlags: command | shift, title: t('shortcuts.mode') },
+    ...ANSWER_SHORTCUTS.map((shortcut) => ({
+      input: shortcut.input,
+      modifierFlags: shortcut.modifiers.reduce((all, m) => all | (m === 'command' ? command : shift), 0),
+      title: t(shortcut.decision === 'allow' ? 'shortcuts.allowOldest' : 'shortcuts.denyOldest'),
+    })),
+    { input: keys.enter, modifierFlags: command, title: t('shortcuts.sendNow') },
+  ]
+  if (keys.controlCommand) {
+    titled.push({ input: 's', modifierFlags: keys.controlCommand, title: t('shortcuts.sidebar') })
+  }
+  if (keys.optionCommand) {
+    titled.push(
+      { input: 'f', modifierFlags: keys.optionCommand, title: t('shortcuts.search') },
+      { input: 'i', modifierFlags: keys.optionCommand, title: t('shortcuts.inspector') },
+      { input: keys.up, modifierFlags: keys.optionCommand, title: t('shortcuts.previousSession') },
+      { input: keys.down, modifierFlags: keys.optionCommand, title: t('shortcuts.nextSession') },
+    )
+  }
+  return titled
 }

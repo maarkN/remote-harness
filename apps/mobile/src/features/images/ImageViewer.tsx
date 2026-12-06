@@ -16,6 +16,7 @@ import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-g
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { scheduleOnRN } from 'react-native-worklets'
+import { keys, useKeyCommand } from '@/core/keyboard/key-commands'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
 import { IconButton, Text } from '@/ui'
 import { fitImage, type Size } from './fit'
@@ -30,7 +31,8 @@ const THUMB = 56
  * Full-screen gallery of a message's images (#478): pinch zoom, pan while zoomed and double tap
  * (1x / 2.5x) on the current one; a horizontal swipe at 1x, a tap on a thumbnail of the strip at the
  * bottom or the Previous / Next buttons move to the neighbors, with the counter following and the
- * zoom reset. A single tap while not zoomed, the close button or the Android back button closes it.
+ * zoom reset. A single tap while not zoomed, the close button, Esc (#654) or the Android back button
+ * closes it.
  * The image gets a view of its own pixel size, fitted to the stage by a base scale, so React Native
  * decodes it whole and zoom shows image pixels, not screen pixels (#476).
  */
@@ -55,6 +57,8 @@ export function ImageViewer({
   const [natural, setNatural] = useState<Size | null>(null)
   const [stage, setStage] = useState<Size | null>(null)
   const fit = fitImage(natural, stage, PixelRatio.get())
+  // Esc closes the viewer before the shell's Esc would leave the conversation under it.
+  useKeyCommand({ input: keys.keyInputEscape }, onClose)
 
   useEffect(() => {
     if (!uri) return
