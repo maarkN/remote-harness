@@ -3,7 +3,7 @@ import { ClipboardList } from 'lucide-react-native'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ScrollView, TextInput, View } from 'react-native'
-import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { Button, Heading, Text } from '@/ui'
 import { Markdown } from '../../conversation/components/Markdown'
 
@@ -130,7 +130,7 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: radius.md,
     padding: space.sm,
     color: theme.colors.text,
-    fontFamily: fonts.regular,
+    fontFamily: theme.fonts.regular,
     fontSize: fontSize.sm,
     textAlignVertical: 'top',
   },

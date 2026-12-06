@@ -32,7 +32,7 @@ import {
   useIsConnected,
 } from '@/core/connection'
 import { keyboardBehavior } from '@/core/platform/platform'
-import { fontSize, fonts, makeStyles, radius, readableTextColor, space, useTheme } from '@/core/theme'
+import { fontSize, makeStyles, radius, readableTextColor, space, useTheme } from '@/core/theme'
 import { AGENT_NAMES } from '@/core/theme/agents'
 import { relativeTime, shortPath } from '@/core/utils/time'
 import { useDebounced } from '@/core/utils/use-debounced'
@@ -662,7 +662,7 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: radius.md,
     padding: space.md,
     color: theme.colors.text,
-    fontFamily: fonts.regular,
+    fontFamily: theme.fonts.regular,
     fontSize: fontSize.md,
   },
   section: { marginTop: space.md },

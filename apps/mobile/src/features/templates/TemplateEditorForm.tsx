@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, TextInput, View } from 'react-native'
-import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { Button, Text } from '@/ui'
 import { cleanTitle, MAX_TEMPLATE_CHARS, MAX_TEMPLATE_TITLE, type PromptTemplate } from './logic'
 import { deleteTemplate, saveTemplate } from './store'
@@ -103,7 +103,7 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: radius.md,
     padding: space.md,
     color: theme.colors.text,
-    fontFamily: fonts.regular,
+    fontFamily: theme.fonts.regular,
     fontSize: fontSize.md,
   },
   // Five lines of room; grows with the text.

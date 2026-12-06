@@ -8,10 +8,10 @@ import {
   dark,
   latte,
   light,
+  type Palette,
   TEXT_COLORS,
   THEME_NAMES,
   THEMES,
-  type Theme,
 } from './palettes'
 
 const HEX = /^#[0-9A-F]{6}(?:[0-9A-F]{2})?$/
@@ -44,7 +44,7 @@ describe('palettes', () => {
   })
 
   test.each(THEME_NAMES)('%s defines every token with a valid color', (name) => {
-    const theme: Theme = THEMES[name]
+    const theme: Palette = THEMES[name]
     expect(Object.keys(theme.colors).sort()).toEqual(TOKENS)
     for (const [token, value] of Object.entries(theme.colors)) expect(value, token).toMatch(HEX)
   })

@@ -2,7 +2,7 @@ import { MAX_TRANSCRIPT_SEARCH_QUERY } from '@remote-harness/protocol'
 import { ChevronDown, ChevronUp, Search, X } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next'
 import { StyleSheet, TextInput, View } from 'react-native'
-import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { IconButton, Text } from '@/ui'
 import { type FindState, findStatus } from '../find-search'
 
@@ -97,7 +97,7 @@ const useStyles = makeStyles((theme) => ({
     flex: 1,
     paddingVertical: space.sm,
     color: theme.colors.text,
-    fontFamily: fonts.regular,
+    fontFamily: theme.fonts.regular,
     fontSize: fontSize.md,
   },
 }))

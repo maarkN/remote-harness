@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Linking, Platform, ScrollView, Share, Switch, TextInput, View } from 'react-native'
 import { useDaemonClient } from '@/core/connection'
-import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { Button, Screen, Text } from '@/ui'
 import { bundleReport, type ComputerLog } from '../bundle'
 import { currentContext } from '../capture'
@@ -254,7 +254,7 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: radius.md,
     padding: space.md,
     color: theme.colors.text,
-    fontFamily: fonts.regular,
+    fontFamily: theme.fonts.regular,
     fontSize: fontSize.md,
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.sm },

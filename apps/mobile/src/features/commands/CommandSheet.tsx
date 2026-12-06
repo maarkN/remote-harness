@@ -15,7 +15,7 @@ import {
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { keys, onKeyCommand } from '@/core/keyboard/key-commands'
-import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { shortPath } from '@/core/utils/time'
 import { Button, Text } from '@/ui'
 import {
@@ -289,7 +289,7 @@ const useStyles = makeStyles((theme) => ({
     maxHeight: 150,
     textAlignVertical: 'top',
     color: theme.colors.text,
-    fontFamily: fonts.regular,
+    fontFamily: theme.fonts.regular,
     fontSize: fontSize.md,
   },
   output: {
