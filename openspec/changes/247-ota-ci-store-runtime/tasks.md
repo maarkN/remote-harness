@@ -9,6 +9,7 @@
 - [x] 2.1 `updates.developmentBody` says the channel gets each beta of the next version, in en-US, pt-BR and es-ES
 - [x] 2.2 `CONTRIBUTING.md` → Channels: what triggers each channel, its secrets, and the inputs that must match the store builds
 - [x] 2.3 `CLAUDE.md`: the OTA rule for agents
+- [x] 2.4 `make pre-release vX.Y.Z-beta.N` (or `TAG=`) checks the tag's format and that it is new, then runs `gh release create … --target development --prerelease --generate-notes`; listed in `make help` and `CONTRIBUTING.md`
 
 ## 3. Verification
 

@@ -32,7 +32,7 @@ openspec/          Changes numerados (proposal, specs, design, tasks), sempre em
 ## Comandos
 
 ```bash
-make                                                  # lista os atalhos (install, check, ios-dev, install-ios, install-ios-link, publish-ota…)
+make                                                  # lista os atalhos (install, check, ios-dev, install-ios, install-ios-link, publish-ota, pre-release…)
 pnpm install
 pnpm check                                            # typecheck + testes + Biome (warnings falham)
 pnpm lint:fix                                         # Biome com correções
@@ -71,7 +71,7 @@ Tokens semânticos por tema em `apps/mobile/src/core/theme` (`palettes.ts`), lid
 
 ## Releases e OTA
 
-- Canal `production`: o merge do release em `main` publica o OTA (*OTA (production)*). Canal `development`: só uma **pre-release** publica, `gh release create vX.Y.Z-beta.N --target development --prerelease`; merges em `development` ficam fora do OTA.
+- Canal `production`: o merge do release em `main` publica o OTA (*OTA (production)*). Canal `development`: só uma **pre-release** publica, com `make pre-release vX.Y.Z-beta.N`; merges em `development` ficam fora do OTA.
 - O OTA só chega a um build com o mesmo runtime (fingerprint): mesmos `APPLE_TEAM_ID`, push relay e arquivos do Firebase byte a byte. Ao mexer nos workflows de OTA ou fazer builds de loja, leia `CONTRIBUTING.md` → *App updates over the air*.
 
 ## Glossário e decisões

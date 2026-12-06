@@ -7,7 +7,7 @@ The development channel is published on every merge into `development`. The owne
 ## What Changes
 
 - Both OTA workflows set `REMOTE_HARNESS_PUSH_RELAY_URL=https://push.remoteharness.app` and write `apps/mobile/GoogleService-Info.plist` and `apps/mobile/google-services.json` from two new repository secrets, `FIREBASE_IOS_PLIST_B64` and `FIREBASE_ANDROID_JSON_B64`. The secrets hold the store builds' files, base64-encoded so the bytes survive. A workflow publishes nothing unless every secret it needs is set.
-- **BREAKING (process)**: *OTA (development)* runs when a GitHub pre-release is published, such as `gh release create vX.Y.Z-beta.N --target development --prerelease`, and publishes the tagged commit. It can also be run by hand. Merges into `development` no longer publish, and full releases leave the development channel alone.
+- **BREAKING (process)**: *OTA (development)* runs when a GitHub pre-release is published, such as `gh release create vX.Y.Z-beta.N --target development --prerelease`, and publishes the tagged commit. `make pre-release vX.Y.Z-beta.N` cuts one; it refuses a malformed tag and one that already exists, since GitHub ignores `--target` for an existing tag. The workflow can also be run by hand. Merges into `development` no longer publish, and full releases leave the development channel alone.
 - *OTA (production)* keeps its trigger: the release merge into `main`.
 - The app's "Follow development updates?" dialog says the channel gets each beta of the next version, in en-US, pt-BR and es-ES.
 - `CONTRIBUTING.md` (channels and the runtime inputs) and `CLAUDE.md` (the rule for agents) describe both.
@@ -25,6 +25,7 @@ _None._
 ## Impact
 
 - `.github/workflows/ota-development.yml` and `.github/workflows/ota-production.yml`.
+- `Makefile`: new `pre-release` target.
 - Two new repository secrets, `FIREBASE_IOS_PLIST_B64` and `FIREBASE_ANDROID_JSON_B64`. They are already set, from the files the 1.3.1 store builds used.
 - `apps/mobile/src/core/i18n/locales` (one text in each of the three catalogs).
 - `CONTRIBUTING.md` and `CLAUDE.md`.

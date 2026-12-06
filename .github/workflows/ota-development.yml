@@ -1,7 +1,7 @@
 name: OTA (development)
 
 # A pre-release publishes its tagged commit's JavaScript to the `development` update channel:
-#   gh release create vX.Y.Z-beta.N --target development --prerelease
+#   make pre-release vX.Y.Z-beta.N   (gh release create … --target development --prerelease)
 # Phones that chose that channel in Settings → App get it on the next start. Merges into development
 # and full releases leave the channel alone (production is ota-production.yml); a manual run
 # publishes the branch you pick. Pull requests never trigger it, so they never see the secrets.

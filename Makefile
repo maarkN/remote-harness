@@ -3,7 +3,8 @@
 # Variables:
 #   DEVICE=<name|udid>   phone or simulator for the app targets (default: Expo asks)
 #   PLATFORM=ios|android publish-ota for a single platform (default: both)
-#   CHANNEL=<name>       publish-ota channel (default: production; CI publishes development)
+#   CHANNEL=<name>       publish-ota channel (default: production; CI publishes development on a pre-release)
+#   TAG=<vX.Y.Z-pre>     pre-release tag, same as `make pre-release vX.Y.Z-beta.N`
 #   OTA_KEY=<path>       private key that signs OTA updates
 #   IOS_LINK_DIR=<path>  folder of the install link: builds, the web token shared with install-android-link
 #                        (default ~/.remote-harness-builds/ios)
@@ -32,11 +33,20 @@ device_flag = $(if $(DEVICE),--device "$(DEVICE)",--device)
 platform_flag = $(if $(PLATFORM),--platform $(PLATFORM))
 CHANNEL ?= production
 
+# `make pre-release v1.4.0-beta.1`: the word after the target is the tag (or TAG=...). It is also a
+# goal for make, so it gets a rule that does nothing.
+ifeq (pre-release,$(firstword $(MAKECMDGOALS)))
+PRE_RELEASE_TAG := $(or $(TAG),$(word 2,$(MAKECMDGOALS)))
+ifneq (,$(word 2,$(MAKECMDGOALS)))
+$(eval $(word 2,$(MAKECMDGOALS)):;@:)
+endif
+endif
+
 .PHONY: help install check lint-fix openspec \
 	daemon-dev daemon-build \
 	start ios-dev android-dev prebuild ios-devices install-ios install-ios-link install-android install-android-link \
 	build-android-bundle build-ios publish-ios \
-	publish-ota publish-ota-dry \
+	publish-ota publish-ota-dry pre-release \
 	deploy-push-relay deploy-relay deploy-relay-br
 
 help: ## List the targets
@@ -149,6 +159,16 @@ publish-ota: ## Publish the app JavaScript over the air (CHANNEL=production, PLA
 publish-ota-dry: ## Export and sign without uploading (checks the key and the config)
 	@test -f "$(OTA_KEY)" || { echo "✗ signing key not found: $(OTA_KEY) (OTA_KEY=...)"; exit 1; }
 	REMOTE_HARNESS_UPDATES_KEY="$(OTA_KEY)" pnpm --filter $(APP) ota:publish --channel $(CHANNEL) $(platform_flag) --dry-run
+
+pre-release: ## Pre-release of development, which the development OTA channel gets (make pre-release v1.4.0-beta.1)
+	@# An existing tag would make GitHub ignore --target, so the tag must be new.
+	@tag="$(PRE_RELEASE_TAG)"; \
+	[ -n "$$tag" ] || { echo "✗ usage: make pre-release vX.Y.Z-beta.N"; exit 1; }; \
+	[[ "$$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-[0-9A-Za-z.-]+$$ ]] || { echo "✗ $$tag is not a pre-release tag (vX.Y.Z-beta.N)"; exit 1; }; \
+	if git ls-remote --exit-code --tags origin "refs/tags/$$tag" >/dev/null 2>&1; then echo "✗ tag $$tag already exists on origin"; exit 1; fi; \
+	echo "▸ pre-release $$tag from origin/development" && \
+	gh release create "$$tag" --target development --prerelease --generate-notes && \
+	echo "✓ the OTA (development) workflow publishes it: gh run list --workflow ota-development.yml"
 
 ## Website
 
