@@ -18,7 +18,7 @@ import { setPushEnabled, usePushSettings } from '@/features/push/push-settings-s
 import { usePushState } from '@/features/push/push-state'
 import { canTestPush, pushIssue } from '@/features/push/summary'
 import { useSessionsStore } from '@/features/sessions/store'
-import { Badge, Button, Card, Text } from '@/ui'
+import { Badge, Button, Card, SheetFrame, Text } from '@/ui'
 import { mutedSummary } from './summary'
 
 /**
@@ -204,53 +204,55 @@ function MutedSheet({ visible, onClose }: { visible: boolean; onClose: () => voi
   }
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose}>
-        <Pressable style={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}>
-          <Text weight="bold" accessibilityRole="header">
-            {t('settings.muted')}
+      <SheetFrame
+        onClose={onClose}
+        style={styles.backdrop}
+        sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
+      >
+        <Text weight="bold" accessibilityRole="header">
+          {t('settings.muted')}
+        </Text>
+        <ScrollView style={layout.list} contentContainerStyle={layout.gap}>
+          <Text size="xs" color="textMuted">
+            {t('settings.profiles')}
           </Text>
-          <ScrollView style={layout.list} contentContainerStyle={layout.gap}>
-            <Text size="xs" color="textMuted">
-              {t('settings.profiles')}
-            </Text>
-            {profiles.map((p) => {
-              const muted = mutedProfiles.includes(p.id)
-              return (
-                <View key={p.id} style={layout.between}>
-                  <Text size="sm" style={{ color: p.color || colors.text }}>
-                    {p.name}
-                  </Text>
-                  <Switch
-                    value={!muted}
-                    onValueChange={(on) => change('profile', p.id, !on)}
-                    accessibilityLabel={p.name}
-                    trackColor={{ true: colors.accent, false: colors.borderStrong }}
-                  />
-                </View>
-              )
-            })}
-            {mutedSessions.length > 0 ? (
-              <Text size="xs" color="textMuted" style={layout.sectionGap}>
-                {t('settings.mutedSessionsTitle')}
-              </Text>
-            ) : null}
-            {mutedSessions.map((id, index) => (
-              <View key={id} style={layout.between}>
-                <Text size="sm" numberOfLines={1} style={layout.flex}>
-                  {titles[index] || t('common.session')}
+          {profiles.map((p) => {
+            const muted = mutedProfiles.includes(p.id)
+            return (
+              <View key={p.id} style={layout.between}>
+                <Text size="sm" style={{ color: p.color || colors.text }}>
+                  {p.name}
                 </Text>
-                <Button
-                  label={t('mute.unmute')}
-                  variant="ghost"
-                  compact
-                  onPress={() => change('session', id, false)}
+                <Switch
+                  value={!muted}
+                  onValueChange={(on) => change('profile', p.id, !on)}
+                  accessibilityLabel={p.name}
+                  trackColor={{ true: colors.accent, false: colors.borderStrong }}
                 />
               </View>
-            ))}
-          </ScrollView>
-          <Button label={t('common.close')} variant="ghost" onPress={onClose} />
-        </Pressable>
-      </Pressable>
+            )
+          })}
+          {mutedSessions.length > 0 ? (
+            <Text size="xs" color="textMuted" style={layout.sectionGap}>
+              {t('settings.mutedSessionsTitle')}
+            </Text>
+          ) : null}
+          {mutedSessions.map((id, index) => (
+            <View key={id} style={layout.between}>
+              <Text size="sm" numberOfLines={1} style={layout.flex}>
+                {titles[index] || t('common.session')}
+              </Text>
+              <Button
+                label={t('mute.unmute')}
+                variant="ghost"
+                compact
+                onPress={() => change('session', id, false)}
+              />
+            </View>
+          ))}
+        </ScrollView>
+        <Button label={t('common.close')} variant="ghost" onPress={onClose} />
+      </SheetFrame>
     </Modal>
   )
 }

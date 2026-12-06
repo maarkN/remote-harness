@@ -19,7 +19,7 @@ import { errorMessage } from '@/core/connection/error-message'
 import { keyboardBehavior } from '@/core/platform/platform'
 import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { relativeTime } from '@/core/utils/time'
-import { Badge, Button, Card, Text } from '@/ui'
+import { Badge, Button, Card, SheetFrame, Text } from '@/ui'
 import { cleanDeviceName } from '../pairing/device-name'
 import { QrCode } from './QrCode'
 
@@ -183,34 +183,36 @@ function RenameDeviceSheet(props: {
   return (
     <Modal visible={device !== null} transparent animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={keyboardBehavior(Platform.OS)} style={layout.fill}>
-        <Pressable style={styles.backdrop} onPress={onClose}>
-          <Pressable style={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}>
-            <Text weight="bold" accessibilityRole="header">
-              {t('devices.renameTitle', { name: device?.name || device?.platform || '' })}
-            </Text>
-            <TextInput
-              value={name}
-              onChangeText={(text) => {
-                setName(text)
-                setError(null)
-              }}
-              accessibilityLabel={t('devices.renameLabel')}
-              maxLength={64}
-              autoFocus
-              autoCorrect={false}
-              returnKeyType="done"
-              onSubmitEditing={save}
-              selectTextOnFocus
-              placeholderTextColor={colors.textDim}
-              style={styles.input}
-            />
-            {error ? <Text color="danger">{error}</Text> : null}
-            <View style={layout.actions}>
-              <Button label={t('common.cancel')} variant="ghost" onPress={onClose} disabled={busy} />
-              <Button label={t('devices.save')} variant="primary" onPress={save} loading={busy} />
-            </View>
-          </Pressable>
-        </Pressable>
+        <SheetFrame
+          onClose={onClose}
+          style={styles.backdrop}
+          sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
+        >
+          <Text weight="bold" accessibilityRole="header">
+            {t('devices.renameTitle', { name: device?.name || device?.platform || '' })}
+          </Text>
+          <TextInput
+            value={name}
+            onChangeText={(text) => {
+              setName(text)
+              setError(null)
+            }}
+            accessibilityLabel={t('devices.renameLabel')}
+            maxLength={64}
+            autoFocus
+            autoCorrect={false}
+            returnKeyType="done"
+            onSubmitEditing={save}
+            selectTextOnFocus
+            placeholderTextColor={colors.textDim}
+            style={styles.input}
+          />
+          {error ? <Text color="danger">{error}</Text> : null}
+          <View style={layout.actions}>
+            <Button label={t('common.cancel')} variant="ghost" onPress={onClose} disabled={busy} />
+            <Button label={t('devices.save')} variant="primary" onPress={save} loading={busy} />
+          </View>
+        </SheetFrame>
       </KeyboardAvoidingView>
     </Modal>
   )
@@ -237,54 +239,56 @@ function AddDeviceSheet(props: { code: Code | null; onClose: () => void; onPaire
   })
   return (
     <Modal visible={code !== null} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose}>
-        <Pressable style={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}>
-          <Text weight="bold" accessibilityRole="header">
-            {t('devices.addTitle')}
-          </Text>
-          <Text size="sm" color="textMuted">
-            {t('devices.addBody', { count: minutes })}
-          </Text>
-          {progress?.state === 'presented' ? (
-            <Card accent={colors.accent}>
-              <View style={layout.confirm}>
-                <Text weight="bold">{t('devices.confirmTitle')}</Text>
-                <Text size="sm" color="textMuted">
-                  {t('devices.confirmBody')}
-                </Text>
-                <Text
-                  size="xl"
-                  weight="bold"
-                  color="accentText"
-                  accessibilityLabel={progress.code.split('').join(' ')}
-                >
-                  {formatConfirmationCode(progress.code)}
-                </Text>
-              </View>
-            </Card>
-          ) : null}
-          {progress?.state === 'paired' ? <Text color="success">{t('devices.paired')}</Text> : null}
-          {progress?.state === 'locked' ? <Text color="danger">{t('devices.locked')}</Text> : null}
-          {code && progress === null ? (
-            <View style={styles.qr}>
-              <QrCode value={code.url} size={232} />
+      <SheetFrame
+        onClose={onClose}
+        style={styles.backdrop}
+        sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
+      >
+        <Text weight="bold" accessibilityRole="header">
+          {t('devices.addTitle')}
+        </Text>
+        <Text size="sm" color="textMuted">
+          {t('devices.addBody', { count: minutes })}
+        </Text>
+        {progress?.state === 'presented' ? (
+          <Card accent={colors.accent}>
+            <View style={layout.confirm}>
+              <Text weight="bold">{t('devices.confirmTitle')}</Text>
+              <Text size="sm" color="textMuted">
+                {t('devices.confirmBody')}
+              </Text>
+              <Text
+                size="xl"
+                weight="bold"
+                color="accentText"
+                accessibilityLabel={progress.code.split('').join(' ')}
+              >
+                {formatConfirmationCode(progress.code)}
+              </Text>
             </View>
-          ) : null}
-          {code ? (
-            <Text size="xs" color="textMuted" selectable numberOfLines={3}>
-              {code.url}
-            </Text>
-          ) : null}
-          <View style={layout.actions}>
-            <Button
-              label={t('devices.copyLink')}
-              variant="ghost"
-              onPress={() => code && void Clipboard.setStringAsync(code.url)}
-            />
-            <Button label={t('common.close')} variant="primary" onPress={onClose} />
+          </Card>
+        ) : null}
+        {progress?.state === 'paired' ? <Text color="success">{t('devices.paired')}</Text> : null}
+        {progress?.state === 'locked' ? <Text color="danger">{t('devices.locked')}</Text> : null}
+        {code && progress === null ? (
+          <View style={styles.qr}>
+            <QrCode value={code.url} size={232} />
           </View>
-        </Pressable>
-      </Pressable>
+        ) : null}
+        {code ? (
+          <Text size="xs" color="textMuted" selectable numberOfLines={3}>
+            {code.url}
+          </Text>
+        ) : null}
+        <View style={layout.actions}>
+          <Button
+            label={t('devices.copyLink')}
+            variant="ghost"
+            onPress={() => code && void Clipboard.setStringAsync(code.url)}
+          />
+          <Button label={t('common.close')} variant="primary" onPress={onClose} />
+        </View>
+      </SheetFrame>
     </Modal>
   )
 }

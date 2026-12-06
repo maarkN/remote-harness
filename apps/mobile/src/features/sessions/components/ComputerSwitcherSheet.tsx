@@ -5,7 +5,7 @@ import { Modal, Pressable } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { computerName, useConnectionStore } from '@/core/connection'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
-import { Button, Text } from '@/ui'
+import { Button, SheetFrame, Text } from '@/ui'
 
 /** The paired computers: pick the one to connect to, or add another (the pairing screen). */
 export function ComputerSwitcherSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
@@ -19,46 +19,48 @@ export function ComputerSwitcherSheet({ visible, onClose }: { visible: boolean; 
   const selectComputer = useConnectionStore((s) => s.selectComputer)
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose}>
-        <Pressable style={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}>
-          <Text weight="bold" accessibilityRole="header" style={styles.header}>
-            {t('computers.switchTitle')}
-          </Text>
-          {computers.map((computer) => {
-            const active = computer.id === activeId
-            return (
-              <Pressable
-                key={computer.id}
-                accessibilityRole="menuitem"
-                accessibilityState={{ selected: active }}
-                onPress={() => {
-                  onClose()
-                  void selectComputer(computer.id)
-                }}
-                style={({ pressed }) => [styles.item, pressed && styles.pressed]}
-              >
-                <Monitor size={18} color={active ? colors.accentText : colors.textMuted} />
-                <Text color={active ? 'accentText' : 'text'} numberOfLines={1} style={styles.text}>
-                  {computer.name}
-                </Text>
-                {active ? <Check size={18} color={colors.accentText} /> : null}
-              </Pressable>
-            )
-          })}
-          <Pressable
-            accessibilityRole="menuitem"
-            onPress={() => {
-              onClose()
-              router.push('/pair')
-            }}
-            style={({ pressed }) => [styles.item, pressed && styles.pressed]}
-          >
-            <Plus size={18} color={colors.textMuted} />
-            <Text style={styles.text}>{t('computers.add')}</Text>
-          </Pressable>
-          <Button label={t('common.cancel')} variant="ghost" onPress={onClose} />
+      <SheetFrame
+        onClose={onClose}
+        style={styles.backdrop}
+        sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
+      >
+        <Text weight="bold" accessibilityRole="header" style={styles.header}>
+          {t('computers.switchTitle')}
+        </Text>
+        {computers.map((computer) => {
+          const active = computer.id === activeId
+          return (
+            <Pressable
+              key={computer.id}
+              accessibilityRole="menuitem"
+              accessibilityState={{ selected: active }}
+              onPress={() => {
+                onClose()
+                void selectComputer(computer.id)
+              }}
+              style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+            >
+              <Monitor size={18} color={active ? colors.accentText : colors.textMuted} />
+              <Text color={active ? 'accentText' : 'text'} numberOfLines={1} style={styles.text}>
+                {computer.name}
+              </Text>
+              {active ? <Check size={18} color={colors.accentText} /> : null}
+            </Pressable>
+          )
+        })}
+        <Pressable
+          accessibilityRole="menuitem"
+          onPress={() => {
+            onClose()
+            router.push('/pair')
+          }}
+          style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+        >
+          <Plus size={18} color={colors.textMuted} />
+          <Text style={styles.text}>{t('computers.add')}</Text>
         </Pressable>
-      </Pressable>
+        <Button label={t('common.cancel')} variant="ghost" onPress={onClose} />
+      </SheetFrame>
     </Modal>
   )
 }
