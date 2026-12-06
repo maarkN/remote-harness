@@ -1,19 +1,18 @@
 import { Redirect, router, Stack, usePathname } from 'expo-router'
-import { Menu } from 'lucide-react-native'
+import { PanelLeft } from 'lucide-react-native'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StyleSheet, TextInput, View } from 'react-native'
 import { useShallow } from 'zustand/react/shallow'
 import { useConnectionStore } from '@/core/connection'
-import { useLanguageStore } from '@/core/i18n'
-import { keys, onKeyCommand } from '@/core/keyboard/key-commands'
-import { edgeSwipeEnabled, inspectorMode, sidebarMode, useLayout } from '@/core/layout'
+import { keys, onKeyCommand, useKeyCommand } from '@/core/keyboard/key-commands'
+import { edgeSwipeEnabled, inspectorMode, paneShown, sidebarMode, togglePane, useLayout } from '@/core/layout'
+import { setPanesHidden, usePanesStore } from '@/core/layout/panes-store'
 import { space, useTheme } from '@/core/theme'
 import { useAssistantSessions } from '@/features/assistant/use-assistant-sessions'
-import { isScreenshotBuild } from '@/features/demo/demo-mode'
 import { ShakeToReport } from '@/features/error-reports/components/ShakeToReport'
 import { InspectorPane } from '@/features/inspector/InspectorPane'
-import { setInspectorOpen, useInspectorStore } from '@/features/inspector/store'
+import { setInspectorOpen, toggleInspector, useInspectorStore } from '@/features/inspector/store'
 import { useLiveFollow } from '@/features/live-status/use-live-follow'
 import { useLiveStatus } from '@/features/live-status/use-live-status'
 import { NoticeBanner } from '@/features/notices/NoticeBanner'
@@ -26,12 +25,13 @@ import { SessionListActions } from '@/features/sessions/components/SessionListAc
 import { trackPathname } from '@/features/sessions/open-session'
 import { SessionsScreen } from '@/features/sessions/SessionsScreen'
 import { KeyboardShortcutsSheet } from '@/features/shortcuts/KeyboardShortcutsSheet'
-import { backAction } from '@/features/shortcuts/logic'
+import { backAction, toggleShortcutsSheet } from '@/features/shortcuts/logic'
 import { setShortcutsSheetOpen, useShortcutsStore } from '@/features/shortcuts/store'
+import { useKeyCommandTitles } from '@/features/shortcuts/use-key-command-titles'
 import { useSessionShortcuts } from '@/features/shortcuts/use-session-shortcuts'
 import { useDaemonSync } from '@/features/sync/use-daemon-sync'
 import { useWidgets } from '@/features/widgets/use-widgets'
-import { IconButton, MasterDetailLayout, stackScreenOptions } from '@/ui'
+import { headerLeftAction, IconButton, MasterDetailLayout, sheetPresented, stackScreenOptions } from '@/ui'
 
 /**
  * The list is always the bottom of the stack, also when a link (Live Activity, notification) opens
@@ -41,7 +41,7 @@ import { IconButton, MasterDetailLayout, stackScreenOptions } from '@/ui'
 export const unstable_settings = { anchor: 'index' }
 
 /**
- * ⌘N, ⌘, and ⌘/ (the shortcuts sheet); Esc leaves a focused field, then goes back (a session to the
+ * ⌘N, ⌘, and ⌘/ (the shortcuts sheet, never over another sheet); Esc leaves a focused field, then goes back (a session to the
  * list, other screens one step); ⌘[ goes back even from a field and from the terminal, which keeps
  * Esc for tmux. Registered first, so sheets and menus mounted later take Esc before it.
  */
@@ -62,7 +62,7 @@ function useShellKeyCommands(pathname: string) {
       onKeyCommand({ input: 'n', modifierFlags: cmd }, () => router.push('/new')),
       onKeyCommand({ input: ',', modifierFlags: cmd }, () => router.push('/settings')),
       onKeyCommand({ input: '/', modifierFlags: cmd }, () =>
-        setShortcutsSheetOpen(!useShortcutsStore.getState().sheetOpen),
+        setShortcutsSheetOpen(toggleShortcutsSheet(useShortcutsStore.getState().sheetOpen, sheetPresented())),
       ),
       onKeyCommand({ input: keys.keyInputEscape }, back('escape')),
       onKeyCommand({ input: '[', modifierFlags: cmd }, back('bracket')),
@@ -77,9 +77,6 @@ function useShellKeyCommands(pathname: string) {
 export default function MainLayout() {
   const { t } = useTranslation()
   const credentials = useConnectionStore((s) => s.credentials)
-  // The very first launch picks the language before pairing; screenshot builds go straight to the
-  // pairing screen, which opens the demo by itself.
-  const languageChosen = useLanguageStore((s) => s.chosen)
   useDaemonSync()
   usePush()
   useLiveStatus()
@@ -95,9 +92,14 @@ export default function MainLayout() {
   const inspector = inspectorMode(layout)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const inspectorOpen = useInspectorStore((s) => s.open)
+  // Columns hidden on a wide screen, remembered on the device (#653).
+  const sidebarHidden = usePanesStore((s) => s.sidebarHidden)
+  const inspectorHidden = usePanesStore((s) => s.inspectorHidden)
   const inspectorWidth = useInspectorStore((s) => s.width)
   useShellKeyCommands(pathname)
-  useSessionShortcuts(selectedSessionId, layout)
+  // Translated titles, so iPadOS lists the shortcuts while ⌘ is held (#654).
+  useKeyCommandTitles()
+  useSessionShortcuts(selectedSessionId, pathname, layout)
   // Events of the other sessions, announced in-app while this one is on screen (#472).
   useNotices(selectedSessionId)
   trackPathname(pathname)
@@ -108,7 +110,45 @@ export default function MainLayout() {
     if (sidebar === 'overlay') setSidebarOpen(pathname === '/')
   }, [sidebar, pathname])
 
-  if (!credentials) return <Redirect href={languageChosen || isScreenshotBuild() ? '/pair' : '/language'} />
+  // The sidebar toggle (#653) sits at the leading edge of the list and a session's conversation at
+  // every regular width: it slides the list over the conversation in tablet portrait and hides or
+  // shows the column beside it otherwise. It replaces the back button there (Esc and ⌘[ still go
+  // back); deeper screens keep theirs. In portrait the swipe from the left edge opens the list
+  // instead of going back.
+  const overlayEdge = sidebar === 'overlay'
+  const sidebarShown = paneShown(sidebar, sidebarHidden, sidebarOpen)
+  const toggleSidebar = () => {
+    const next = togglePane(sidebar, { hidden: sidebarHidden, open: sidebarOpen })
+    if (next.open !== sidebarOpen) setSidebarOpen(next.open)
+    if (next.hidden !== sidebarHidden) setPanesHidden({ sidebarHidden: next.hidden })
+  }
+  const sidebarButton =
+    sidebar === 'none'
+      ? {}
+      : headerLeftAction(
+          <IconButton
+            icon={PanelLeft}
+            label={sidebarShown ? t('tablet.hideSidebar') : t('tablet.sidebar')}
+            onPress={toggleSidebar}
+          />,
+        )
+  // ⌃⌘S toggles the list, ⌥⌘I the inspector (no Option on Android, so no inspector shortcut there).
+  const controlCmd = keys.keyModifierControlCommand as number | undefined
+  const optionCmd = keys.keyModifierOptionCommand as number | undefined
+  useKeyCommand(
+    { input: 's', modifierFlags: controlCmd ?? 0 },
+    toggleSidebar,
+    sidebar !== 'none' && !!controlCmd,
+  )
+  useKeyCommand(
+    { input: 'i', modifierFlags: optionCmd ?? 0 },
+    () => toggleInspector(inspector),
+    inspector !== 'none' && !!optionCmd,
+  )
+
+  // Not paired: straight to pairing, in the phone's language (no step before it, #656). Screenshot
+  // builds land there too, and the pairing screen opens the demo by itself.
+  if (!credentials) return <Redirect href="/pair" />
 
   const sidebarContent = (
     <>
@@ -116,24 +156,19 @@ export default function MainLayout() {
         <ListTitle />
         <SessionListActions />
       </View>
-      <SessionsScreen pendingBySession={pending} selectedSessionId={selectedSessionId} interactive />
+      {/* A hidden column (#653) keeps its state but leaves the arrow keys alone. */}
+      <SessionsScreen
+        pendingBySession={pending}
+        selectedSessionId={selectedSessionId}
+        interactive={sidebar !== 'inline' || !sidebarHidden}
+      />
     </>
   )
-  // On the list and a session's conversation, ☰ replaces the back button and the swipe from the
-  // left edge opens the list instead of going back. Deeper screens keep both.
-  const overlayEdge = sidebar === 'overlay'
-  const menuButton = overlayEdge
-    ? {
-        headerLeft: () => (
-          <IconButton icon={Menu} label={t('tablet.sidebar')} onPress={() => setSidebarOpen(true)} />
-        ),
-      }
-    : {}
-
   return (
     <MasterDetailLayout
       sidebar={sidebar === 'none' ? null : sidebarContent}
       sidebarMode={sidebar}
+      sidebarHidden={sidebar === 'inline' && sidebarHidden}
       sidebarOpen={sidebarOpen}
       sidebarEdgeSwipe={edgeSwipeEnabled(sidebar, sidebarOpen, pathname)}
       onOpenSidebar={() => setSidebarOpen(true)}
@@ -144,7 +179,7 @@ export default function MainLayout() {
         ) : null
       }
       inspectorMode={inspector}
-      inspectorOpen={inspector === 'inline' || inspectorOpen}
+      inspectorOpen={paneShown(inspector, inspectorHidden, inspectorOpen)}
       inspectorWidth={inspectorWidth}
       onCloseInspector={() => setInspectorOpen(false)}
     >
@@ -156,7 +191,7 @@ export default function MainLayout() {
             headerTitle: () => <ListTitle />,
             headerBackVisible: false,
             gestureEnabled: !overlayEdge,
-            ...menuButton,
+            ...sidebarButton,
           }}
         />
         <Stack.Screen name="settings/index" options={{ title: t('nav.settings') }} />
@@ -171,7 +206,8 @@ export default function MainLayout() {
         />
         <Stack.Screen name="settings/voice" options={{ title: t('settings.sections.voice') }} />
         <Stack.Screen name="settings/app" options={{ title: t('settings.sections.app') }} />
-        <Stack.Screen name="new" options={{ title: t('nav.newSession'), presentation: 'modal' }} />
+        {/* New session has its own stack inside the modal (its pickers are pushed there, #649). */}
+        <Stack.Screen name="new" options={{ presentation: 'modal', headerShown: false }} />
         <Stack.Screen name="report" options={{ title: t('errorReports.problem.title') }} />
         <Stack.Screen name="permissions" options={{ title: t('systemPermissions.title') }} />
         <Stack.Screen name="permission-rules" options={{ title: t('permissionRules.title') }} />
@@ -181,7 +217,7 @@ export default function MainLayout() {
         <Stack.Screen name="assistant/[action]" options={{ title: t('assistantLink.title') }} />
         <Stack.Screen
           name="session/[id]/index"
-          options={{ title: '', gestureEnabled: !overlayEdge, ...menuButton }}
+          options={{ title: '', gestureEnabled: !overlayEdge, ...sidebarButton }}
         />
         <Stack.Screen name="session/[id]/terminal" options={{ title: t('nav.terminal') }} />
         <Stack.Screen name="session/[id]/changes" options={{ title: t('nav.changes') }} />

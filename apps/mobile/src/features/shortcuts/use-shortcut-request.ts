@@ -2,11 +2,11 @@ import { useEffect, useRef } from 'react'
 import { useShortcutsStore } from './store'
 
 /**
- * Runs `onRequest` on each ⌘L / ⌘⇧O press while `enabled` (the screen is the focused one: the stack
- * keeps other sessions mounted underneath).
+ * Runs `onRequest` on each ⌘L / ⌘⇧O / ⌘F press while `enabled` (the screen is the focused one: the
+ * stack keeps other sessions mounted underneath).
  */
 export function useShortcutRequest(
-  kind: 'composerFocus' | 'sessionMenu',
+  kind: 'composerFocus' | 'sessionMenu' | 'findFocus',
   onRequest: () => void,
   enabled: boolean,
 ): void {

@@ -30,7 +30,7 @@ Fuera de casa la app pasa por el relay de conexión. Si se conecta en casa pero 
 
 ## El push no llega
 
-- La app necesita el permiso de notificaciones; Ajustes → Notificaciones muestra el estado y tiene **Enviar notificación de prueba**.
+- La app necesita el permiso de notificaciones. Solo lo pide cuando tú quieres: en el paso **Notificaciones**, justo después de emparejar, con **Solicitar acceso…** en Ajustes → Notificaciones o al activar **Notificaciones push**. Ajustes → Notificaciones muestra el estado y tiene **Enviar notificación de prueba**.
 - `remote-harness push status` muestra el modo: el relay (el build de la app necesita la URL del relay), tu cuenta de servicio de Firebase en `~/.remote-harness/firebase-service-account.json`, u `off` en la configuración.
 - Un perfil o una sesión puede estar silenciado: mira la fila **Silenciados** en Ajustes.
 - Con el relay, cada móvil necesita un grant: `doctor` avisa cuando ninguno lo tiene.
@@ -75,7 +75,7 @@ El lanzador se niega a abrir una ventana cuando el perfil no tiene clave e impri
 
 ## Pasar de un development build al build de la tienda
 
-Cuando el build de TestFlight o de Google Play esté disponible, instálalo junto al build que tienes: es otra app (`com.alvyntech.remoteharness`; los builds hasta la v0.19 son `tech.doctorx.clauderemote`), así que empieza vacío. Empareja de nuevo escaneando `remote-harness pair`; el emparejamiento antiguo sigue funcionando hasta que toques **Olvidar esta máquina** en ese build. El push se registra solo en el primer arranque del nuevo build, y el ordenador descarta el registro antiguo cuando deja de conectarse. Después borra el development build.
+Cuando el build de TestFlight o de Google Play esté disponible, instálalo junto al build que tienes: es otra app (`com.alvyntech.remoteharness`; los builds hasta la v0.19 son `tech.doctorx.clauderemote`), así que empieza vacío. Empareja de nuevo escaneando `remote-harness pair`; el emparejamiento antiguo sigue funcionando hasta que toques **Olvidar esta máquina** en ese build. El push se registra solo en cuanto permites las notificaciones (el nuevo build lo pide justo después de emparejar), y el ordenador descarta el registro antiguo cuando deja de conectarse. Después borra el development build.
 
 ## La app va lenta o se congela
 

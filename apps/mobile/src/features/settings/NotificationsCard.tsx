@@ -2,23 +2,23 @@ import type { PushTestResult } from '@remote-harness/protocol'
 import { ChevronRight } from 'lucide-react-native'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Linking, Modal, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { Alert, Linking, Pressable, StyleSheet, Switch, View } from 'react-native'
 import { useShallow } from 'zustand/react/shallow'
 import { selectProfiles, useConnectionStore, useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
-import { makeStyles, radius, readableTextColor, space, useTheme } from '@/core/theme'
+import { makeStyles, readableTextColor, space, useTheme } from '@/core/theme'
 import {
   setLiveStatusEnabled,
   setLiveStatusShowTask,
   useLiveStatusSettings,
 } from '@/features/live-status/settings-store'
 import { setMuted, useMuteStore } from '@/features/mute/store'
+import { askForNotifications } from '@/features/push/permission'
 import { setPushEnabled, usePushSettings } from '@/features/push/push-settings-store'
 import { usePushState } from '@/features/push/push-state'
 import { canTestPush, pushIssue } from '@/features/push/summary'
 import { useSessionsStore } from '@/features/sessions/store'
-import { Badge, Button, Card, Heading, SheetFrame, Text } from '@/ui'
+import { Badge, Button, Card, Heading, Sheet, Text } from '@/ui'
 import { mutedSummary } from './summary'
 
 /**
@@ -157,9 +157,18 @@ function PushStatus() {
         </Text>
       ) : null}
       <View style={layout.actions}>
+        {/* Never asked: the system prompt, from the user's tap (#656). */}
+        {issue === 'permissionNotAsked' ? (
+          <Button
+            label={t('common.requestAccess')}
+            variant="ghost"
+            compact
+            onPress={() => void askForNotifications()}
+          />
+        ) : null}
         {issue === 'permissionDenied' ? (
           <Button
-            label={t('pushSettings.openSettings')}
+            label={t('common.openSettings')}
             variant="ghost"
             compact
             onPress={() => void Linking.openSettings()}
@@ -188,8 +197,6 @@ function PushStatus() {
 function MutedSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { t } = useTranslation()
   const { colors } = useTheme()
-  const styles = useStyles()
-  const insets = useSafeAreaInsets()
   const client = useDaemonClient()
   const profiles = useConnectionStore(selectProfiles)
   const mutedProfiles = useMuteStore((s) => s.profiles)
@@ -203,57 +210,45 @@ function MutedSheet({ visible, onClose }: { visible: boolean; onClose: () => voi
     )
   }
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <SheetFrame
-        onClose={onClose}
-        style={styles.backdrop}
-        sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
-      >
-        <Text weight="bold" accessibilityRole="header">
-          {t('settings.muted')}
-        </Text>
-        <ScrollView style={layout.list} contentContainerStyle={layout.gap}>
-          <Text size="xs" color="textMuted">
-            {t('settings.profiles')}
-          </Text>
-          {profiles.map((p) => {
-            const muted = mutedProfiles.includes(p.id)
-            return (
-              <View key={p.id} style={layout.between}>
-                <Text size="sm" style={{ color: readableTextColor(p.color, colors, false) ?? colors.text }}>
-                  {p.name}
-                </Text>
-                <Switch
-                  value={!muted}
-                  onValueChange={(on) => change('profile', p.id, !on)}
-                  accessibilityLabel={p.name}
-                  trackColor={{ true: colors.accent, false: colors.borderStrong }}
-                />
-              </View>
-            )
-          })}
-          {mutedSessions.length > 0 ? (
-            <Text size="xs" color="textMuted" style={layout.sectionGap}>
-              {t('settings.mutedSessionsTitle')}
+    <Sheet visible={visible} onClose={onClose} title={t('settings.muted')} contentStyle={layout.gap}>
+      <Text size="xs" color="textMuted">
+        {t('settings.profiles')}
+      </Text>
+      {profiles.map((p) => {
+        const muted = mutedProfiles.includes(p.id)
+        return (
+          <View key={p.id} style={layout.between}>
+            <Text size="sm" style={{ color: readableTextColor(p.color, colors, false) ?? colors.text }}>
+              {p.name}
             </Text>
-          ) : null}
-          {mutedSessions.map((id, index) => (
-            <View key={id} style={layout.between}>
-              <Text size="sm" numberOfLines={1} style={layout.flex}>
-                {titles[index] || t('common.session')}
-              </Text>
-              <Button
-                label={t('mute.unmute')}
-                variant="ghost"
-                compact
-                onPress={() => change('session', id, false)}
-              />
-            </View>
-          ))}
-        </ScrollView>
-        <Button label={t('common.close')} variant="ghost" onPress={onClose} />
-      </SheetFrame>
-    </Modal>
+            <Switch
+              value={!muted}
+              onValueChange={(on) => change('profile', p.id, !on)}
+              accessibilityLabel={p.name}
+              trackColor={{ true: colors.accent, false: colors.borderStrong }}
+            />
+          </View>
+        )
+      })}
+      {mutedSessions.length > 0 ? (
+        <Text size="xs" color="textMuted" style={layout.sectionGap}>
+          {t('settings.mutedSessionsTitle')}
+        </Text>
+      ) : null}
+      {mutedSessions.map((id, index) => (
+        <View key={id} style={layout.between}>
+          <Text size="sm" numberOfLines={1} style={layout.flex}>
+            {titles[index] || t('common.session')}
+          </Text>
+          <Button
+            label={t('mute.unmute')}
+            variant="ghost"
+            compact
+            onPress={() => change('session', id, false)}
+          />
+        </View>
+      ))}
+    </Sheet>
   )
 }
 
@@ -264,20 +259,9 @@ const layout = StyleSheet.create({
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.md },
   status: { gap: space.xs, paddingLeft: space.md },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  list: { flexGrow: 0, maxHeight: 360 },
   sectionGap: { marginTop: space.sm },
 })
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles(() => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.xs },
-  backdrop: { flex: 1, backgroundColor: theme.colors.backdrop, justifyContent: 'flex-end' },
-  sheet: {
-    backgroundColor: theme.colors.surface,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    padding: space.xl,
-    gap: space.md,
-    borderTopWidth: 1,
-    borderColor: theme.colors.border,
-  },
 }))

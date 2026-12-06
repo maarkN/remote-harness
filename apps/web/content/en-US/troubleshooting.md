@@ -30,7 +30,7 @@ Away from home the app goes through the connection relay. If it connects at home
 
 ## Push does not arrive
 
-- The app must have the notification permission; Settings → Notifications shows the state and has **Send test notification**.
+- The app must have the notification permission. It asks only when you say so: on the **Notifications** step right after pairing, with **Request Access…** in Settings → Notifications, or when you turn **Push notifications** on. Settings → Notifications shows the state and has **Send test notification**.
 - `remote-harness push status` shows the mode: the relay (the app build needs the relay URL), your Firebase service account at `~/.remote-harness/firebase-service-account.json`, or `off` in the config.
 - A profile or session may be muted: check the **Muted** row in Settings.
 - With the relay, each phone needs a grant: `doctor` says when none has one.
@@ -75,7 +75,7 @@ The launcher refuses to open a window when the profile has no key and prints the
 
 ## Moving from a development build to the store build
 
-When the TestFlight or Google Play build is available, install it next to the build you have: it is a separate app (`com.alvyntech.remoteharness`; builds up to v0.19 are `tech.doctorx.clauderemote`), so it starts empty. Pair it again by scanning `remote-harness pair`; the old pairing keeps working until you tap **Forget this machine** in that build. Push registers itself on the first launch of the new build, and the computer drops the old registration once it stops connecting. Then delete the development build.
+When the TestFlight or Google Play build is available, install it next to the build you have: it is a separate app (`com.alvyntech.remoteharness`; builds up to v0.19 are `tech.doctorx.clauderemote`), so it starts empty. Pair it again by scanning `remote-harness pair`; the old pairing keeps working until you tap **Forget this machine** in that build. Push registers itself once you allow notifications (the new build asks right after pairing), and the computer drops the old registration once it stops connecting. Then delete the development build.
 
 ## The app is slow or freezes
 

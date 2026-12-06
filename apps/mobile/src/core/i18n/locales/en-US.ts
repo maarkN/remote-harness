@@ -9,6 +9,17 @@ const enUS = {
     close: 'Close',
     session: 'Session',
     readOnly: 'read-only',
+    back: 'Back',
+    discardChanges: 'Discard Changes',
+    keepEditing: 'Keep Editing',
+    discardTitle: 'Discard your changes?',
+    done: 'Done',
+    /** Opens the phone's settings for the app (denied permissions, per-app language). */
+    openSettings: 'Open Settings',
+    /** On a custom button that shows a system permission prompt (never "Allow", #656). */
+    requestAccess: 'Request Access…',
+    continue: 'Continue',
+    notNow: 'Not Now',
   },
   demo: {
     tryTitle: 'Try the demo',
@@ -33,6 +44,7 @@ const enUS = {
   },
   nav: {
     nameDevice: 'Name this device',
+    notifications: 'Notifications',
     pair: 'Pair',
     setupGuide: 'First-time setup',
     settings: 'Settings',
@@ -43,12 +55,13 @@ const enUS = {
   },
   language: {
     title: 'Language',
-    intro: 'Choose the language of the app. You can change it later in Settings → Language.',
     system: 'Same as the phone',
     /** Under "Same as the phone": the language it resolves to right now. */
     systemHint: 'Currently {{language}}',
     hint: 'Texts from the computer (push notifications, the setup) keep the language chosen there; dictation has its own language in Settings → Voice.',
-    continue: 'Continue',
+    /** Under the options of Settings → App → Language, above Open Settings. */
+    phoneHint:
+      "The phone's settings can also give Remote Harness a language of its own; “Same as the phone” follows it.",
   },
   connection: {
     path: { direct: 'direct', relay: 'via relay' },
@@ -159,8 +172,9 @@ const enUS = {
       'This code is from an older Remote Harness. Update it on the computer (`remote-harness update`) and run `remote-harness pair` again.',
     pairAgain:
       'Remote Harness now encrypts everything end to end with keys of its own, so this phone must be paired again: run <cmd>remote-harness pair</cmd> on the computer and scan the new code.',
-    cameraRationale: 'The camera is only used to read the pairing QR code.',
-    allowCamera: 'Allow camera',
+    cameraRationale: 'Remote Harness uses the camera to scan the pairing QR code on your computer.',
+    cameraDenied:
+      'Camera access is off for Remote Harness. Turn it on to scan the code, or paste the link instead.',
     typeManually: 'Paste the link',
     connecting: 'connecting…',
     linkLabel: 'pairing link',
@@ -579,6 +593,12 @@ const enUS = {
     loading: 'loading…',
     start: 'Start of the conversation',
   },
+  /** The step after Name this device when the phone was never asked for notifications (#656). */
+  notificationsIntro: {
+    title: 'Get notified when a session finishes or needs you',
+    body: 'Remote Harness tells you when a session finishes a turn, asks for a permission or waits for your answer. Notifications never carry the conversation, and you can mute a profile or a session at any time.',
+    later: 'You can change this later in Settings → Notifications.',
+  },
   pushSettings: {
     title: 'Notifications',
     computer: 'Computer',
@@ -590,9 +610,10 @@ const enUS = {
       off: 'off',
       unknown: 'unknown (update Remote Harness on the computer)',
     },
-    permission: { granted: 'allowed', denied: 'not allowed', unknown: 'not asked yet' },
+    permission: { granted: 'allowed', denied: 'not allowed', notAsked: 'not asked yet', unknown: 'unknown' },
     issues: {
       noFirebase: 'This build of the app has no push notifications.',
+      permissionNotAsked: "Remote Harness hasn't asked for notifications on this phone yet.",
       permissionDenied: 'Notifications are turned off for Remote Harness in the system settings.',
       daemonOff: 'Push is turned off on the computer. Run `remote-harness push on` to turn it back on.',
       notRegistered:
@@ -603,7 +624,6 @@ const enUS = {
     },
     test: 'Send test notification',
     testing: 'Sending…',
-    openSettings: 'Open settings',
     results: {
       sent: 'Test sent. It should arrive in a few seconds.',
       off: 'Push is turned off on the computer.',
@@ -795,8 +815,6 @@ const enUS = {
     onThisPhone: 'On this phone',
     onThisComputer: 'On this computer',
     computerUnsupported: "This computer's daemon is too old to report these.",
-    allow: 'Allow',
-    openSettings: 'Open Settings',
     openOnComputer: 'Open on the computer',
     status: {
       allowed: 'Allowed',
@@ -814,7 +832,6 @@ const enUS = {
         label: 'Camera',
         reason: 'For scanning the pairing QR code and taking photos to attach.',
       },
-      photos: { label: 'Photos', reason: 'For attaching images to prompts.' },
       microphone: {
         label: 'Microphone + Speech recognition',
         reason: 'For voice input.',
@@ -948,7 +965,7 @@ const enUS = {
       unsupported: 'Unsupported image format.',
       expired: 'An attached photo expired on the computer. Attach it again.',
       daemonOutdated: "{{Machine}} can't receive photos yet. On the computer, run `remote-harness update`.",
-      cameraDenied: 'Camera access denied. Allow it in Settings.',
+      cameraDenied: 'Camera access is off for Remote Harness. Turn it on to take photos.',
       loadFailed: "Couldn't load the photo.",
     },
   },
@@ -1207,6 +1224,9 @@ const enUS = {
   },
   tablet: {
     sidebar: 'Show sessions',
+    hideSidebar: 'Hide sessions',
+    showInspector: 'Show the inspector',
+    hideInspector: 'Hide the inspector',
     inspector: 'Inspector',
     terminal: 'Terminal',
     subagents: 'Subagents',
@@ -1280,6 +1300,8 @@ const enUS = {
     newSession: 'New session',
     settings: 'Settings',
     help: 'Show this list',
+    sidebar: 'Show / hide the session list',
+    inspector: 'Show / hide the inspector',
     focusInput: 'Write a message',
     moreOptions: 'More options',
     terminal: 'Terminal',
@@ -1290,6 +1312,17 @@ const enUS = {
     sendNow: 'Send now',
     blur: 'Leave the message field',
     newline: 'New line',
+    findInConversation: 'Find in the conversation',
+    findMatches: 'Older / newer match in the find bar',
+    /** Titles the system lists while ⌘ is held (iPadOS), one per shortcut (#654). */
+    sessionN: 'Session {{n}}',
+    previousSession: 'Previous session',
+    nextSession: 'Next session',
+    find: 'Find',
+    olderMatch: 'Older match',
+    newerMatch: 'Newer match',
+    allowOldest: 'Allow the oldest permission',
+    denyOldest: 'Deny the oldest permission',
   },
   subagents: {
     title: 'Subagents',
@@ -1359,7 +1392,6 @@ const enUS = {
       dark: 'Dark',
       light: 'Light',
     },
-    themeDone: 'Done',
     expandedList: 'Expanded session list',
     expandedListHint: 'Shows the last prompt, reply or tool under each session.',
     appIcon: {
@@ -1367,7 +1399,6 @@ const enUS = {
       row: 'App icon · {{icon}}',
       matchTheme: 'Match theme',
       original: 'Original',
-      done: 'Done',
     },
     profiles: 'Profiles',
     noProfiles: 'No profiles found on the computer.',
@@ -1494,7 +1525,7 @@ const enUS = {
       kinds: { screenshot: 'Screenshot', image: 'Photo', video: 'Video', audio: 'Audio note' },
       size: '{{size}} of {{max}} MB',
       tooLarge: 'A report is limited to 25 MB: that file does not fit.',
-      micDenied: 'Microphone access is off for Remote Harness. Allow it in Settings.',
+      micDenied: 'Microphone access is off for Remote Harness. Turn it on to record an audio note.',
       includeLogs: "Include the computer's logs",
       includeLogsHint:
         "The daemon's log files, with secrets, emails and addresses removed on the computer. Shown below before sending.",

@@ -11,9 +11,9 @@ import { useShallow } from 'zustand/react/shallow'
 import { selectProfiles, useConnectionStore, useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
-import { Button, Chip, Text } from '@/ui'
+import { Button, Chip, Text, useSheetActions } from '@/ui'
 import { useSessionsStore } from '../sessions/store'
-import { TemplatesSheet } from '../templates/TemplatesSheet'
+import { TemplatesPicker } from '../templates/TemplatesSheet'
 import {
   emptyForm,
   formFrom,
@@ -45,12 +45,20 @@ const selectOpenSessions = (s: {
 export function ScheduleEditorForm({
   schedule,
   preset,
+  templatesOpen,
+  onTemplatesOpenChange,
   onDone,
   onCancel,
 }: {
   schedule: Schedule | null
   /** A new schedule's starting point (the session menu passes its session). */
   preset?: { target?: ScheduleTarget | null }
+  /**
+   * The templates picker shows instead of the fields (a page of the editor's sheet, #649); the
+   * fields keep what was typed meanwhile.
+   */
+  templatesOpen: boolean
+  onTemplatesOpenChange: (open: boolean) => void
   onDone: () => void
   onCancel: () => void
 }) {
@@ -71,8 +79,10 @@ export function ScheduleEditorForm({
       ? initialTarget
       : { kind: 'new', profileId: profiles[0]?.id ?? '', cwd: '', worktree: false },
   )
-  const [templatesOpen, setTemplatesOpen] = useState(false)
   const [busy, setBusy] = useState(false)
+  // What the editor opened with: anything else is unsaved (#650).
+  const [initial] = useState(() => JSON.stringify({ form, mode, sessionId, draft }))
+  const dirty = JSON.stringify({ form, mode, sessionId, draft }) !== initial
   const sessionCwd = useSessionsStore((s) => (sessionId ? (s.sessions[sessionId]?.cwd ?? null) : null))
 
   const patch = (changes: Partial<ScheduleForm>) => setForm((current) => ({ ...current, ...changes }))
@@ -123,6 +133,33 @@ export function ScheduleEditorForm({
     </Text>
   )
   const sessionIds = Object.keys(openSessions)
+  // In its sheet, Cancel and Save sit in the top bar (#650); the templates page shows neither.
+  const inSheet = useSheetActions(
+    templatesOpen
+      ? null
+      : {
+          confirmLabel: t('schedules.save'),
+          canConfirm: check.ok && client !== null,
+          busy,
+          dirty,
+          onConfirm: () => void save(),
+          onCancel,
+        },
+  )
+
+  if (templatesOpen) {
+    return (
+      <TemplatesPicker
+        context={{ cwd: mode === 'new' ? draft.cwd.trim() || null : sessionCwd }}
+        currentText={form.prompt}
+        onPick={(text) => {
+          patch({ prompt: form.prompt.trim() ? `${form.prompt.trimEnd()}\n${text}` : text })
+          onTemplatesOpenChange(false)
+        }}
+        onClose={() => onTemplatesOpenChange(false)}
+      />
+    )
+  }
 
   return (
     <View style={styles.form}>
@@ -153,7 +190,7 @@ export function ScheduleEditorForm({
           label={t('schedules.useTemplate')}
           variant="ghost"
           compact
-          onPress={() => setTemplatesOpen(true)}
+          onPress={() => onTemplatesOpenChange(true)}
         />
       </View>
 
@@ -291,26 +328,24 @@ export function ScheduleEditorForm({
           {t(`schedules.errors.${error}`, { max: SCHEDULE_PROMPT_MAX })}
         </Text>
       ) : null}
-      <View style={styles.actions}>
-        {schedule ? <Button label={t('schedules.delete')} variant="danger" onPress={confirmDelete} /> : null}
-        <View style={styles.flex} />
-        <Button label={t('common.cancel')} variant="ghost" onPress={onCancel} />
-        <Button
-          label={t('schedules.save')}
-          variant="primary"
-          disabled={!check.ok || !client}
-          loading={busy}
-          onPress={() => void save()}
-        />
-      </View>
-
-      <TemplatesSheet
-        visible={templatesOpen}
-        context={{ cwd: mode === 'new' ? draft.cwd.trim() || null : sessionCwd }}
-        currentText={form.prompt}
-        onPick={(text) => patch({ prompt: form.prompt.trim() ? `${form.prompt.trimEnd()}\n${text}` : text })}
-        onClose={() => setTemplatesOpen(false)}
-      />
+      {inSheet && !schedule ? null : (
+        <View style={styles.actions}>
+          {schedule ? (
+            <Button label={t('schedules.delete')} variant="danger" onPress={confirmDelete} />
+          ) : null}
+          <View style={styles.flex} />
+          {inSheet ? null : <Button label={t('common.cancel')} variant="ghost" onPress={onCancel} />}
+          {inSheet ? null : (
+            <Button
+              label={t('schedules.save')}
+              variant="primary"
+              disabled={!check.ok || !client}
+              loading={busy}
+              onPress={() => void save()}
+            />
+          )}
+        </View>
+      )}
     </View>
   )
 }

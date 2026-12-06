@@ -24,3 +24,22 @@ export function headerActions(element: ReactElement | null): HeaderActionsOption
       element ? [{ type: 'custom', element, hidesSharedBackground: true }] : [],
   }
 }
+
+type HeaderLeftOptions =
+  | {
+      unstable_headerLeftItems: () => Array<{
+        type: 'custom'
+        element: ReactElement
+        hidesSharedBackground: boolean
+      }>
+    }
+  | { headerLeft: () => ReactElement }
+
+/**
+ * Stack options that put `element` at the leading edge of the header (the ☰ of the tablet sidebar),
+ * without the shared glass capsule on iOS 26+, like `headerActions` on the trailing edge (#652).
+ */
+export function headerLeftAction(element: ReactElement): HeaderLeftOptions {
+  if (Platform.OS !== 'ios') return { headerLeft: () => element }
+  return { unstable_headerLeftItems: () => [{ type: 'custom', element, hidesSharedBackground: true }] }
+}

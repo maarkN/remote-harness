@@ -3,19 +3,27 @@ import { useEffect, useRef } from 'react'
 import { TextInput } from 'react-native'
 import { useConnectionStore } from '@/core/connection'
 import { keys, onKeyCommand } from '@/core/keyboard/key-commands'
-import type { LayoutClass } from '@/core/layout'
-import { setInspectorOpen, setInspectorTab } from '@/features/inspector/store'
+import { inspectorMode, type LayoutClass } from '@/core/layout'
+import { revealInspector, setInspectorTab } from '@/features/inspector/store'
 import { hasSwitchableModes } from '@/features/mode/modes'
 import { buildRespond } from '@/features/permissions/describe'
 import { usePermissionsStore } from '@/features/permissions/store'
+import { openFind, useFindStore } from '@/features/search/find-store'
 import { listSessions, NO_FILTER } from '@/features/sessions/filter'
 import { openSession } from '@/features/sessions/open-session'
 import { useSessionPrefsStore } from '@/features/sessions/prefs-store'
 import { requestSearchFocus } from '@/features/sessions/search-focus'
 import { useSessionSortStore } from '@/features/sessions/sort-store'
 import { useSessionsStore } from '@/features/sessions/store'
-import { ANSWER_SHORTCUTS, adjacentSessionId, cycleMode, nthSessionId, type ShortcutModifier } from './logic'
-import { requestComposerFocus, requestSessionMenu } from './store'
+import {
+  ANSWER_SHORTCUTS,
+  adjacentSessionId,
+  cycleMode,
+  findTarget,
+  nthSessionId,
+  type ShortcutModifier,
+} from './logic'
+import { requestComposerFocus, requestFindFocus, requestSessionMenu } from './store'
 
 const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const
 
@@ -34,16 +42,23 @@ function oldestToolPermission(sessionId: string) {
 }
 
 /**
- * Hardware keyboard shortcuts of the shell: ⌘1–9 open the nth session, ⌘K / ⌘F focus the search,
+ * Hardware keyboard shortcuts of the shell: ⌘1–9 open the nth session, ⌘F finds in the conversation
+ * on screen (its find bar, #654) and otherwise focuses the search, as ⌘K and ⌥⌘F always do,
  * ⌘T opens the terminal (the inspector's tab on tablets), ⌘. sends Esc, ⌘⇧M cycles the permission
  * mode, ⌘⇧Y / ⌘⇧N allow / deny the oldest pending tool permission (never ⌘A, which is Select All),
  * ⌘↑ / ⌘↓ (⌥⌘↑ / ⌥⌘↓) step to the previous / next session, ⌘⇧O opens the session's More options
  * and ⌘L focuses its composer. ⌘⇧Y, ⌘⇧N, ⌘↑ and ⌘↓ never act while typing. Stores are read when a
  * key fires, so the listeners are registered once.
  */
-export function useSessionShortcuts(selectedSessionId: string | null, layout: LayoutClass): void {
+export function useSessionShortcuts(
+  selectedSessionId: string | null,
+  pathname: string,
+  layout: LayoutClass,
+): void {
   const selected = useRef(selectedSessionId)
   selected.current = selectedSessionId
+  const pathnameRef = useRef(pathname)
+  pathnameRef.current = pathname
   const layoutRef = useRef(layout)
   layoutRef.current = layout
 
@@ -64,6 +79,14 @@ export function useSessionShortcuts(selectedSessionId: string | null, layout: La
     const focusSearch = () => {
       if (layoutRef.current === 'compact') router.dismissTo('/')
       requestSearchFocus()
+    }
+
+    // ⌘F: the conversation on screen opens its find bar, or focuses the field of the open one.
+    const find = () => {
+      const id = findTarget(pathnameRef.current)
+      if (!id) return focusSearch()
+      if (useFindStore.getState().bars[id]) requestFindFocus()
+      else openFind(id)
     }
 
     // Replaces the open session, so back still returns to the list.
@@ -88,7 +111,8 @@ export function useSessionShortcuts(selectedSessionId: string | null, layout: La
         }),
       ),
       onKeyCommand({ input: 'k', modifierFlags: cmd }, focusSearch),
-      onKeyCommand({ input: 'f', modifierFlags: cmd }, focusSearch),
+      onKeyCommand({ input: 'f', modifierFlags: cmd }, find),
+      ...(optionCmd ? [onKeyCommand({ input: 'f', modifierFlags: optionCmd }, focusSearch)] : []),
       onKeyCommand({ input: 't', modifierFlags: cmd }, () => {
         const id = selected.current
         if (!id) return
@@ -97,7 +121,7 @@ export function useSessionShortcuts(selectedSessionId: string | null, layout: La
           return
         }
         setInspectorTab('terminal')
-        setInspectorOpen(true)
+        revealInspector(inspectorMode(layoutRef.current))
       }),
       onKeyCommand({ input: '.', modifierFlags: cmd }, () => {
         const id = selected.current

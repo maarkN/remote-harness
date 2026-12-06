@@ -13,7 +13,9 @@ import {
 } from 'lucide-react-native'
 import { memo, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { rowAccessibilityActions, type SessionAction, swipeSides } from '../actions'
+import { Platform } from 'react-native'
+import { rowAccessibilityActions, type SessionAction, sessionActions, swipeSides } from '../actions'
+import { SessionContextMenu } from './SessionContextMenu'
 import { type RowAction, SessionRow } from './SessionRow'
 import { closeOpenRow, type SwipeAction, SwipeableRow, type SwipeTone } from './SwipeableRow'
 
@@ -41,13 +43,15 @@ type Props = {
   muted: boolean
   pinned: boolean
   following: boolean
+  /** The daemon can follow this session's live status (the menu offers Follow / Stop following). */
+  followOffered: boolean
   pendingPermissions: number
   sharedCheckout: number
   selected: boolean
   keyboardFocused: boolean
   /** Stable across renders (the list passes the same function to every row). */
   onAction: (session: Session, action: SwipeKey) => void
-  /** Stable across renders. */
+  /** Stable across renders: the action sheet (Android's long press; "More" everywhere). */
   onLongPress: (session: Session) => void
   /** Stable across renders: opens the session's Subagents sheet. */
   onSubagents: (session: Session) => void
@@ -55,7 +59,8 @@ type Props = {
 
 /**
  * One row of the session list (swipe actions and the row, whose card shows its subagents as
- * icons). Memoized on plain props, so an update of one session re-renders only its own row.
+ * icons). A long press opens the native context menu on iOS (#651) and the action sheet on Android.
+ * Memoized on plain props, so an update of one session re-renders only its own row.
  */
 export const SessionListItem = memo(function SessionListItem({
   session,
@@ -63,6 +68,7 @@ export const SessionListItem = memo(function SessionListItem({
   muted,
   pinned,
   following,
+  followOffered,
   pendingPermissions,
   sharedCheckout,
   selected,
@@ -101,22 +107,39 @@ export const SessionListItem = memo(function SessionListItem({
     [session, onLongPress],
   )
   const subagentsPress = useMemo(() => () => onSubagents(session), [session, onSubagents])
+  const menu = useMemo(
+    () =>
+      Platform.OS === 'ios'
+        ? sessionActions(session, { muted, pinned, liveFollow: followOffered ? following : null }, t)
+        : [],
+    [session, muted, pinned, followOffered, following, t],
+  )
+  const select = useMemo(() => (action: SessionAction) => onAction(session, action), [session, onAction])
+  const row = (
+    <SessionRow
+      session={session}
+      profile={profile}
+      muted={muted}
+      pinned={pinned}
+      following={following}
+      pendingPermissions={pendingPermissions}
+      sharedCheckout={sharedCheckout}
+      selected={selected}
+      keyboardFocused={keyboardFocused}
+      onLongPress={Platform.OS === 'ios' ? undefined : longPress}
+      onSubagents={subagentsPress}
+      actions={actions}
+    />
+  )
   return (
     <SwipeableRow start={start} end={end}>
-      <SessionRow
-        session={session}
-        profile={profile}
-        muted={muted}
-        pinned={pinned}
-        following={following}
-        pendingPermissions={pendingPermissions}
-        sharedCheckout={sharedCheckout}
-        selected={selected}
-        keyboardFocused={keyboardFocused}
-        onLongPress={longPress}
-        onSubagents={subagentsPress}
-        actions={actions}
-      />
+      {Platform.OS === 'ios' ? (
+        <SessionContextMenu sessionId={session.id} items={menu} onSelect={select}>
+          {row}
+        </SessionContextMenu>
+      ) : (
+        row
+      )}
     </SwipeableRow>
   )
 })

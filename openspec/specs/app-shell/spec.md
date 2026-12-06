@@ -21,15 +21,15 @@ The app SHALL have an icon with the Remote Harness mark (Cursor Signal: a termin
 - **THEN** every asset in `apps/mobile/assets` (including the per-theme alternate icons) and the brand banner in `docs/brand` are rewritten from the same mark source
 
 ### Requirement: Authenticated connection
-When starting with paired credentials, the app SHALL connect to the daemon and send `auth` as the first message; without credentials, it MUST open the pairing screen, preceded on the very first launch (no language ever saved) by the language step of `i18n` "App language".
+When starting with paired credentials, the app SHALL connect to the daemon and send `auth` as the first message; without credentials, it MUST open the pairing screen at once, with no step before it.
 
 #### Scenario: Not paired
 - **WHEN** the app opens for the first time
-- **THEN** the language step is shown, and Continue opens the pairing screen
+- **THEN** the pairing screen is shown at once, in the language "Same as the phone" resolves to
 
 #### Scenario: Not paired, language already chosen
 - **WHEN** the app opens with no computer paired and a language saved on the device
-- **THEN** the pairing screen is shown at once
+- **THEN** the pairing screen is shown at once, in the saved language
 
 ### Requirement: Automatic reconnection
 When the connection is lost, the app SHALL try to reconnect with exponential backoff (1 s up to 30 s), reconnect immediately when returning to the foreground, and resubscribe to open sessions with the last cursor received. A connection attempt that has not opened after 10 s SHALL be abandoned and counted as unreachable; while reconnecting after an unreachable attempt, the indicator MUST say the computer may be asleep or offline.
@@ -201,7 +201,7 @@ The row summaries SHALL read: Computer `<machine name> · <connection status>`; 
 - **THEN** the section, the Settings list, their headers and every other open screen switch to Spanish at once, and the choice is kept across restarts
 
 ### Requirement: Tablet layout
-The app SHALL lay itself out by window width (points on iOS, dp on Android): below 700 the phone layout (one pane; Split View one third and Slide Over included); from 700 to 1099 two columns, the session list (340 wide) beside the conversation, with the inspector opening as a side sheet from a header button; from 1100 three columns, the list, the conversation (content at most 760 wide, the permission card and the queue sharing that width) and the inspector (320 wide by default). In the two-column class in portrait, the list SHALL instead slide over the dimmed conversation from a ☰ header button, opening on its own while no session is open and closing when one is picked. The inspector SHALL have the tabs **Terminal** (the live mirror of the pane), **Subagents** (with the count in the tab, the same rows as the subagents sheet) and **Details** (the same rows as the session details sheet), SHALL be resizable between 280 and 420 by dragging its edge, and SHALL remember its tab and width while the app runs. All texts MUST be translated.
+The app SHALL lay itself out by window width (points on iOS, dp on Android): below 700 the phone layout (one pane; Split View one third and Slide Over included); from 700 to 1099 two columns, the session list (340 wide) beside the conversation, with the inspector opening as a side sheet from a header button; from 1100 three columns, the list, the conversation (content at most 760 wide, the permission card and the queue sharing that width) and the inspector (320 wide by default). In the two-column class in portrait, the list SHALL instead slide over the dimmed conversation, opening on its own while no session is open and closing when one is picked. On the list and on a session's conversation, at every width from 700, a sidebar button (a panel icon) SHALL sit at the leading edge of the header: in portrait it slides the list over the conversation, otherwise it hides or shows the list's column; the session header's inspector button SHALL open or close the side sheet on two columns and hide or show the third column on three, and the inspector itself SHALL offer the same. A hidden column SHALL give its width to the conversation, keep its state (search, filters, scroll) for when it comes back, and stay hidden across launches on that device until it is shown again. ⌃⌘S SHALL toggle the list and ⌥⌘I the inspector (no inspector shortcut on Android, which has no Option key), both listed in the ⌘/ sheet. The buttons' labels say whether they show or hide. The inspector SHALL have the tabs **Terminal** (the live mirror of the pane), **Subagents** (with the count in the tab, the same rows as the subagents sheet) and **Details** (the same rows as the session details sheet), SHALL be resizable between 280 and 420 by dragging its edge, and SHALL remember its tab and width while the app runs. All texts MUST be translated.
 
 #### Scenario: Landscape iPad
 - **WHEN** the window is 1180 wide and a session is open
@@ -209,7 +209,15 @@ The app SHALL lay itself out by window width (points on iOS, dp on Android): bel
 
 #### Scenario: Portrait iPad
 - **WHEN** the window is 820 wide and taller than wide
-- **THEN** the conversation fills the window, ☰ slides the list over it, and the inspector opens as a side sheet from its header button
+- **THEN** the conversation fills the window, the sidebar button slides the list over it, and the inspector opens as a side sheet from its header button
+
+#### Scenario: Hide both columns on a landscape iPad
+- **WHEN** the window is 1180 wide, a session is open and the user taps the sidebar button and then the inspector button
+- **THEN** the list and the inspector disappear and the conversation takes the whole width; the next launch shows them hidden too, and the same buttons, ⌃⌘S or ⌥⌘I bring them back with the list's search and filters as they were
+
+#### Scenario: Landscape two columns
+- **WHEN** the window is 1000 wide and wider than tall
+- **THEN** the sidebar button hides the list beside the conversation and shows it again
 
 #### Scenario: Slide Over
 - **WHEN** the window is 320 wide
@@ -220,9 +228,11 @@ The app SHALL lay itself out by window width (points on iOS, dp on Android): bel
 - **THEN** the inspector is 420 wide, its maximum
 
 ### Requirement: Hardware keyboard shortcuts
-With a hardware keyboard, on every layout (phones and tablets, iOS and Android; on Android Ctrl stands for ⌘ and only shortcuts on letters, digits, arrows, Enter and Esc reach the app), besides ⌘N (new session), ⌘, (settings) and ⌘⏎ (send now), the app SHALL offer: ⌘1 to ⌘9 to open the nth session of the list in its current order; ⌘K or ⌘F to focus the session search (returning to the list on phones); ⌘T to open the open session's terminal (the inspector's Terminal tab on tablets, the terminal screen on phones); ⌘. to send Esc to the open session; ⌘⇧M to cycle its permission mode through default, accept edits and plan (never auto, which needs its confirmation); ⌘⇧Y / ⌘⇧N to allow or deny the oldest pending tool permission of the open session; ⌘↑ / ⌘↓ (and ⌥⌘↑ / ⌥⌘↓) to open the previous / next session of the list from inside a session, without wrapping and keeping the list as the screen "back" returns to; ⌘⇧O to open the open session's session sheet (its More options); ⌘L to focus its message input; and ⌘/ to open a translated **Keyboard shortcuts** sheet listing all of them, closed by Esc or ⌘/ again. ⌘⇧Y, ⌘⇧N, ⌘↑ and ⌘↓ MUST do nothing while a text field is focused. A permission MUST NOT be answered by a standard system shortcut: ⌘A (Select All) and ⌘D answer nothing.
+With a hardware keyboard, on every layout (phones and tablets, iOS and Android; on Android Ctrl stands for ⌘ and only shortcuts on letters, digits, arrows, Enter and Esc reach the app), besides ⌘N (new session), ⌘, (settings) and ⌘⏎ (send now), the app SHALL offer: ⌘1 to ⌘9 to open the nth session of the list in its current order; ⌘F to find in the conversation on screen (opening its find bar with the field focused, or focusing the field of a bar already open) and, with no conversation on screen, to focus the session search; ⌘K and ⌥⌘F to focus the session search (returning to the list on phones); while the conversation's find bar is open, ⌘G and ⇧⌘G to go to the older and the newer match (⌘G does what Return does in the bar's field); ⌘T to open the open session's terminal (the inspector's Terminal tab on tablets, the terminal screen on phones); ⌘. to send Esc to the open session; ⌘⇧M to cycle its permission mode through default, accept edits and plan (never auto, which needs its confirmation); ⌘⇧Y / ⌘⇧N to allow or deny the oldest pending tool permission of the open session; ⌘↑ / ⌘↓ (and ⌥⌘↑ / ⌥⌘↓) to open the previous / next session of the list from inside a session, without wrapping and keeping the list as the screen "back" returns to; ⌘⇧O to open the open session's session sheet (its More options); ⌘L to focus its message input; and ⌘/ to open a translated **Keyboard shortcuts** sheet listing all of them, closed by Esc or ⌘/ again. ⌘⇧Y, ⌘⇧N, ⌘↑ and ⌘↓ MUST do nothing while a text field is focused. A permission MUST NOT be answered by a standard system shortcut: ⌘A (Select All) and ⌘D answer nothing.
 
-Esc SHALL go back: from a session to the list, from any other pushed screen one step back, and close the open sheet or menu first when there is one. While a text field is focused, Esc SHALL first close the composer's suggestions when they are open, else blur the field; the next Esc goes back. On the raw terminal screen Esc MUST NOT be taken (it belongs to the terminal); ⌘[ SHALL go back from any screen, the terminal included, even with a focused field.
+Esc SHALL go back: from a session to the list, from any other pushed screen one step back, and close first, without leaving the screen, the topmost thing open over it: a sheet, a menu, the permission mode picker, the image viewer or the conversation's find bar (also while its field is focused). While a text field is focused, Esc SHALL first close the composer's suggestions when they are open, else blur the field; the next Esc goes back. On the raw terminal screen Esc MUST NOT be taken (it belongs to the terminal); ⌘[ SHALL go back from any screen, the terminal included, even with a focused field.
+
+On iOS and iPadOS, each shortcut with a modifier that the Keyboard shortcuts sheet lists SHALL carry its translated title while it is available, so the system lists it when the user holds ⌘ (and, on iPadOS, in the menu bar); one that is no longer available (⌘G and ⇧⌘G once the find bar closes) MUST drop out of that list. Plain keys (arrows, Enter, Esc, Tab) are not listed there. The titles SHALL follow the app language at once.
 
 While the session list is the visible screen (the phone's list, or the tablet's sidebar), ↑ / ↓ SHALL move a visible focus ring between sessions, scrolling to keep it in view, and Enter SHALL open the selected session; these keys MUST do nothing while a text field is focused. In the session sheet (More options), on iOS and Android, ↑ / ↓ SHALL move a visible highlight between its enabled actions, Enter SHALL run the highlighted one and Esc SHALL close the sheet.
 
@@ -289,6 +299,30 @@ While the session list is the visible screen (the phone's list, or the tablet's 
 #### Scenario: Shortcuts sheet
 - **WHEN** the user presses ⌘/
 - **THEN** the Keyboard shortcuts sheet lists the shortcuts with translated labels, and Esc closes it
+
+#### Scenario: Find in the conversation
+- **WHEN** a conversation is on screen and the user presses ⌘F
+- **THEN** its find bar opens with the field focused, on a phone too, without leaving the conversation
+
+#### Scenario: Search the list from a conversation
+- **WHEN** a conversation is on screen and the user presses ⌘K or ⌥⌘F
+- **THEN** the session search is focused (the list is shown first on a phone)
+
+#### Scenario: Older and newer match
+- **WHEN** the find bar shows "1/3" and the user presses ⌘G, then ⇧⌘G
+- **THEN** the bar moves to "2/3", then back to "1/3"
+
+#### Scenario: Esc closes the find bar
+- **WHEN** the find bar is open with its field focused and the user presses Esc
+- **THEN** the bar closes and the conversation stays on screen
+
+#### Scenario: Esc closes the image viewer
+- **WHEN** an image of the conversation is open full screen and the user presses Esc
+- **THEN** the viewer closes and the conversation stays on screen
+
+#### Scenario: Shortcuts in the system list
+- **WHEN** the user holds ⌘ on an iPad with a hardware keyboard and the app in Spanish
+- **THEN** the system lists the app's shortcuts with their Spanish titles, without Esc or the arrows
 
 ### Requirement: Edge swipe for the tablet sidebar
 In the two-column class in portrait (overlay sidebar), a rightward swipe starting at the left edge of the window, below the header, SHALL open the session list. The list follows the finger and, on release, stays open past half its width or after a quick rightward flick; otherwise it slides back. With the list open, a leftward swipe on the dimmed area SHALL close it, following the finger, and a tap there SHALL still close it. Opening and closing SHALL slide, instantly when the system's reduced motion is on. ☰ SHALL open the list every time it is tapped while the list is closed, including the first tap after launch; a slide-out that finishes after the list was opened again MUST NOT hide it.
@@ -557,3 +591,95 @@ When the system asks for more contrast (Increase Contrast on iOS, High contrast 
 #### Scenario: Setting changed while away
 - **WHEN** the user changes Increase Contrast in Settings and comes back to the app
 - **THEN** the app redraws in the matching variant
+
+### Requirement: Native sheets
+
+Every sheet the app shows over a screen SHALL be the shared sheet. On iOS it MUST be a system sheet: swiping it down dismisses it (unless it must stay open at that moment), on iPad it is centered at the system form or page sheet size, and it uses the system presentation animation. On Android it SHALL be a bottom sheet over a dimmed backdrop, at most 560 pt wide on tablets, that fades in instead of sliding when the system removes animations. The app MUST show at most one sheet at a time: a sheet asked for while another one is shown or still closing SHALL wait until that one is gone, and ⌘/ MUST NOT open the shortcuts sheet while another sheet is shown. A choice made inside a modal (New session's folder, template and model pickers) SHALL open as a screen pushed inside that modal, and a picker inside a sheet SHALL replace the sheet's content with a way back, never as a second sheet. A text field in a sheet MUST stay visible above the on-screen keyboard while it is focused, and the sheet's confirm buttons MUST stay reachable. A sheet with a single height MUST NOT show a grabber.
+
+#### Scenario: Swipe to dismiss
+
+- **WHEN** a sheet that can be closed is open on iOS and the user swipes it down
+- **THEN** it closes as with its close button
+
+#### Scenario: A sheet that must stay open
+
+- **WHEN** the close session sheet is closing the session and the user swipes it down
+- **THEN** the sheet stays open until the work ends
+
+#### Scenario: Sheets on iPad
+
+- **WHEN** a sheet opens on an iPad
+- **THEN** it is centered at the system form or page sheet size instead of spanning the bottom of the window
+
+#### Scenario: One sheet at a time
+
+- **WHEN** the user picks Templates in the session sheet
+- **THEN** the session sheet closes and the templates sheet opens once it is gone, never on top of it
+
+#### Scenario: Shortcuts over a sheet
+
+- **WHEN** a sheet is open and the user presses ⌘/
+- **THEN** the shortcuts sheet does not open
+
+#### Scenario: Pickers inside New session
+
+- **WHEN** the user taps Browse, See all, Templates or the model row in New session
+- **THEN** the picker is pushed inside the New session modal with a back button, and choosing fills the form, which keeps everything typed
+
+#### Scenario: Templates inside the schedule editor
+
+- **WHEN** the user opens templates from the schedule editor
+- **THEN** the editor's sheet shows the templates with a way back, and picking one returns to the editor with the text added
+
+#### Scenario: Field above the keyboard
+
+- **WHEN** the user renames the computer, a device or edits a queued prompt in a sheet on an iPhone
+- **THEN** the focused field and the sheet's buttons stay visible above the keyboard
+
+#### Scenario: Reduce Motion on Android
+
+- **WHEN** Remove animations is on in Android and a sheet opens
+- **THEN** it fades in instead of sliding up
+
+### Requirement: System header material on iOS
+
+On iOS the navigation headers SHALL NOT paint a color of their own: the bar shows the system material (Liquid Glass on iOS 26 and later, the chrome material blur before it), which follows the theme's light or dark scheme, and its title, back button and actions keep the theme's text color, so they stay readable in every theme. The leading tablet sidebar button SHALL be drawn like the trailing actions (no shared glass capsule around it). Android headers keep the theme background.
+
+#### Scenario: Dark theme on iOS
+
+- **WHEN** the dark theme is on and a screen with a header is open on an iPhone
+- **THEN** the bar shows the dark system material, not an opaque fill, and its title reads in the theme's text color
+
+#### Scenario: Light theme on iOS
+
+- **WHEN** the Latte theme is on
+- **THEN** the bar shows the light system material and the title and back button stay readable
+
+#### Scenario: Android keeps its header
+
+- **WHEN** the app runs on Android
+- **THEN** headers keep the theme background color
+
+### Requirement: Cancel and confirm in modals and editors
+
+Every modal screen and editor sheet SHALL give an obvious way to leave it in its top bar. New session SHALL show Cancel at the leading edge and Start at the trailing edge (Start stays disabled until a folder and a profile are set and shows progress while the session starts). Name this device SHALL show Skip at the leading edge and Save at the trailing edge. The pairing screen SHALL show Cancel at the leading edge once a computer is paired, and none on the first launch, which has nowhere to go back to; scanning pairs by itself, so it has no confirm button. The setup guide SHALL show Done at the trailing edge. The schedule, template and queued-prompt editors SHALL show Cancel at the leading edge and Save at the trailing edge of their sheet's top bar, with the title between them, and keep Delete (existing items) in the form. When a modal or an editor has unsaved text (anything typed in New session, a changed device name, an edited schedule, template or queued prompt), leaving it by Cancel, Skip, a swipe, Esc, the Android back button or a tap outside SHALL first ask with Discard Changes (destructive) and Keep Editing; leaving a form with nothing changed, or after Start or Save, MUST NOT ask.
+
+#### Scenario: Cancel a clean New session
+
+- **WHEN** the user opens New session and taps Cancel without typing anything
+- **THEN** the modal closes without asking
+
+#### Scenario: Swipe away a New session with text
+
+- **WHEN** the user types a name and a first prompt in New session and swipes the modal down
+- **THEN** the system asks to Discard Changes or Keep Editing; Keep Editing leaves the modal open with the text
+
+#### Scenario: Edit a schedule
+
+- **WHEN** the user opens a schedule, changes its prompt and taps outside the sheet or presses Esc
+- **THEN** the app asks before discarding; Save in the top bar saves it and closes the sheet without asking
+
+#### Scenario: First pairing
+
+- **WHEN** the app has no paired computer and shows the pairing screen
+- **THEN** there is no Cancel in its bar; after a computer is paired, opening pairing again shows Cancel at the leading edge

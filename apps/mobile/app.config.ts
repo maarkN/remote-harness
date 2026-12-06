@@ -68,39 +68,42 @@ const firebase = {
 const SYSTEM_PROMPTS = {
   en: {
     NSCameraUsageDescription:
-      'The camera is used to read the pairing QR code shown by Remote Harness on your computer and to take photos for the prompt.',
+      'Remote Harness uses the camera to scan the pairing QR code on your computer and to take photos for your prompts.',
     NSPhotoLibraryUsageDescription:
-      'Photos you pick are sent with the prompt to the coding agent on your computer.',
+      'Remote Harness sends the photos you pick with your prompt to the coding agent on your computer.',
     NSLocalNetworkUsageDescription: 'Remote Harness connects to your computer over your private network.',
     NSMicrophoneUsageDescription:
-      'The microphone is used to record voice messages for the prompt and audio notes for problem reports.',
+      'Remote Harness uses the microphone to dictate your prompts and to record audio notes for problem reports.',
     NSSpeechRecognitionUsageDescription:
-      'Speech recognition turns your voice messages into text, on this device.',
-    NSFaceIDUsageDescription: 'Face ID confirms that it is you before a permission rule is deleted.',
+      'Remote Harness uses speech recognition to turn what you dictate into text.',
+    NSFaceIDUsageDescription:
+      'Remote Harness uses Face ID to confirm it is you before a permission rule is deleted.',
   },
   'pt-BR': {
     NSCameraUsageDescription:
-      'A câmera é usada para ler o QR code de pareamento exibido pelo Remote Harness no computador e para tirar fotos para o prompt.',
+      'O Remote Harness usa a câmera para ler o QR code de pareamento no seu computador e para tirar fotos para os seus prompts.',
     NSPhotoLibraryUsageDescription:
-      'As fotos escolhidas são enviadas com o prompt ao agente de código no seu computador.',
+      'O Remote Harness envia as fotos que você escolher com o prompt ao agente de código no seu computador.',
     NSLocalNetworkUsageDescription: 'O Remote Harness se conecta ao seu computador pela sua rede privada.',
     NSMicrophoneUsageDescription:
-      'O microfone é usado para gravar mensagens de voz do prompt e áudios para relatar problemas.',
+      'O Remote Harness usa o microfone para ditar os seus prompts e para gravar áudios ao relatar problemas.',
     NSSpeechRecognitionUsageDescription:
-      'O reconhecimento de voz transforma suas mensagens de voz em texto, neste aparelho.',
-    NSFaceIDUsageDescription: 'O Face ID confirma que é você antes de apagar uma regra de permissão.',
+      'O Remote Harness usa o reconhecimento de voz para transformar em texto o que você dita.',
+    NSFaceIDUsageDescription:
+      'O Remote Harness usa o Face ID para confirmar que é você antes de apagar uma regra de permissão.',
   },
   es: {
     NSCameraUsageDescription:
-      'La cámara se usa para leer el código QR de vinculación que muestra Remote Harness en el ordenador y para hacer fotos para el mensaje.',
+      'Remote Harness usa la cámara para leer el código QR de vinculación de tu ordenador y para hacer fotos para tus mensajes.',
     NSPhotoLibraryUsageDescription:
-      'Las fotos que elijas se envían con el mensaje al agente de código en tu ordenador.',
+      'Remote Harness envía las fotos que elijas con tu mensaje al agente de código de tu ordenador.',
     NSLocalNetworkUsageDescription: 'Remote Harness se conecta a tu ordenador por tu red privada.',
     NSMicrophoneUsageDescription:
-      'El micrófono se usa para grabar mensajes de voz del mensaje y audios para informar de problemas.',
+      'Remote Harness usa el micrófono para dictar tus mensajes y para grabar audios al informar de problemas.',
     NSSpeechRecognitionUsageDescription:
-      'El reconocimiento de voz convierte tus mensajes de voz en texto, en este dispositivo.',
-    NSFaceIDUsageDescription: 'Face ID confirma que eres tú antes de borrar una regla de permiso.',
+      'Remote Harness usa el reconocimiento de voz para convertir en texto lo que dictas.',
+    NSFaceIDUsageDescription:
+      'Remote Harness usa Face ID para confirmar que eres tú antes de borrar una regla de permiso.',
   },
 }
 /** Languages the system offers for the app (matching the catalogs pt-BR, en-US and es-ES). */
@@ -882,7 +885,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   return firebase.ios || firebase.android ? withFirebase(expo) : expo
 }
 
-const APP_VERSION = '1.3.2'
+const APP_VERSION = '1.3.3'
 
 /**
  * Android `versionCode` from the version: MAJOR × 1 000 000 + MINOR × 1 000 + PATCH, so 1.1.1 is

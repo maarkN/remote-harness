@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 
-export type PushPermission = 'granted' | 'denied' | 'unknown'
+/** `unknown` until read; `notAsked` while the system has never asked (the app waits for the user, #656). */
+export type PushPermission = 'granted' | 'denied' | 'notAsked' | 'unknown'
 
 /** What the app learned about push on this phone (fed by `usePush`, shown in Settings). */
 export type PhonePush = {

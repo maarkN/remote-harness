@@ -1,6 +1,7 @@
 import { deviceIdOf } from '@remote-harness/protocol'
 import * as Device from 'expo-device'
-import { router } from 'expo-router'
+import { router, Stack, useNavigation } from 'expo-router'
+import { usePreventRemove } from 'expo-router/react-navigation'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from 'react-native'
@@ -9,7 +10,8 @@ import { errorMessage } from '@/core/connection/error-message'
 import { noiseCrypto } from '@/core/crypto'
 import { keyboardBehavior } from '@/core/platform/platform'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
-import { Button, Card, Screen, Text } from '@/ui'
+import { useAfterNameRoute } from '@/features/push/use-notification-step'
+import { BarButton, Card, confirmDiscard, headerActions, headerLeftAction, Screen, Text } from '@/ui'
 import { cleanDeviceName, suggestedDeviceName } from './device-name'
 
 /** The name the step starts with, from what the system says about this device. */
@@ -25,19 +27,26 @@ function initialName(): string {
 /**
  * Right after pairing (#592): the name the computer lists this device by. Save sends
  * `devices.rename` once the connection is open; Skip keeps the platform default the pairing sent.
+ * Both go on to the Notifications step when it is due (#656).
  */
 export function NameDeviceScreen() {
   const { t } = useTranslation()
-  const { colors } = useTheme()
+  const theme = useTheme()
+  const { colors } = theme
   const styles = useStyles()
   const client = useDaemonClient()
   const status = useConnectionStore((s) => s.status)
   const credentials = useConnectionStore((s) => s.credentials)
+  const navigation = useNavigation()
   const [name, setName] = useState(initialName)
+  // What the field opened with: a changed name is asked about before the modal goes (#650).
+  const [original] = useState(name)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const open = status === 'open' && client !== null && credentials !== null
-  const done = () => router.replace('/')
+  // The Notifications step when this phone was never asked (#656), else the session list.
+  const next = useAfterNameRoute()
+  const done = () => router.replace(next)
 
   const save = () => {
     const clean = cleanDeviceName(name)
@@ -55,8 +64,27 @@ export function NameDeviceScreen() {
     })
   }
 
+  usePreventRemove(name !== original && !busy, ({ data }) =>
+    confirmDiscard(t, theme, () => navigation.dispatch(data.action)),
+  )
+
   return (
     <Screen>
+      {/* Skip at the leading edge, Save at the trailing edge of the modal's bar (#650). */}
+      <Stack.Screen
+        options={{
+          ...headerLeftAction(<BarButton label={t('pairing.name.skip')} disabled={busy} onPress={done} />),
+          ...headerActions(
+            <BarButton
+              label={t('pairing.name.save')}
+              prominent
+              loading={busy || !open}
+              disabled={busy || !open}
+              onPress={save}
+            />,
+          ),
+        }}
+      />
       <KeyboardAvoidingView behavior={keyboardBehavior(Platform.OS)} style={styles.flex}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <Text size="xl" weight="bold" accessibilityRole="header">
@@ -93,16 +121,6 @@ export function NameDeviceScreen() {
               <Text color="danger">{error}</Text>
             </Card>
           ) : null}
-          <View style={styles.actions}>
-            <Button label={t('pairing.name.skip')} variant="ghost" onPress={done} disabled={busy} />
-            <Button
-              label={t('pairing.name.save')}
-              variant="primary"
-              onPress={save}
-              loading={busy || !open}
-              disabled={busy || !open}
-            />
-          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </Screen>
@@ -113,7 +131,6 @@ const useStyles = makeStyles((theme) => ({
   flex: { flex: 1 },
   content: { padding: space.lg, gap: space.lg },
   field: { gap: space.xs },
-  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: space.sm },
   input: {
     backgroundColor: theme.colors.background,
     borderColor: theme.colors.border,

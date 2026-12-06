@@ -2,6 +2,7 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
 import * as ImagePicker from 'expo-image-picker'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { alertPermissionDenied } from '@/features/system-permissions/denied-alert'
 import { fitWithin, JPEG_QUALITY, type PreparedImage } from './limits'
 
 export type ImageSource = 'camera' | 'library'
@@ -41,8 +42,14 @@ export function useImagePicker() {
     async (source: ImageSource, limit: number): Promise<PreparedImage[]> => {
       if (limit <= 0) return []
       if (source === 'camera') {
-        const permission = await ImagePicker.requestCameraPermissionsAsync()
-        if (!permission.granted) throw new Error(t('attachments.errors.cameraDenied'))
+        // Denied for good: a way to the settings. Declined in the prompt just now: nothing more.
+        const current = await ImagePicker.getCameraPermissionsAsync()
+        if (!current.granted && !current.canAskAgain) {
+          alertPermissionDenied(t, t('attachments.errors.cameraDenied'))
+          return []
+        }
+        const permission = current.granted ? current : await ImagePicker.requestCameraPermissionsAsync()
+        if (!permission.granted) return []
       }
       const result =
         source === 'camera'

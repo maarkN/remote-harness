@@ -7,6 +7,15 @@ const esES = {
     close: 'Cerrar',
     session: 'Sesión',
     readOnly: 'solo lectura',
+    back: 'Atrás',
+    discardChanges: 'Descartar cambios',
+    keepEditing: 'Seguir editando',
+    discardTitle: '¿Descartar los cambios?',
+    done: 'OK',
+    openSettings: 'Abrir Ajustes',
+    requestAccess: 'Solicitar acceso…',
+    continue: 'Continuar',
+    notNow: 'Ahora no',
   },
   demo: {
     tryTitle: 'Probar la demo',
@@ -29,6 +38,7 @@ const esES = {
   },
   nav: {
     nameDevice: 'Nombre del dispositivo',
+    notifications: 'Notificaciones',
     pair: 'Vincular',
     setupGuide: 'Primera configuración',
     settings: 'Ajustes',
@@ -39,11 +49,11 @@ const esES = {
   },
   language: {
     title: 'Idioma',
-    intro: 'Elige el idioma de la app. Puedes cambiarlo después en Ajustes → Idioma.',
     system: 'El mismo del móvil',
     systemHint: 'Ahora {{language}}',
     hint: 'Los textos que vienen del ordenador (notificaciones push, la instalación) se quedan en el idioma elegido allí; el dictado tiene su propio idioma en Ajustes → Voz.',
-    continue: 'Continuar',
+    phoneHint:
+      'Los ajustes del móvil también pueden darle a Remote Harness un idioma propio; “El mismo del móvil” lo sigue.',
   },
   connection: {
     path: { direct: 'directo', relay: 'por relay' },
@@ -155,8 +165,9 @@ const esES = {
       'Este código es de una versión antigua de Remote Harness. Actualízalo en el ordenador (`remote-harness update`) y vuelve a ejecutar `remote-harness pair`.',
     pairAgain:
       'Remote Harness ahora cifra todo de extremo a extremo con claves propias, así que hay que volver a vincular este móvil: ejecuta <cmd>remote-harness pair</cmd> en el ordenador y escanea el código nuevo.',
-    cameraRationale: 'La cámara solo se usa para leer el QR de vinculación.',
-    allowCamera: 'Permitir cámara',
+    cameraRationale: 'Remote Harness usa la cámara para leer el QR de vinculación de tu ordenador.',
+    cameraDenied:
+      'El acceso a la cámara está desactivado para Remote Harness. Actívalo para leer el código, o pega el enlace.',
     typeManually: 'Pegar el enlace',
     connecting: 'conectando…',
     linkLabel: 'enlace de vinculación',
@@ -577,6 +588,11 @@ const esES = {
     loading: 'cargando…',
     start: 'Inicio de la conversación',
   },
+  notificationsIntro: {
+    title: 'Entérate cuando una sesión termina o te necesita',
+    body: 'Remote Harness te avisa cuando una sesión termina un turno, pide un permiso o espera tu respuesta. Las notificaciones nunca llevan la conversación, y puedes silenciar un perfil o una sesión cuando quieras.',
+    later: 'Puedes cambiarlo después en Ajustes → Notificaciones.',
+  },
   pushSettings: {
     title: 'Notificaciones',
     computer: 'Ordenador',
@@ -588,9 +604,15 @@ const esES = {
       off: 'desactivado',
       unknown: 'desconocido (actualiza Remote Harness en el ordenador)',
     },
-    permission: { granted: 'permitidas', denied: 'no permitidas', unknown: 'aún no solicitadas' },
+    permission: {
+      granted: 'permitidas',
+      denied: 'no permitidas',
+      notAsked: 'aún no solicitadas',
+      unknown: 'desconocido',
+    },
     issues: {
       noFirebase: 'Esta build de la app no tiene notificaciones push.',
+      permissionNotAsked: 'Remote Harness aún no ha pedido enviar notificaciones en este móvil.',
       permissionDenied: 'Las notificaciones de Remote Harness están desactivadas en los ajustes del sistema.',
       daemonOff:
         'El push está desactivado en el ordenador. Ejecuta `remote-harness push on` para reactivarlo.',
@@ -602,7 +624,6 @@ const esES = {
     },
     test: 'Enviar notificación de prueba',
     testing: 'Enviando…',
-    openSettings: 'Abrir ajustes',
     results: {
       sent: 'Prueba enviada. Debería llegar en unos segundos.',
       off: 'El push está desactivado en el ordenador.',
@@ -790,8 +811,6 @@ const esES = {
     onThisPhone: 'En este teléfono',
     onThisComputer: 'En este ordenador',
     computerUnsupported: 'El daemon de este ordenador es demasiado antiguo para reportar esto.',
-    allow: 'Permitir',
-    openSettings: 'Abrir Ajustes',
     openOnComputer: 'Abrir en el ordenador',
     status: {
       allowed: 'Permitido',
@@ -809,7 +828,6 @@ const esES = {
         label: 'Cámara',
         reason: 'Para escanear el código QR de emparejamiento y tomar fotos para adjuntar.',
       },
-      photos: { label: 'Fotos', reason: 'Para adjuntar imágenes a los mensajes.' },
       microphone: {
         label: 'Micrófono + Reconocimiento de voz',
         reason: 'Para la entrada por voz.',
@@ -943,7 +961,7 @@ const esES = {
       unsupported: 'Formato de imagen no compatible.',
       expired: 'Una foto adjunta caducó en el ordenador. Adjúntala de nuevo.',
       daemonOutdated: '{{Machine}} aún no recibe fotos. En el ordenador, ejecuta `remote-harness update`.',
-      cameraDenied: 'Acceso a la cámara denegado. Permítelo en Ajustes.',
+      cameraDenied: 'El acceso a la cámara está desactivado para Remote Harness. Actívalo para hacer fotos.',
       loadFailed: 'No se pudo cargar la foto.',
     },
   },
@@ -1203,6 +1221,9 @@ const esES = {
   },
   tablet: {
     sidebar: 'Mostrar sesiones',
+    hideSidebar: 'Ocultar sesiones',
+    showInspector: 'Mostrar el inspector',
+    hideInspector: 'Ocultar el inspector',
     inspector: 'Inspector',
     terminal: 'Terminal',
     subagents: 'Subagentes',
@@ -1273,6 +1294,8 @@ const esES = {
     newSession: 'Nueva sesión',
     settings: 'Ajustes',
     help: 'Mostrar esta lista',
+    sidebar: 'Mostrar / ocultar la lista de sesiones',
+    inspector: 'Mostrar / ocultar el inspector',
     focusInput: 'Escribir un mensaje',
     moreOptions: 'Más opciones',
     terminal: 'Terminal',
@@ -1283,6 +1306,16 @@ const esES = {
     sendNow: 'Enviar ahora',
     blur: 'Salir del campo de mensaje',
     newline: 'Nueva línea',
+    findInConversation: 'Buscar en la conversación',
+    findMatches: 'Coincidencia más antigua / más reciente en la búsqueda',
+    sessionN: 'Sesión {{n}}',
+    previousSession: 'Sesión anterior',
+    nextSession: 'Sesión siguiente',
+    find: 'Buscar',
+    olderMatch: 'Coincidencia más antigua',
+    newerMatch: 'Coincidencia más reciente',
+    allowOldest: 'Permitir el permiso más antiguo',
+    denyOldest: 'Denegar el permiso más antiguo',
   },
   subagents: {
     title: 'Subagentes',
@@ -1351,7 +1384,6 @@ const esES = {
       dark: 'Oscuro',
       light: 'Claro',
     },
-    themeDone: 'Listo',
     expandedList: 'Lista de sesiones expandida',
     expandedListHint: 'Muestra el último prompt, respuesta o herramienta debajo de cada sesión.',
     appIcon: {
@@ -1359,7 +1391,6 @@ const esES = {
       row: 'Icono de la app · {{icon}}',
       matchTheme: 'Seguir el tema',
       original: 'Original',
-      done: 'Listo',
     },
     profiles: 'Perfiles',
     noProfiles: 'No se ha encontrado ningún perfil en el ordenador.',
@@ -1490,7 +1521,8 @@ const esES = {
       kinds: { screenshot: 'Captura de pantalla', image: 'Foto', video: 'Vídeo', audio: 'Audio' },
       size: '{{size}} de {{max}} MB',
       tooLarge: 'Un informe tiene como máximo 25 MB: ese archivo no cabe.',
-      micDenied: 'El acceso al micrófono está desactivado para Remote Harness. Actívalo en Ajustes.',
+      micDenied:
+        'El acceso al micrófono está desactivado para Remote Harness. Actívalo para grabar un audio.',
       includeLogs: 'Incluir los logs del ordenador',
       includeLogsHint:
         'Los archivos de log del daemon, sin secretos, correos ni direcciones, quitados en el propio ordenador. Se muestran abajo antes de enviar.',

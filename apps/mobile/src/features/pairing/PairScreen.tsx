@@ -1,10 +1,12 @@
 import { type BarcodeScanningResult, CameraView, useCameraPermissions } from 'expo-camera'
-import { router, useLocalSearchParams } from 'expo-router'
+import { router, Stack, useLocalSearchParams } from 'expo-router'
 import { ChevronRight, CirclePlay, Keyboard, QrCode, Rocket } from 'lucide-react-native'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import {
+  AppState,
   KeyboardAvoidingView,
+  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -16,7 +18,7 @@ import { useConnectionStore } from '@/core/connection'
 import { keyboardBehavior } from '@/core/platform/platform'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { isScreenshotBuild, startDemo } from '@/features/demo/demo-mode'
-import { Button, Card, Screen, Text } from '@/ui'
+import { BarButton, Button, Card, headerLeftAction, Screen, Text } from '@/ui'
 import { ConfirmCodeStep } from './ConfirmCodeStep'
 import { type ParsedPairingCode, pairingCodeFromRoute, parsePairingLink } from './parse-pairing-url'
 import { usePairing } from './use-pairing'
@@ -28,13 +30,21 @@ export function PairScreen() {
   const { colors } = useTheme()
   const styles = useStyles()
   const params = useLocalSearchParams<Record<string, string | string[]>>()
-  const [permission, requestPermission] = useCameraPermissions()
+  const [permission, requestPermission, readPermission] = useCameraPermissions()
   const [mode, setMode] = useState<Mode>('scan')
   const { pair, confirm, cancel, pending, busy, error, setError } = usePairing()
   const pairAgain = useConnectionStore((s) => s.pairAgain)
   // Only before the first pairing, so the demo never mixes with real computers.
   const canDemo = useConnectionStore((s) => s.computers.length === 0)
   const locked = useRef(false)
+
+  // Back from the settings with the camera turned on (#656): scan without reopening the screen.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void readPermission()
+    })
+    return () => subscription.remove()
+  }, [readPermission])
 
   // Screenshot builds skip this screen: straight into the offline demo, as if a computer were paired,
   // once start-up has settled (the demo's handshake must not compete with it for the JavaScript thread).
@@ -74,10 +84,19 @@ export function PairScreen() {
     start(parsePairingLink(data), t('pairing.invalidQr'))
   }
 
+  // Cancel at the leading edge once a computer is paired (#650); the first pairing has nowhere to go
+  // back to. Scanning pairs by itself, so there is no confirm action in the bar.
+  const cancelButton = canDemo ? null : (
+    <Stack.Screen
+      options={headerLeftAction(<BarButton label={t('common.cancel')} onPress={() => router.back()} />)}
+    />
+  )
+
   // The computer now shows the confirmation code (ADR-0009): a step of its own, nothing else.
   if (pending)
     return (
       <Screen>
+        {cancelButton}
         <KeyboardAvoidingView behavior={keyboardBehavior(Platform.OS)} style={styles.flex}>
           <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
             <ConfirmCodeStep
@@ -94,6 +113,7 @@ export function PairScreen() {
 
   return (
     <Screen>
+      {cancelButton}
       <KeyboardAvoidingView behavior={keyboardBehavior(Platform.OS)} style={styles.flex}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <Text size="xl" weight="bold">
@@ -212,15 +232,26 @@ function Scanner(props: {
 }) {
   const { t } = useTranslation()
   const styles = useStyles()
+  // Before the system prompt: why, then Continue (never "Allow", #656). Denied for good: a way to
+  // the settings beside the link.
   if (!props.granted) {
     return (
       <Card>
         <View style={styles.gap}>
-          <Text color="textMuted">{t('pairing.cameraRationale')}</Text>
+          <Text color="textMuted">
+            {t(props.canAsk ? 'pairing.cameraRationale' : 'pairing.cameraDenied')}
+          </Text>
           {props.canAsk ? (
-            <Button label={t('pairing.allowCamera')} variant="primary" onPress={props.onRequest} />
+            <Button label={t('common.continue')} variant="primary" onPress={props.onRequest} />
           ) : (
-            <Button label={t('pairing.typeManually')} onPress={props.onManual} />
+            <>
+              <Button
+                label={t('common.openSettings')}
+                variant="primary"
+                onPress={() => void Linking.openSettings()}
+              />
+              <Button label={t('pairing.typeManually')} onPress={props.onManual} />
+            </>
           )}
         </View>
       </Card>

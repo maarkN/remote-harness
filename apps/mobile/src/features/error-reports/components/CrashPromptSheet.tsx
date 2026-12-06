@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Modal, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { makeStyles, radius, space } from '@/core/theme'
-import { Button, Heading, Text } from '@/ui'
+import { StyleSheet, View } from 'react-native'
+import { space } from '@/core/theme'
+import { Button, Sheet, Text } from '@/ui'
 import { crashReport, dismissCrashReport, sendCrashReport } from '../capture'
 import { reportJson } from '../format'
 import { useErrorReportsStore } from '../store'
@@ -13,8 +12,6 @@ import { ReportPreview } from './ReportPreview'
 /** Asked on the launch after a crash ("Ask each time"): preview, Send / Don't send, next time. */
 export function CrashPromptSheet() {
   const { t } = useTranslation()
-  const insets = useSafeAreaInsets()
-  const styles = useStyles()
   const prompt = useErrorReportsStore((s) => s.prompt)
   const [busy, setBusy] = useState(false)
   // Rebuilt each time the prompt opens.
@@ -27,62 +24,52 @@ export function CrashPromptSheet() {
   }
 
   return (
-    <Modal
+    <Sheet
       visible={prompt !== null}
-      transparent
-      animationType="slide"
-      onRequestClose={() => void run(dismissCrashReport)}
-    >
-      <View style={styles.backdrop}>
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}>
-          <Heading>{t('errorReports.crash.title')}</Heading>
-          <Text size="sm" color="textMuted">
-            {t('errorReports.crash.body')}
-          </Text>
-          <ReportPreview text={preview} />
-          {prompt?.native ? (
-            <Text size="xs" color="textMuted">
-              {t('errorReports.crash.native')}
-            </Text>
-          ) : null}
-          <Text size="xs" color="textMuted">
-            {t('errorReports.crash.nextTime')}
-          </Text>
-          <PreferenceChoice />
-          <View style={styles.actions}>
-            <Button
-              label={t('errorReports.crash.dontSend')}
-              variant="ghost"
-              disabled={busy}
-              flex
-              onPress={() => void run(dismissCrashReport)}
-            />
-            <Button
-              label={t('errorReports.crash.send')}
-              variant="primary"
-              loading={busy}
-              flex
-              onPress={() => void run(sendCrashReport)}
-            />
-          </View>
+      // Closing it (swipe, Esc, back, the close button) is "Don't send".
+      onClose={() => void run(dismissCrashReport)}
+      dismissible={!busy}
+      title={t('errorReports.crash.title')}
+      header={
+        <Text size="sm" color="textMuted">
+          {t('errorReports.crash.body')}
+        </Text>
+      }
+      contentStyle={styles.body}
+      footer={
+        <View style={styles.actions}>
+          <Button
+            label={t('errorReports.crash.dontSend')}
+            variant="ghost"
+            disabled={busy}
+            flex
+            onPress={() => void run(dismissCrashReport)}
+          />
+          <Button
+            label={t('errorReports.crash.send')}
+            variant="primary"
+            loading={busy}
+            flex
+            onPress={() => void run(sendCrashReport)}
+          />
         </View>
-      </View>
-    </Modal>
+      }
+    >
+      <ReportPreview text={preview} />
+      {prompt?.native ? (
+        <Text size="xs" color="textMuted">
+          {t('errorReports.crash.native')}
+        </Text>
+      ) : null}
+      <Text size="xs" color="textMuted">
+        {t('errorReports.crash.nextTime')}
+      </Text>
+      <PreferenceChoice />
+    </Sheet>
   )
 }
 
-const useStyles = makeStyles((theme) => ({
-  backdrop: { flex: 1, backgroundColor: theme.colors.backdrop, justifyContent: 'flex-end' },
-  sheet: {
-    maxHeight: '90%',
-    backgroundColor: theme.colors.surface,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    paddingHorizontal: space.xl,
-    paddingTop: space.xl,
-    gap: space.sm,
-    borderTopWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  actions: { flexDirection: 'row', gap: space.sm, marginTop: space.sm },
-}))
+const styles = StyleSheet.create({
+  body: { gap: space.sm },
+  actions: { flexDirection: 'row', gap: space.sm },
+})

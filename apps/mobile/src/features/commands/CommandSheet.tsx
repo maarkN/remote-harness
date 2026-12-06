@@ -2,22 +2,11 @@ import { MAX_COMMAND_LENGTH } from '@remote-harness/protocol'
 import * as Clipboard from 'expo-clipboard'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  ActivityIndicator,
-  Alert,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  TextInput,
-  View,
-} from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { ActivityIndicator, Alert, ScrollView, TextInput, View } from 'react-native'
 import { keys, onKeyCommand } from '@/core/keyboard/key-commands'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { shortPath } from '@/core/utils/time'
-import { Button, Text } from '@/ui'
+import { Button, Sheet, Text } from '@/ui'
 import {
   commandEcho,
   commandLines,
@@ -67,7 +56,6 @@ export function CommandSheet({
 }) {
   const { t } = useTranslation()
   const { colors } = useTheme()
-  const insets = useSafeAreaInsets()
   const styles = useStyles()
   const [command, setCommand] = useState('')
   const [copied, setCopied] = useState(false)
@@ -136,140 +124,130 @@ export function CommandSheet({
     : null
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.backdrop}>
-        <Pressable style={styles.fill} onPress={close} accessibilityLabel={t('common.close')} />
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}>
-          <Text weight="bold" accessibilityRole="header">
-            {t('commands.title')}
-          </Text>
-          <Text size="xs" color="textMuted" numberOfLines={1}>
-            {t('commands.folder', { folder })}
-          </Text>
-          {enabled ? (
-            <>
-              <View style={styles.inputRow}>
-                <Text color="accentText" weight="bold" style={styles.prompt}>
-                  $
-                </Text>
-                <TextInput
-                  value={command}
-                  onChangeText={setCommand}
-                  placeholder={t('commands.placeholder')}
-                  placeholderTextColor={colors.textMuted}
-                  accessibilityLabel={t('commands.inputLabel')}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  spellCheck={false}
-                  autoComplete="off"
-                  multiline
-                  editable={!running}
-                  style={styles.input}
+    <Sheet
+      visible={visible}
+      onClose={close}
+      size="page"
+      title={t('commands.title')}
+      header={
+        <Text size="xs" color="textMuted" numberOfLines={1}>
+          {t('commands.folder', { folder })}
+        </Text>
+      }
+      // The output panel scrolls by itself and takes the room left.
+      scroll={!enabled}
+      contentStyle={styles.body}
+      footer={
+        enabled ? (
+          <View style={styles.actions}>
+            {running ? (
+              <Button label={t('commands.cancel')} variant="danger" onPress={cancel} flex />
+            ) : (
+              <Button
+                label={t('commands.run')}
+                variant="primary"
+                onPress={confirmRun}
+                loading={starting}
+                disabled={!canRun}
+                flex
+              />
+            )}
+            {run && !running ? (
+              <>
+                <Button
+                  label={copied ? t('commands.copied') : t('commands.copy')}
+                  onPress={() => void copy()}
+                  flex
                 />
-              </View>
-              <Text size="xs" color={tooLong ? 'danger' : 'textMuted'}>
-                {tooLong ? t('commands.tooLong', { max: MAX_COMMAND_LENGTH }) : t('commands.multilineHint')}
-              </Text>
-              {error ? (
-                <Text size="xs" color="danger">
-                  {error}
+                <Button label={t('commands.addToPrompt')} onPress={addToPrompt} flex />
+              </>
+            ) : null}
+          </View>
+        ) : undefined
+      }
+    >
+      {enabled ? (
+        <>
+          <View style={styles.inputRow}>
+            <Text color="accentText" weight="bold" style={styles.prompt}>
+              $
+            </Text>
+            <TextInput
+              value={command}
+              onChangeText={setCommand}
+              placeholder={t('commands.placeholder')}
+              placeholderTextColor={colors.textMuted}
+              accessibilityLabel={t('commands.inputLabel')}
+              autoCapitalize="none"
+              autoCorrect={false}
+              spellCheck={false}
+              autoComplete="off"
+              multiline
+              editable={!running}
+              style={styles.input}
+            />
+          </View>
+          <Text size="xs" color={tooLong ? 'danger' : 'textMuted'}>
+            {tooLong ? t('commands.tooLong', { max: MAX_COMMAND_LENGTH }) : t('commands.multilineHint')}
+          </Text>
+          {error ? (
+            <Text size="xs" color="danger">
+              {error}
+            </Text>
+          ) : null}
+          {run ? (
+            <View style={styles.output}>
+              <ScrollView
+                ref={outputRef}
+                onContentSizeChange={() => outputRef.current?.scrollToEnd({ animated: false })}
+                contentContainerStyle={styles.outputContent}
+              >
+                <Text size="xs" color="textMuted" selectable>
+                  {commandEcho(run.command)}
                 </Text>
-              ) : null}
-              {run ? (
-                <View style={styles.output}>
-                  <ScrollView
-                    ref={outputRef}
-                    onContentSizeChange={() => outputRef.current?.scrollToEnd({ animated: false })}
-                    contentContainerStyle={styles.outputContent}
-                  >
-                    <Text size="xs" color="textMuted" selectable>
-                      {commandEcho(run.command)}
-                    </Text>
-                    {run.clipped ? (
-                      <Text size="xs" color="textMuted">
-                        {t('commands.clipped')}
-                      </Text>
-                    ) : null}
-                    <Text size="xs" selectable>
-                      {run.segments.map((segment, index) => (
-                        <Text
-                          // biome-ignore lint/suspicious/noArrayIndexKey: segments only grow at the end.
-                          key={index}
-                          size="xs"
-                          color={segment.stream === 'stderr' ? 'warning' : 'text'}
-                        >
-                          {segment.text}
-                        </Text>
-                      ))}
-                    </Text>
-                  </ScrollView>
-                </View>
-              ) : null}
-              {state ? (
-                <View style={styles.state} accessibilityLiveRegion="polite">
-                  {running ? <ActivityIndicator size="small" color={colors.accentText} /> : null}
-                  <Text
-                    size="xs"
-                    color={run?.exit ? (exitFailed(run.exit) ? 'danger' : 'success') : 'textMuted'}
-                  >
-                    {state}
+                {run.clipped ? (
+                  <Text size="xs" color="textMuted">
+                    {t('commands.clipped')}
                   </Text>
-                </View>
-              ) : null}
-              <View style={styles.actions}>
-                {running ? (
-                  <Button label={t('commands.cancel')} variant="danger" onPress={cancel} flex />
-                ) : (
-                  <Button
-                    label={t('commands.run')}
-                    variant="primary"
-                    onPress={confirmRun}
-                    loading={starting}
-                    disabled={!canRun}
-                    flex
-                  />
-                )}
-                {run && !running ? (
-                  <>
-                    <Button
-                      label={copied ? t('commands.copied') : t('commands.copy')}
-                      onPress={() => void copy()}
-                      flex
-                    />
-                    <Button label={t('commands.addToPrompt')} onPress={addToPrompt} flex />
-                  </>
                 ) : null}
-              </View>
-            </>
-          ) : (
-            <View style={styles.off}>
-              <Text size="sm">{t('commands.off.body')}</Text>
-              <Text size="sm" color="accentText" selectable>
-                $ remote-harness commands on
+                <Text size="xs" selectable>
+                  {run.segments.map((segment, index) => (
+                    <Text
+                      // biome-ignore lint/suspicious/noArrayIndexKey: segments only grow at the end.
+                      key={index}
+                      size="xs"
+                      color={segment.stream === 'stderr' ? 'warning' : 'text'}
+                    >
+                      {segment.text}
+                    </Text>
+                  ))}
+                </Text>
+              </ScrollView>
+            </View>
+          ) : null}
+          {state ? (
+            <View style={styles.state} accessibilityLiveRegion="polite">
+              {running ? <ActivityIndicator size="small" color={colors.accentText} /> : null}
+              <Text size="xs" color={run?.exit ? (exitFailed(run.exit) ? 'danger' : 'success') : 'textMuted'}>
+                {state}
               </Text>
             </View>
-          )}
-          <Button label={t('common.close')} variant="ghost" onPress={close} />
+          ) : null}
+        </>
+      ) : (
+        <View style={styles.off}>
+          <Text size="sm">{t('commands.off.body')}</Text>
+          <Text size="sm" color="accentText" selectable>
+            $ remote-harness commands on
+          </Text>
         </View>
-      </KeyboardAvoidingView>
-    </Modal>
+      )}
+    </Sheet>
   )
 }
 
 const useStyles = makeStyles((theme) => ({
-  backdrop: { flex: 1, backgroundColor: theme.colors.backdrop, justifyContent: 'flex-end' },
-  fill: { flex: 1 },
-  sheet: {
-    maxHeight: '85%',
-    backgroundColor: theme.colors.surface,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    paddingHorizontal: space.xl,
-    paddingTop: space.xl,
-    gap: space.sm,
-    borderTopWidth: 1,
-    borderColor: theme.colors.border,
-  },
+  body: { gap: space.sm },
   inputRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -292,8 +270,9 @@ const useStyles = makeStyles((theme) => ({
     fontFamily: theme.fonts.regular,
     fontSize: fontSize.md,
   },
+  // Fills the sheet below the field and scrolls the output itself.
   output: {
-    flexShrink: 1,
+    flex: 1,
     minHeight: 120,
     borderRadius: radius.md,
     borderWidth: 1,

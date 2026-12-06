@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { comboId, createDuplicateFilter, createKeyStack } from './key-stack'
+import { comboId, createDuplicateFilter, createKeyStack, nativeCommand, needsRegistration } from './key-stack'
 
 test('nativeState asks for priority while any live handler wants it', () => {
   const stack = createKeyStack()
@@ -81,4 +81,20 @@ test('removing one handler keeps the others of the same key', () => {
   expect(stack.has('esc')).toBe(true)
   stack.dispatch('esc')
   expect(calls).toEqual(['shell'])
+})
+
+test('nativeCommand: the title is listed only while a handler is live', () => {
+  expect(nativeCommand('normal', 'Find')).toEqual({ priority: false, title: 'Find' })
+  expect(nativeCommand('priority', 'Send now')).toEqual({ priority: true, title: 'Send now' })
+  expect(nativeCommand('none', 'Older match')).toEqual({ priority: false, title: null })
+  expect(nativeCommand('normal', undefined)).toEqual({ priority: false, title: null })
+})
+
+test('needsRegistration: only a new combination or a changed priority or title', () => {
+  const find = { priority: false, title: 'Find' }
+  expect(needsRegistration(undefined, find)).toBe(true)
+  expect(needsRegistration(find, { ...find })).toBe(false)
+  expect(needsRegistration(find, { ...find, title: 'Buscar' })).toBe(true)
+  expect(needsRegistration(find, { ...find, priority: true })).toBe(true)
+  expect(needsRegistration(find, { priority: false, title: null })).toBe(true)
 })

@@ -1,5 +1,6 @@
 import { Stack, usePathname } from 'expo-router'
 import { useTranslation } from 'react-i18next'
+import { Platform } from 'react-native'
 import { useShallow } from 'zustand/react/shallow'
 import { useConnectionStore } from '@/core/connection'
 import { useWidthClass } from '@/core/layout'
@@ -31,9 +32,13 @@ export default function SessionsRoute() {
       </>
     )
   }
+  // iPhone: the system header with a large title, search and New session in the bottom toolbar (#652).
+  if (Platform.OS === 'ios') {
+    return <SessionsScreen pendingBySession={pending} interactive={visible} nativeHeader />
+  }
   return (
     <>
-      {/* The list draws its own title row, which collapses with its header on scroll (#307). */}
+      {/* Android: the list draws its own title row, which collapses with its header on scroll (#307). */}
       <Stack.Screen options={{ headerShown: false }} />
       <SessionsScreen pendingBySession={pending} interactive={visible} fab />
     </>
