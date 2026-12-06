@@ -3,8 +3,8 @@ import { useEffect, useRef } from 'react'
 import { TextInput } from 'react-native'
 import { useConnectionStore } from '@/core/connection'
 import { keys, onKeyCommand } from '@/core/keyboard/key-commands'
-import type { LayoutClass } from '@/core/layout'
-import { setInspectorOpen, setInspectorTab } from '@/features/inspector/store'
+import { inspectorMode, type LayoutClass } from '@/core/layout'
+import { revealInspector, setInspectorTab } from '@/features/inspector/store'
 import { hasSwitchableModes } from '@/features/mode/modes'
 import { buildRespond } from '@/features/permissions/describe'
 import { usePermissionsStore } from '@/features/permissions/store'
@@ -97,7 +97,7 @@ export function useSessionShortcuts(selectedSessionId: string | null, layout: La
           return
         }
         setInspectorTab('terminal')
-        setInspectorOpen(true)
+        revealInspector(inspectorMode(layoutRef.current))
       }),
       onKeyCommand({ input: '.', modifierFlags: cmd }, () => {
         const id = selected.current

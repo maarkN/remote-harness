@@ -1206,6 +1206,9 @@ const ptBR = {
   },
   tablet: {
     sidebar: 'Mostrar sessões',
+    hideSidebar: 'Ocultar sessões',
+    showInspector: 'Mostrar o inspetor',
+    hideInspector: 'Ocultar o inspetor',
     inspector: 'Inspetor',
     terminal: 'Terminal',
     subagents: 'Subagentes',
@@ -1276,6 +1279,8 @@ const ptBR = {
     newSession: 'Nova sessão',
     settings: 'Ajustes',
     help: 'Mostrar esta lista',
+    sidebar: 'Mostrar / ocultar a lista de sessões',
+    inspector: 'Mostrar / ocultar o inspetor',
     focusInput: 'Escrever uma mensagem',
     moreOptions: 'Mais opções',
     terminal: 'Terminal',

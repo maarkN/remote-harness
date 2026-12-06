@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, Keyboard, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { useConnectionStore, useDaemonClient } from '@/core/connection'
-import { useLayout } from '@/core/layout'
+import { inspectorMode, paneShown, useLayout } from '@/core/layout'
+import { usePanesStore } from '@/core/layout/panes-store'
 import { makeStyles, radius, space, useLargeText, useTheme } from '@/core/theme'
 import { shortPath } from '@/core/utils/time'
 import { SmartComposer } from '@/features/autocomplete/SmartComposer'
@@ -20,7 +21,7 @@ import { promptErrorMessage, usePrompt } from '@/features/conversation/use-promp
 import { HandsFreeSession } from '@/features/hands-free/HandsFreeSession'
 import { handsFreeSupported } from '@/features/hands-free/native'
 import { useHandsFreeStore } from '@/features/hands-free/store'
-import { toggleInspector } from '@/features/inspector/store'
+import { toggleInspector, useInspectorStore } from '@/features/inspector/store'
 import { ResumeBanner } from '@/features/lifecycle/ResumeBanner'
 import { useLiveFollowStore } from '@/features/live-status/follow-store'
 import { useLiveStatusSettings } from '@/features/live-status/settings-store'
@@ -114,12 +115,19 @@ export default function SessionRoute() {
   const agent = session ? sessionAgent(session) : null
   // Two-column tablets reach the inspector (terminal, subagents, details) from the header.
   const { layout } = useLayout()
+  // The inspector's toggle (#653): a side sheet on two columns, a column that can be hidden on three.
+  const inspector = inspectorMode(layout)
+  const inspectorShown = paneShown(
+    inspector,
+    usePanesStore((s) => s.inspectorHidden),
+    useInspectorStore((s) => s.open),
+  )
   // The title grows with the bar and stops before its actions (mute, terminal, inspector on iPad,
   // more, #651). The bar is as wide as this screen, which is narrower than the window beside the
   // sidebar and the inspector.
   const { width: windowWidth } = useWindowDimensions()
   const [barWidth, setBarWidth] = useState<number | null>(null)
-  const titleWidth = { maxWidth: headerTitleMaxWidth(barWidth ?? windowWidth, layout === 'regular' ? 4 : 3) }
+  const titleWidth = { maxWidth: headerTitleMaxWidth(barWidth ?? windowWidth, inspector === 'none' ? 3 : 4) }
   const title = session?.title || t('common.session')
   // A focused composer would keep the keyboard over the sheet's lower rows.
   const openSheet = () => {
@@ -214,8 +222,12 @@ export default function SessionRoute() {
                   disabled={!controllable}
                   onPress={actions.terminal}
                 />
-                {layout === 'regular' ? (
-                  <IconButton icon={PanelRight} label={t('tablet.inspector')} onPress={toggleInspector} />
+                {inspector !== 'none' ? (
+                  <IconButton
+                    icon={PanelRight}
+                    label={inspectorShown ? t('tablet.hideInspector') : t('tablet.showInspector')}
+                    onPress={() => toggleInspector(inspector)}
+                  />
                 ) : null}
                 {/* More opens the same sheet as the title (#563): ⋯ on iOS, ⋮ on Android (#651). */}
                 <View>
