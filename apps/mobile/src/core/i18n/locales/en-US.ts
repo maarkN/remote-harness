@@ -1235,6 +1235,37 @@ const enUS = {
     shortcuts: 'shortcuts',
     newline: 'new line',
   },
+  /** Screen reader labels and states (#647). */
+  a11y: {
+    /** Key bar keys, read instead of their glyphs; digits read as themselves. */
+    keys: {
+      Enter: 'Return',
+      Escape: 'Escape',
+      Up: 'Up arrow',
+      Down: 'Down arrow',
+      Left: 'Left arrow',
+      Right: 'Right arrow',
+      Tab: 'Tab',
+      BTab: 'Shift-Tab',
+      'C-c': 'Control-C',
+      'C-d': 'Control-D',
+      Space: 'Space',
+      BSpace: 'Delete',
+    },
+    /** A session card's action that opens its action sheet (the long press). */
+    moreActions: 'More actions',
+    filtersOn: 'Filters, on',
+    moreOptionsRunning_one: 'More options, {{count}} subagent running',
+    moreOptionsRunning_other: 'More options, {{count}} subagents running',
+    mode: 'Permission mode: {{mode}}',
+    toolStatus: { running: 'running', ok: 'done', error: 'failed' },
+    computer: 'Computer: {{name}}, {{status}}. Switch computer',
+    hideSidebar: 'Hide sessions',
+    hideInspector: 'Hide the inspector',
+    file: 'File: {{path}}',
+    folder: 'Folder: {{path}}',
+    phase: { pending: 'pending', active: 'in progress', done: 'done', failed: 'failed' },
+  },
   shortcuts: {
     title: 'Keyboard shortcuts',
     hint: 'With a hardware keyboard. On Android, Ctrl stands for ⌘.',

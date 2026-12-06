@@ -6,7 +6,7 @@ import { Alert, Modal, Pressable, StyleSheet, TextInput, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { computerName, useConnectionStore } from '@/core/connection'
 import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
-import { Button, Card, IconButton, SheetFrame, Text } from '@/ui'
+import { Button, Card, Heading, IconButton, SheetFrame, Text } from '@/ui'
 import { clearCommandRecents } from '../autocomplete/recents-store'
 import { clearAllDrafts } from '../drafts/persistence'
 
@@ -44,7 +44,7 @@ export function ComputersCard() {
   return (
     <Card>
       <View style={layout.gap}>
-        <Text weight="bold">{t('computers.title')}</Text>
+        <Heading>{t('computers.title')}</Heading>
         {computers.map((computer) => {
           const name = computerName(computer)
           const active = computer.daemonId === activeId

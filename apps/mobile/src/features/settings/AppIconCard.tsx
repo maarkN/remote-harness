@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Image, type ImageSourcePropType, Modal, Pressable, ScrollView, StyleSheet } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { makeStyles, radius, resolveThemeName, space, useTheme, useThemeStore } from '@/core/theme'
-import { Button, Card, SheetFrame, Text } from '@/ui'
+import { Button, Card, Heading, SheetFrame, Text } from '@/ui'
 import type { AppIconPreference } from './app-icon'
 import { type AppIconRow, appIconPreviewKey, appIconRowLabel, appIconRows } from './app-icon-picker'
 import { setAppIconPreference, useAppIconStore } from './app-icon-store'
@@ -61,7 +61,7 @@ function AppIconPickerSheet({ visible, onClose }: { visible: boolean; onClose: (
         style={styles.backdrop}
         sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
       >
-        <Text weight="bold">{t('settings.appIcon.title')}</Text>
+        <Heading>{t('settings.appIcon.title')}</Heading>
         <ScrollView style={layout.list} contentContainerStyle={layout.listContent}>
           {rows.map((row) => (
             <AppIconOptionRow

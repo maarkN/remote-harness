@@ -95,6 +95,8 @@ function ScopeOption(props: { selected: boolean; title: string; detail: string; 
     <Card accent={props.selected ? colors.accent : undefined} style={styles.option}>
       <Button
         label={props.selected ? `● ${props.title}` : `○ ${props.title}`}
+        accessibilityLabel={props.title}
+        checked={props.selected}
         variant="ghost"
         onPress={props.onPress}
       />

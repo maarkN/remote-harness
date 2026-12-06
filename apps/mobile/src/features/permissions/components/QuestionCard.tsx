@@ -6,7 +6,7 @@ import { Keyboard, Pressable, ScrollView, TextInput, useWindowDimensions, View }
 import { useKeyboardHeight } from '@/core/platform/use-keyboard-height'
 import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { agentLabel } from '@/features/sessions/agent'
-import { Button, Text } from '@/ui'
+import { Button, Heading, Text } from '@/ui'
 import {
   buildAnswers,
   EMPTY_SELECTION,
@@ -59,9 +59,9 @@ export function QuestionCard({ questions, title, busy, onAnswer, onDecline }: Pr
     <View style={styles.card}>
       <View style={styles.header}>
         <MessageCircleQuestionMark size={16} color={colors.accentText} />
-        <Text weight="bold" color="accentText" style={styles.flex} numberOfLines={2}>
+        <Heading color="accentText" style={styles.flex} numberOfLines={2}>
           {title ?? t('permissions.question.title', { agent: agentLabel(null, t, { sentence: true }) })}
-        </Text>
+        </Heading>
       </View>
       <ScrollView
         ref={body}

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Modal, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { makeStyles, radius, space } from '@/core/theme'
-import { Button, Text } from '@/ui'
+import { Button, Heading, Text } from '@/ui'
 import { crashReport, dismissCrashReport, sendCrashReport } from '../capture'
 import { reportJson } from '../format'
 import { useErrorReportsStore } from '../store'
@@ -35,7 +35,7 @@ export function CrashPromptSheet() {
     >
       <View style={styles.backdrop}>
         <View style={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}>
-          <Text weight="bold">{t('errorReports.crash.title')}</Text>
+          <Heading>{t('errorReports.crash.title')}</Heading>
           <Text size="sm" color="textMuted">
             {t('errorReports.crash.body')}
           </Text>

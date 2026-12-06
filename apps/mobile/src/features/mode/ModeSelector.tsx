@@ -7,7 +7,7 @@ import { useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
 import { agentLabel } from '@/features/sessions/agent'
-import { Button, SheetFrame, Text } from '@/ui'
+import { Button, Heading, SheetFrame, Text } from '@/ui'
 import {
   CODEX_PRESETS,
   codexPermissionsLabel,
@@ -76,7 +76,8 @@ export function ModeSelector({
         disabled={disabled}
         onPress={() => setOpen(true)}
         style={[styles.pill, { borderColor: tone, opacity: disabled ? 0.4 : 1 }]}
-        accessibilityLabel={t('mode.title')}
+        accessibilityRole="button"
+        accessibilityLabel={mode ? t('a11y.mode', { mode: t(`mode.labels.${mode}`) }) : t('mode.title')}
       >
         <Text size="xs" weight="medium" style={{ color: tone }}>
           {mode ? t(`mode.labels.${mode}`) : '—'}
@@ -84,7 +85,7 @@ export function ModeSelector({
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <SheetFrame onClose={() => setOpen(false)} style={styles.backdrop} sheetStyle={styles.sheet}>
-          <Text weight="bold">{t('mode.title')}</Text>
+          <Heading>{t('mode.title')}</Heading>
           <Text size="xs" color="textMuted">
             {t('mode.hint')}
           </Text>
@@ -93,6 +94,10 @@ export function ModeSelector({
               key={m}
               disabled={busy}
               onPress={() => choose(m)}
+              accessibilityRole="radio"
+              accessibilityLabel={t(`mode.labels.${m}`)}
+              accessibilityHint={t(`mode.hints.${m}`)}
+              accessibilityState={{ checked: m === mode, disabled: busy }}
               style={[styles.option, m === mode && styles.selected]}
             >
               <Text weight="medium" color={m === 'auto' ? 'danger' : 'text'}>
@@ -181,7 +186,7 @@ export function CodexPermissionsChip({
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <SheetFrame onClose={() => setOpen(false)} style={styles.backdrop} sheetStyle={styles.sheet}>
-          <Text weight="bold">{t('mode.codex.title')}</Text>
+          <Heading>{t('mode.codex.title')}</Heading>
           <Text size="xs" color="textMuted">
             {t('mode.codex.hint')}
           </Text>
@@ -193,6 +198,10 @@ export function CodexPermissionsChip({
               key={preset}
               disabled={busy}
               onPress={() => void apply(preset)}
+              accessibilityRole="radio"
+              accessibilityLabel={t(`mode.codex.labels.${codexPresetKey(preset)}`)}
+              accessibilityHint={t(`mode.codex.hints.${codexPresetKey(preset)}`)}
+              accessibilityState={{ checked: preset === current, disabled: busy }}
               style={[styles.option, preset === current && styles.selected]}
             >
               <Text weight="medium">

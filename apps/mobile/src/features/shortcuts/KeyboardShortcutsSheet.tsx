@@ -4,7 +4,7 @@ import { Modal, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { keys, useKeyCommand } from '@/core/keyboard/key-commands'
 import { makeStyles, radius, space } from '@/core/theme'
-import { Button, SheetFrame, Text } from '@/ui'
+import { Button, Heading, SheetFrame, Text } from '@/ui'
 import { shortcutSheet } from './logic'
 import { setShortcutsSheetOpen, useShortcutsStore } from './store'
 
@@ -26,7 +26,7 @@ export function KeyboardShortcutsSheet() {
         style={styles.backdrop}
         sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
       >
-        <Text weight="bold">{t('shortcuts.title')}</Text>
+        <Heading>{t('shortcuts.title')}</Heading>
         <Text size="xs" color="textMuted">
           {t('shortcuts.hint')}
         </Text>

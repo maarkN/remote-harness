@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Switch, View } from 'react-native'
 import { makeStyles, space, useTheme } from '@/core/theme'
 import { setOpenAfterCreate, useOpenAfterCreateSettings } from '@/features/lifecycle/open-after-create-store'
-import { Card, Text } from '@/ui'
+import { Card, Heading, Text } from '@/ui'
 
 /** Settings → New session: the "Open the session after creating it" toggle, on by default. */
 export function NewSessionCard() {
@@ -12,7 +12,7 @@ export function NewSessionCard() {
   const enabled = useOpenAfterCreateSettings((s) => s.enabled)
   return (
     <Card>
-      <Text weight="bold">{t('settings.newSessionCard')}</Text>
+      <Heading>{t('settings.newSessionCard')}</Heading>
       <View style={styles.row}>
         <View style={styles.flex}>
           <Text size="sm">{t('settings.openAfterCreate')}</Text>

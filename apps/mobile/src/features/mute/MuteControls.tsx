@@ -5,7 +5,7 @@ import { selectProfiles, useConnectionStore, useDaemonClient } from '@/core/conn
 import { errorMessage } from '@/core/connection/error-message'
 import type { TFunction } from '@/core/i18n/create'
 import { readableTextColor, space, useTheme } from '@/core/theme'
-import { Card, IconButton, Text } from '@/ui'
+import { Card, Heading, IconButton, Text } from '@/ui'
 import { setMuted, useMuteStore } from './store'
 
 function toggle(
@@ -31,7 +31,7 @@ export function ProfileMuteCard() {
   return (
     <Card>
       <View style={styles.gap}>
-        <Text weight="bold">{t('mute.notifications')}</Text>
+        <Heading>{t('mute.notifications')}</Heading>
         {profiles.map((p) => {
           const muted = mutedProfiles.includes(p.id)
           return (
@@ -42,6 +42,7 @@ export function ProfileMuteCard() {
               <Switch
                 value={!muted}
                 onValueChange={(on) => toggle(client, 'profile', p.id, !on, t)}
+                accessibilityLabel={p.name}
                 trackColor={{ true: colors.accent, false: colors.borderStrong }}
               />
             </View>

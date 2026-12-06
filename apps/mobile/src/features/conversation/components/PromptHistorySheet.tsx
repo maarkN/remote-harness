@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { FlatList, Modal, Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { makeStyles, radius, space } from '@/core/theme'
-import { Button, SheetFrame, Text } from '@/ui'
+import { Button, Heading, SheetFrame, Text } from '@/ui'
 import { type PromptHistoryItem, promptHistory } from '../prompt-history'
 import type { StreamState } from '../store'
 
@@ -37,7 +37,7 @@ export function PromptHistorySheet({
         style={styles.backdrop}
         sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
       >
-        <Text weight="bold">{t('promptHistory.title')}</Text>
+        <Heading>{t('promptHistory.title')}</Heading>
         <Text size="xs" color="textMuted">
           {t('promptHistory.hint')}
         </Text>

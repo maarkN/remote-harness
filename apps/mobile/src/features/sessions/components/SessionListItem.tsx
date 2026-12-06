@@ -13,8 +13,8 @@ import {
 } from 'lucide-react-native'
 import { memo, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type SessionAction, swipeSides } from '../actions'
-import { SessionRow } from './SessionRow'
+import { rowAccessibilityActions, type SessionAction, swipeSides } from '../actions'
+import { type RowAction, SessionRow } from './SessionRow'
 import { closeOpenRow, type SwipeAction, SwipeableRow, type SwipeTone } from './SwipeableRow'
 
 export type SwipeKey = SessionAction | 'more'
@@ -72,7 +72,7 @@ export const SessionListItem = memo(function SessionListItem({
   onSubagents,
 }: Props) {
   const { t } = useTranslation()
-  const { start, end } = useMemo(() => {
+  const { start, end, actions } = useMemo(() => {
     const sides = swipeSides(session, { muted, pinned })
     const action = (key: SwipeKey): SwipeAction => ({
       key,
@@ -80,8 +80,19 @@ export const SessionListItem = memo(function SessionListItem({
       ...SWIPE_LOOK[key],
       onPress: () => onAction(session, key),
     })
-    return { start: sides.start.map(action), end: sides.end.map(action) }
-  }, [session, muted, pinned, t, onAction])
+    // The same actions for screen readers (#647): swiping and the long press have no other way in.
+    const actions = rowAccessibilityActions(sides, session.subagents.length > 0).map(
+      (key): RowAction =>
+        key === 'subagents'
+          ? { name: key, label: t('subagents.title'), run: () => onSubagents(session) }
+          : {
+              name: key,
+              label: key === 'more' ? t('a11y.moreActions') : t(`sessionActions.short.${key}` as const),
+              run: () => onAction(session, key),
+            },
+    )
+    return { start: sides.start.map(action), end: sides.end.map(action), actions }
+  }, [session, muted, pinned, t, onAction, onSubagents])
   const longPress = useMemo(
     () => () => {
       closeOpenRow()
@@ -104,6 +115,7 @@ export const SessionListItem = memo(function SessionListItem({
         keyboardFocused={keyboardFocused}
         onLongPress={longPress}
         onSubagents={subagentsPress}
+        actions={actions}
       />
     </SwipeableRow>
   )

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Alert, Pressable, ScrollView, View } from 'react-native'
 import { makeStyles, radius, space } from '@/core/theme'
 import { Text } from '@/ui'
+import { keyAccessibilityName } from '../key-names'
 
 /** `confirm` asks before sending (texts in the catalogs). */
 export type KeySpec = { key: Key; label: string; confirm?: 'ctrlC' }
@@ -53,6 +54,9 @@ export function KeyBar({
       key={spec.key}
       disabled={disabled}
       onPress={() => press(spec)}
+      accessibilityRole="button"
+      accessibilityLabel={keyAccessibilityName(spec.key, t)}
+      accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => [
         styles.key,
         spec.key === 'Escape' && styles.esc,

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Pressable, View } from 'react-native'
 import { makeStyles, space, useTheme } from '@/core/theme'
 import { useTemplatesStore } from '@/features/templates/store'
-import { Card, Text } from '@/ui'
+import { Card, Heading, Text } from '@/ui'
 
 /** Settings → Prompt templates: opens the templates screen; the count is shown once there are some. */
 export function TemplatesCard() {
@@ -20,7 +20,7 @@ export function TemplatesCard() {
         style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       >
         <View style={styles.flex}>
-          <Text weight="bold">{t('settings.templates')}</Text>
+          <Heading>{t('settings.templates')}</Heading>
           <Text size="xs" color="textMuted">
             {t('settings.templatesHint')}
           </Text>

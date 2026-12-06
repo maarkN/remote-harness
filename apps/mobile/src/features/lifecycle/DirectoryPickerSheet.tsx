@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { ActivityIndicator, FlatList, Modal, Pressable, Switch, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
-import { Button, SheetFrame, Text } from '@/ui'
+import { Button, Heading, SheetFrame, Text } from '@/ui'
 import { tildify } from './directory-input'
 import { useDirectories } from './use-directories'
 
@@ -64,7 +64,7 @@ export function DirectoryPickerSheet({
         style={styles.backdrop}
         sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
       >
-        <Text weight="bold">{t('newSession.picker.title')}</Text>
+        <Heading>{t('newSession.picker.title')}</Heading>
         <Text size="sm" color="textMuted" numberOfLines={1} ellipsizeMode="head">
           {title}
         </Text>

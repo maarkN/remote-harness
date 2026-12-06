@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ScrollView, TextInput, View } from 'react-native'
 import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
-import { Button, Text } from '@/ui'
+import { Button, Heading, Text } from '@/ui'
 import { Markdown } from '../../conversation/components/Markdown'
 
 type Props = {
@@ -27,9 +27,9 @@ export function PlanCard({ plan, busy, onAnswer }: Props) {
     <View style={styles.card}>
       <View style={styles.header}>
         <ClipboardList size={16} color={colors.accentText} />
-        <Text weight="bold" color="accentText" style={styles.flex}>
+        <Heading color="accentText" style={styles.flex}>
           {t('permissions.plan.title')}
-        </Text>
+        </Heading>
       </View>
       <ScrollView style={styles.plan} nestedScrollEnabled>
         {plan ? (

@@ -43,7 +43,7 @@ import { ModelPickerSheet } from '@/features/providers/ModelPickerSheet'
 import { ProfileProviderChip } from '@/features/providers/ProfileProviderChip'
 import { useSessionsStore } from '@/features/sessions/store'
 import { TemplatesSheet } from '@/features/templates/TemplatesSheet'
-import { AgentBadge, Button, Card, Chip, Screen, Text } from '@/ui'
+import { AgentBadge, Button, Card, Chip, decorative, Screen, Text } from '@/ui'
 import { DirectoryPickerSheet } from './DirectoryPickerSheet'
 import {
   completeDirectory,
@@ -289,7 +289,7 @@ export function NewSessionScreen() {
                   <Pressable
                     key={p.id}
                     accessibilityRole="radio"
-                    accessibilityState={{ selected }}
+                    accessibilityState={{ checked: selected }}
                     onPress={() => {
                       if (p.id !== profileId) setModel(null)
                       setProfileId(p.id)
@@ -319,7 +319,9 @@ export function NewSessionScreen() {
                         {profileDetail(p)}
                       </Text>
                     </View>
-                    <Text color={selected ? 'accentText' : 'textMuted'}>{selected ? '●' : '○'}</Text>
+                    <Text color={selected ? 'accentText' : 'textMuted'} {...decorative}>
+                      {selected ? '●' : '○'}
+                    </Text>
                   </Pressable>
                 )
               })}

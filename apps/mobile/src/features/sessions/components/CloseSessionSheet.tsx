@@ -253,7 +253,7 @@ export function CloseSessionSheet({
         ) : null}
         {warn && !failed ? (
           <View style={styles.warn}>
-            <Text size="xs" color="warning">
+            <Text size="xs" color="warning" accessibilityLabel={`${warn}. ${t('closeSession.warnTail')}`}>
               ⚠{' '}
               <Text size="xs" weight="bold" color="warning">
                 {warn}

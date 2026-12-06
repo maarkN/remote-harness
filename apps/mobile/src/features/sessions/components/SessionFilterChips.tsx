@@ -59,7 +59,12 @@ export function SessionFilterChips({
         onPress={() => onToggleState('ended')}
       />
       <View style={styles.divider} />
-      <Chip ghost label={`${t(`sessions.sort.${sort}`)} ▾`} onPress={onChangeSort} />
+      <Chip
+        ghost
+        label={`${t(`sessions.sort.${sort}`)} ▾`}
+        accessibilityLabel={`${t('sessions.sort.label')}: ${t(`sessions.sort.${sort}`)}`}
+        onPress={onChangeSort}
+      />
       <Chip
         ghost
         label={`${t(`sessions.density.${density}`)} ▾`}

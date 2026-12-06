@@ -27,6 +27,10 @@ export type ButtonProps = {
   disabled?: boolean
   compact?: boolean
   flex?: boolean
+  /** Makes it a radio button with this checked state: one choice among options (#647). */
+  checked?: boolean
+  /** Read instead of `label`, e.g. when the label carries a glyph. */
+  accessibilityLabel?: string
 }
 
 export function Button({
@@ -38,14 +42,17 @@ export function Button({
   disabled,
   compact,
   flex,
+  checked,
+  accessibilityLabel,
 }: ButtonProps) {
   const { colors } = useTheme()
   const v = VARIANTS[variant]
   const inactive = disabled || loading
   return (
     <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityRole={checked === undefined ? 'button' : 'radio'}
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityState={checked === undefined ? undefined : { checked }}
       disabled={inactive}
       onPress={() => {
         void Haptics.selectionAsync()

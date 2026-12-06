@@ -83,6 +83,8 @@ export function SuggestionList({
             <Pressable
               key={item.path}
               onPress={() => onPickFile(item)}
+              accessibilityRole="button"
+              accessibilityLabel={t(item.kind === 'dir' ? 'a11y.folder' : 'a11y.file', { path: item.path })}
               onLayout={(e) => fileRowY.current.set(item.path, e.nativeEvent.layout.y)}
               style={({ pressed }) => [
                 styles.row,

@@ -1,4 +1,5 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
@@ -47,6 +48,7 @@ export function OverlaySidebar({
   onClose: () => void
   children: ReactNode
 }) {
+  const { t } = useTranslation()
   const { colors } = useTheme()
   const insets = useSafeAreaInsets()
   const progress = useSharedValue(open ? 1 : 0)
@@ -111,6 +113,7 @@ export function OverlaySidebar({
             <Animated.View style={[styles.fill, backdropStyle]}>
               <Pressable
                 accessibilityRole="button"
+                accessibilityLabel={t('a11y.hideSidebar')}
                 onPress={onClose}
                 style={[styles.fill, { backgroundColor: colors.backdrop }]}
               />

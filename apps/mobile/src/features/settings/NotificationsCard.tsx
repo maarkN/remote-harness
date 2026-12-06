@@ -18,7 +18,7 @@ import { setPushEnabled, usePushSettings } from '@/features/push/push-settings-s
 import { usePushState } from '@/features/push/push-state'
 import { canTestPush, pushIssue } from '@/features/push/summary'
 import { useSessionsStore } from '@/features/sessions/store'
-import { Badge, Button, Card, SheetFrame, Text } from '@/ui'
+import { Badge, Button, Card, Heading, SheetFrame, Text } from '@/ui'
 import { mutedSummary } from './summary'
 
 /**
@@ -39,7 +39,7 @@ export function NotificationsCard() {
   return (
     <Card>
       <View style={layout.gap}>
-        <Text weight="bold">{t('settings.notifications')}</Text>
+        <Heading>{t('settings.notifications')}</Heading>
         <ToggleRow
           title={t('settings.push')}
           hint={t('settings.pushHint')}

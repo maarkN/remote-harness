@@ -17,7 +17,7 @@ import { useTranslation } from 'react-i18next'
 import { Modal, Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
-import { AgentBadge, Button, ProfileTag, SheetFrame, Text } from '@/ui'
+import { AgentBadge, Button, Heading, ProfileTag, SheetFrame, Text } from '@/ui'
 import type { SessionAction, SessionActionItem } from '../actions'
 import { sessionAgent } from '../agent'
 
@@ -63,9 +63,9 @@ export function SessionActionsSheet({
       >
         <View style={styles.header}>
           {agent ? <AgentBadge agent={agent} /> : null}
-          <Text weight="bold" numberOfLines={1} style={styles.title}>
+          <Heading numberOfLines={1} style={styles.title}>
             {session?.title || t('common.session')}
-          </Text>
+          </Heading>
           {profile ? <ProfileTag profile={profile} /> : null}
         </View>
         {items.map((item) => {

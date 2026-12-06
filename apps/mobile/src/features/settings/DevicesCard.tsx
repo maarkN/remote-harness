@@ -19,7 +19,7 @@ import { errorMessage } from '@/core/connection/error-message'
 import { keyboardBehavior } from '@/core/platform/platform'
 import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { relativeTime } from '@/core/utils/time'
-import { Badge, Button, Card, SheetFrame, Text } from '@/ui'
+import { Badge, Button, Card, Heading, SheetFrame, Text } from '@/ui'
 import { cleanDeviceName } from '../pairing/device-name'
 import { QrCode } from './QrCode'
 
@@ -88,7 +88,7 @@ export function DevicesCard() {
   return (
     <Card>
       <View style={layout.gap}>
-        <Text weight="bold">{t('devices.title')}</Text>
+        <Heading>{t('devices.title')}</Heading>
         {devices === null && status === 'open' ? <Text color="textMuted">{t('devices.loading')}</Text> : null}
         {status !== 'open' ? <Text color="textMuted">{t('devices.offline')}</Text> : null}
         {(devices ?? []).map((device) => {
@@ -253,7 +253,7 @@ function AddDeviceSheet(props: { code: Code | null; onClose: () => void; onPaire
         {progress?.state === 'presented' ? (
           <Card accent={colors.accent}>
             <View style={layout.confirm}>
-              <Text weight="bold">{t('devices.confirmTitle')}</Text>
+              <Heading>{t('devices.confirmTitle')}</Heading>
               <Text size="sm" color="textMuted">
                 {t('devices.confirmBody')}
               </Text>

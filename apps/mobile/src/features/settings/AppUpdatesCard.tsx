@@ -13,7 +13,7 @@ import {
   updatesEnabled,
   useUpdatesStore,
 } from '@/core/updates'
-import { Button, Card, Text } from '@/ui'
+import { Button, Card, Heading, Text } from '@/ui'
 
 const DOCS_URL = 'https://remoteharness.app/docs'
 
@@ -70,7 +70,7 @@ export function AppUpdatesCard() {
   return (
     <Card>
       <View style={styles.gap}>
-        <Text weight="bold">{t('updates.title')}</Text>
+        <Heading>{t('updates.title')}</Heading>
         <Row label={t('updates.version')} value={Constants.expoConfig?.version ?? '—'} />
         <Row label={t('updates.runtime')} value={running.runtimeVersion?.slice(0, 12) ?? '—'} />
         {updatesEnabled ? (

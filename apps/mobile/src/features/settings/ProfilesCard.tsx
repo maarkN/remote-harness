@@ -17,7 +17,7 @@ import { setMuted, useMuteStore } from '@/features/mute/store'
 import { creditsLeft, formatCredits, providerName } from '@/features/providers/logic'
 import { ProfileProviderChip } from '@/features/providers/ProfileProviderChip'
 import { useProviderStatus } from '@/features/providers/use-provider'
-import { AgentBadge, Button, Card, SheetFrame, Text } from '@/ui'
+import { AgentBadge, Button, Card, Heading, SheetFrame, Text } from '@/ui'
 
 /** Settings → Profiles: badge · name · `Claude Code · ~/.claude · alias personal`; tap for details. */
 export function ProfilesCard() {
@@ -30,7 +30,7 @@ export function ProfilesCard() {
   return (
     <Card>
       <View style={layout.gap}>
-        <Text weight="bold">{t('settings.profiles')}</Text>
+        <Heading>{t('settings.profiles')}</Heading>
         {profiles.map((p) => (
           <Pressable
             key={p.id}
