@@ -1,6 +1,8 @@
 import Constants from 'expo-constants'
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Linking, StyleSheet, View } from 'react-native'
+import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native'
+import { showStatus } from '@/core/feedback/status-store'
 import { space } from '@/core/theme'
 import {
   checkForUpdate,
@@ -14,6 +16,8 @@ import {
   useUpdatesStore,
 } from '@/core/updates'
 import { Button, Card, Heading, Text } from '@/ui'
+import { setDeveloperMode, useDeveloperDetails, useDeveloperMode } from './developer-store'
+import { countTap, type TapCount } from './developer-unlock'
 
 const DOCS_URL = 'https://remoteharness.app/docs'
 
@@ -30,12 +34,26 @@ function Row({ label, value }: { label: string; value: string }) {
   )
 }
 
-/** App version and over-the-air updates: what is running and a manual check. */
+/**
+ * App version and over-the-air updates: what is running and a manual check. The runtime, the update
+ * and the channel chooser are developer details (#660): shown in developer mode (seven taps on the
+ * version), in development builds and while the app follows the development channel.
+ */
 export function AppUpdatesCard() {
   const { t, i18n } = useTranslation()
   const status = useUpdatesStore((s) => s.status)
   const channel = useUpdatesStore((s) => s.channel)
   const running = runningUpdate()
+  const details = useDeveloperDetails()
+  const taps = useRef<TapCount | null>(null)
+  const tapVersion = () => {
+    const { next, toggled } = countTap(taps.current, Date.now())
+    taps.current = next
+    if (!toggled) return
+    const on = !useDeveloperMode.getState().enabled
+    void setDeveloperMode(on)
+    showStatus({ message: t(on ? 'updates.developerOn' : 'updates.developerOff') })
+  }
 
   const chooseChannel = (next: UpdateChannel) => {
     if (next === channel) return
@@ -71,44 +89,52 @@ export function AppUpdatesCard() {
     <Card>
       <View style={styles.gap}>
         <Heading>{t('updates.title')}</Heading>
-        <Row label={t('updates.version')} value={Constants.expoConfig?.version ?? '—'} />
-        <Row label={t('updates.runtime')} value={running.runtimeVersion?.slice(0, 12) ?? '—'} />
+        <Pressable onPress={tapVersion}>
+          <Row label={t('updates.version')} value={Constants.expoConfig?.version ?? '—'} />
+        </Pressable>
+        {details ? (
+          <Row label={t('updates.runtime')} value={running.runtimeVersion?.slice(0, 12) ?? '—'} />
+        ) : null}
         {updatesEnabled ? (
           <>
-            <Row
-              label={t('updates.update')}
-              value={
-                running.updateId && running.createdAt
-                  ? [
-                      shortUpdateId(running.updateId),
-                      running.createdAt.toLocaleDateString(i18n.language),
-                      running.channel
-                        ? t(
-                            `updates.channels.${running.channel === 'development' ? 'development' : 'production'}`,
-                          )
-                        : null,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')
-                  : t('updates.builtIn')
-              }
-            />
-            <View style={styles.row}>
-              <Text size="sm" color="textMuted">
-                {t('updates.channel')}
-              </Text>
-              <View style={styles.chips}>
-                {UPDATE_CHANNELS.map((c) => (
-                  <Button
-                    key={c}
-                    label={t(`updates.channels.${c}`)}
-                    compact
-                    variant={channel === c ? 'primary' : 'secondary'}
-                    onPress={() => chooseChannel(c)}
-                  />
-                ))}
-              </View>
-            </View>
+            {details ? (
+              <>
+                <Row
+                  label={t('updates.update')}
+                  value={
+                    running.updateId && running.createdAt
+                      ? [
+                          shortUpdateId(running.updateId),
+                          running.createdAt.toLocaleDateString(i18n.language),
+                          running.channel
+                            ? t(
+                                `updates.channels.${running.channel === 'development' ? 'development' : 'production'}`,
+                              )
+                            : null,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')
+                      : t('updates.builtIn')
+                  }
+                />
+                <View style={styles.row}>
+                  <Text size="sm" color="textMuted">
+                    {t('updates.channel')}
+                  </Text>
+                  <View style={styles.chips}>
+                    {UPDATE_CHANNELS.map((c) => (
+                      <Button
+                        key={c}
+                        label={t(`updates.channels.${c}`)}
+                        compact
+                        variant={channel === c ? 'primary' : 'secondary'}
+                        onPress={() => chooseChannel(c)}
+                      />
+                    ))}
+                  </View>
+                </View>
+              </>
+            ) : null}
             {message ? (
               <Text size="sm" color={status === 'error' ? 'warning' : 'textMuted'}>
                 {message}

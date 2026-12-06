@@ -15,6 +15,7 @@ import { AppIconCard } from './AppIconCard'
 import { AppUpdatesCard } from './AppUpdatesCard'
 import { ComputersCard } from './ComputersCard'
 import { DevicesCard } from './DevicesCard'
+import { useDeveloperDetails } from './developer-store'
 import { KeyboardCard } from './KeyboardCard'
 import { MachineCard } from './MachineCard'
 import { NewSessionCard } from './NewSessionCard'
@@ -104,15 +105,20 @@ export function VoiceSettings() {
   )
 }
 
-/** Settings → App: updates and channel, language, error reports and performance (the last two not in the demo). */
+/**
+ * Settings → App: updates, language, error reports and, as a developer detail (#660), the performance
+ * numbers (the last two not in the demo).
+ */
 export function AppSettings() {
   const demo = useConnectionStore((s) => s.demo)
+  // The performance numbers are a developer detail (#660).
+  const developer = useDeveloperDetails()
   return (
     <SettingsSectionScreen>
       <AppUpdatesCard />
       <LanguageCard />
       {demo ? null : <ErrorReportsCard />}
-      {demo ? null : <PerformanceNumbersCard />}
+      {demo || !developer ? null : <PerformanceNumbersCard />}
     </SettingsSectionScreen>
   )
 }

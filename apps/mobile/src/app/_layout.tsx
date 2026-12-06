@@ -41,6 +41,7 @@ import { restoreSessionDensity } from '@/features/sessions/density-store'
 import { restoreSessionPrefs } from '@/features/sessions/prefs-store'
 import { restoreSessionSort } from '@/features/sessions/sort-store'
 import { restoreAppIconPreference, useApplyAppIcon } from '@/features/settings/app-icon-store'
+import { restoreDeveloperMode } from '@/features/settings/developer-store'
 import { restoreMachineAlias, useMachineNameSync } from '@/features/settings/machine-store'
 import { useRevokedNotice } from '@/features/settings/use-revoked-notice'
 import { restoreTemplates } from '@/features/templates/store'
@@ -90,6 +91,7 @@ export default function RootLayout() {
     void restoreLanguagePreference()
     void restorePerformanceSetting()
     void restoreShakeSetting()
+    void restoreDeveloperMode()
     void restoreThemePreference()
     void restoreAppIconPreference()
     void restoreSessionSort()
