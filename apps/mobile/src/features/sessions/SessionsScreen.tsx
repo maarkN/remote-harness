@@ -638,7 +638,7 @@ export function SessionsScreen({
 const useStyles = makeStyles((theme) => ({
   // A horizontal ScrollView grows to fill a column parent; keep it at the height of the chips.
   filterBar: { flexGrow: 0 },
-  filters: { gap: space.xs, paddingHorizontal: space.lg, paddingBottom: space.sm, alignItems: 'center' },
+  filters: { gap: space.sm, paddingHorizontal: space.lg, paddingBottom: space.sm, alignItems: 'center' },
   // Clips the two layers below to the animated height; on regular width this gets no special style.
   headerContainer: { overflow: 'hidden' },
   // Stacked on top of each other so the crossfade doesn't shift layout; unused on regular width.

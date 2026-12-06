@@ -67,5 +67,5 @@ const useStyles = makeStyles((theme) => ({
     borderColor: theme.colors.border,
   },
   title: { paddingBottom: space.xxs },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.xs },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
 }))

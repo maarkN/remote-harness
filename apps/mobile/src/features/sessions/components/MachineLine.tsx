@@ -42,7 +42,7 @@ export function MachineLine({
           accessibilityRole="button"
           accessibilityLabel={t('a11y.computer', { name: machine, status: t(`connection.status.${status}`) })}
           onPress={() => setSwitching(true)}
-          hitSlop={6}
+          hitSlop={LINE_SLOP}
           style={({ pressed }) => [styles.machine, pressed ? { opacity: 0.6 } : null]}
         >
           {/* Filled only when connected, a ring otherwise: the state is not told by color alone (#647). */}
@@ -115,13 +115,18 @@ function CountPart({ label, onPress, active }: { label: string; onPress?: () => 
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: active }}
-      hitSlop={6}
-      style={({ pressed }) => (pressed ? { opacity: 0.6 } : null)}
+      hitSlop={LINE_SLOP}
+      style={({ pressed }) => [styles.count, pressed ? { opacity: 0.6 } : null]}
     >
       {text}
     </Pressable>
   )
 }
+
+/** HIG minimum touch size on iOS and iPadOS. */
+const TOUCH_MIN = 28
+/** Sideways only (rows are already 28 pt tall), and less than half the 12 pt between controls. */
+const LINE_SLOP = { left: 4, right: 4 }
 
 /** The switcher never gets narrower than its dot, a few letters of the name and the chevron. */
 const SWITCHER_MIN_WIDTH = 96
@@ -133,12 +138,15 @@ const styles = StyleSheet.create({
     paddingTop: space.xs,
     paddingBottom: space.sm,
   },
-  // Wraps: counts that do not fit move to the next line instead of squeezing the switcher.
-  line: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.sm },
+  // Wraps: counts that do not fit move to the next line instead of squeezing the switcher. The
+  // switcher and the counts are 28 pt tall and 12 pt apart, their slop never overlapping (#648).
+  line: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.md },
+  count: { minHeight: TOUCH_MIN, justifyContent: 'center' },
   dot: { width: 8, height: 8, borderRadius: 4 },
   ring: { borderWidth: 1.5 },
   active: { textDecorationLine: 'underline' },
   machine: {
+    minHeight: TOUCH_MIN,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.xs,

@@ -54,7 +54,7 @@ export function HandoverCard({ request, onOpenTerminal }: Props) {
       </Text>
       {onOpenTerminal ? (
         <View style={styles.actions}>
-          <Button label={t('permissions.handover.openTerminal')} compact flex onPress={onOpenTerminal} />
+          <Button label={t('permissions.handover.openTerminal')} compact tall flex onPress={onOpenTerminal} />
         </View>
       ) : null}
     </View>
@@ -79,5 +79,5 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: radius.sm,
     padding: space.sm,
   },
-  actions: { flexDirection: 'row', gap: space.sm, marginTop: space.sm },
+  actions: { flexDirection: 'row', gap: space.md, marginTop: space.sm },
 }))

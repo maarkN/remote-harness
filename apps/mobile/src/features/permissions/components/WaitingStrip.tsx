@@ -233,6 +233,7 @@ function Deck({ strip }: { strip: StripModel }) {
                     label={t('permissions.deny')}
                     variant="danger"
                     compact
+                    tall
                     flex={!stacked}
                     disabled={busy !== null}
                     onPress={() => void respond(request.requestId, 'deny')}
@@ -241,6 +242,7 @@ function Deck({ strip }: { strip: StripModel }) {
                     <Button
                       label={t('permissions.always')}
                       compact
+                      tall
                       flex={!stacked}
                       disabled={busy !== null}
                       onPress={() => setAlways(request)}
@@ -250,6 +252,7 @@ function Deck({ strip }: { strip: StripModel }) {
                     label={t('permissions.allow')}
                     variant="success"
                     compact
+                    tall
                     flex={!stacked}
                     loading={busy === request.requestId}
                     onPress={() => void respond(request.requestId, 'allow')}
@@ -259,6 +262,7 @@ function Deck({ strip }: { strip: StripModel }) {
                 <Button
                   label={t('permissions.strip.open')}
                   compact
+                  tall
                   flex={!stacked}
                   onPress={() => openSession(sessionId)}
                 />
@@ -336,8 +340,8 @@ const useStyles = makeStyles((theme) => ({
   rowStacked: { gap: space.xs, alignItems: 'flex-start' },
   stretch: { alignSelf: 'stretch' },
   title: { flex: 1 },
-  actions: { flexDirection: 'row', gap: space.sm },
-  stacked: { gap: space.sm },
+  actions: { flexDirection: 'row', gap: space.md },
+  stacked: { gap: space.md },
   edge: {
     height: 5,
     borderWidth: 1,

@@ -60,6 +60,7 @@ export function PermissionCard({ request, busy, onAllow, onAlways, onDeny }: Pro
           label={t('permissions.deny')}
           variant="danger"
           compact
+          tall
           flex={!stacked}
           disabled={busy}
           onPress={onDeny}
@@ -68,6 +69,7 @@ export function PermissionCard({ request, busy, onAllow, onAlways, onDeny }: Pro
           <Button
             label={t('permissions.always')}
             compact
+            tall
             flex={!stacked}
             disabled={busy}
             onPress={onAlways}
@@ -77,6 +79,7 @@ export function PermissionCard({ request, busy, onAllow, onAlways, onDeny }: Pro
           label={t('permissions.allow')}
           variant="success"
           compact
+          tall
           flex={!stacked}
           loading={busy}
           onPress={onAllow}
@@ -104,6 +107,6 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: radius.sm,
     padding: space.sm,
   },
-  actions: { flexDirection: 'row', gap: space.sm, marginTop: space.sm },
-  stacked: { gap: space.sm, marginTop: space.sm },
+  actions: { flexDirection: 'row', gap: space.md, marginTop: space.sm },
+  stacked: { gap: space.md, marginTop: space.sm },
 }))

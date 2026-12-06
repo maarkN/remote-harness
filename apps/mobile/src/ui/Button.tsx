@@ -26,6 +26,8 @@ export type ButtonProps = {
   loading?: boolean
   disabled?: boolean
   compact?: boolean
+  /** With `compact`: keeps the compact label and padding at the full 44 pt height (decisions, #648). */
+  tall?: boolean
   flex?: boolean
   /** Makes it a radio button with this checked state: one choice among options (#647). */
   checked?: boolean
@@ -41,6 +43,7 @@ export function Button({
   loading,
   disabled,
   compact,
+  tall,
   flex,
   checked,
   accessibilityLabel,
@@ -61,6 +64,7 @@ export function Button({
       style={({ pressed }) => [
         styles.base,
         compact && styles.compact,
+        tall && styles.tall,
         flex && styles.flex,
         {
           backgroundColor: paint(colors, v.bg),
@@ -93,6 +97,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   compact: { minHeight: 34, paddingHorizontal: space.md },
+  tall: { minHeight: 44 },
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   // A long label (large text, #645) wraps inside the button instead of overflowing it.

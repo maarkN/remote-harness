@@ -75,6 +75,7 @@ export function ModeSelector({
       <Pressable
         disabled={disabled}
         onPress={() => setOpen(true)}
+        hitSlop={PILL_SLOP}
         style={[styles.pill, { borderColor: tone, opacity: disabled ? 0.4 : 1 }]}
         accessibilityRole="button"
         accessibilityLabel={mode ? t('a11y.mode', { mode: t(`mode.labels.${mode}`) }) : t('mode.title')}
@@ -173,6 +174,7 @@ export function CodexPermissionsChip({
       <Pressable
         disabled={disabled}
         onPress={() => setOpen(true)}
+        hitSlop={PILL_SLOP}
         accessibilityRole="button"
         accessibilityLabel={t('mode.codex.a11y', { profile: label, policy: policyText })}
         style={[
@@ -228,8 +230,19 @@ export function CodexPermissionsChip({
   )
 }
 
+/** Extra touch area around the mode pill. */
+const PILL_SLOP = 8
+
 const useStyles = makeStyles((theme) => ({
-  pill: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 3 },
+  // At least 28 pt tall, and the slop takes touches 8 pt around it (#648).
+  pill: {
+    minHeight: 28,
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.sm,
+    paddingVertical: 3,
+  },
   backdrop: { flex: 1, backgroundColor: theme.colors.backdrop, justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: theme.colors.surface,
