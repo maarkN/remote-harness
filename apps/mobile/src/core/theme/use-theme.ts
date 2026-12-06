@@ -2,6 +2,14 @@ import { StyleSheet } from 'react-native'
 import type { Theme } from './palettes'
 import { selectTheme, useThemeStore } from './store'
 
+/**
+ * Large text mode (system text size ≥ 135 %): layouts make room for text instead of cutting it
+ * (#645). Components re-render only when the mode flips.
+ */
+export function useLargeText(): boolean {
+  return useThemeStore((s) => s.largeText)
+}
+
 /** The current theme; components re-render only when it changes. */
 export function useTheme(): Theme {
   return useThemeStore(selectTheme)

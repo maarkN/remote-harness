@@ -104,7 +104,7 @@ function TriggerButton({
       onPress={onPress}
       style={({ pressed }) => [styles.trigger, pressed && styles.pressed, disabled && styles.disabled]}
     >
-      <Text color="textMuted" weight="medium">
+      <Text color="textMuted" weight="medium" chrome>
         {children}
       </Text>
     </Pressable>
@@ -112,9 +112,11 @@ function TriggerButton({
 }
 
 const useStyles = makeStyles((theme) => ({
-  // Fixed height: expanding the keys must not move the conversation.
+  // Same height with the keys collapsed and expanded, so expanding them doesn't move the
+  // conversation: the labels are capped at 150 % (#645), where both the keys and the triggers still
+  // fit 40 pt; a minimum, not a fixed height, so nothing is ever clipped.
   bar: {
-    height: 40,
+    minHeight: 40,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: space.xs,
@@ -136,7 +138,7 @@ const useStyles = makeStyles((theme) => ({
   triggers: { flexDirection: 'row', gap: space.xs, paddingHorizontal: space.xs },
   trigger: {
     minWidth: 36,
-    height: 30,
+    minHeight: 32,
     paddingHorizontal: space.sm,
     alignItems: 'center',
     justifyContent: 'center',

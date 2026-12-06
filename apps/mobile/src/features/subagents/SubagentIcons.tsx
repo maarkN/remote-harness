@@ -53,7 +53,7 @@ export const SubagentIcons = memo(function SubagentIcons({
         )
       })}
       {card.hidden > 0 ? (
-        <Text size="xs" color="textDim">
+        <Text size="xs" color="textMuted">
           {card.hiddenRunning > 0
             ? t('subagents.overflowRunning', { count: card.hidden, running: card.hiddenRunning })
             : t('subagents.overflow', { count: card.hidden })}

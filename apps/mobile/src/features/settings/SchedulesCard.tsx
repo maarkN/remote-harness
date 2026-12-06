@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Pressable, View } from 'react-native'
 import { makeStyles, space, useTheme } from '@/core/theme'
 import { useSchedulesStore } from '@/features/schedules/store'
-import { Card, Text } from '@/ui'
+import { Card, Heading, Text } from '@/ui'
 
 /** Settings → Scheduled prompts (#432): opens the schedules screen; only on daemons that keep schedules. */
 export function SchedulesCard() {
@@ -22,12 +22,12 @@ export function SchedulesCard() {
         style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       >
         <View style={styles.flex}>
-          <Text weight="bold">{t('settings.schedules')}</Text>
+          <Heading>{t('settings.schedules')}</Heading>
           <Text size="xs" color="textMuted">
             {t('settings.schedulesHint')}
           </Text>
           {count > 0 ? (
-            <Text size="xs" color="textDim">
+            <Text size="xs" color="textMuted">
               {t('schedules.count', { count })}
             </Text>
           ) : null}

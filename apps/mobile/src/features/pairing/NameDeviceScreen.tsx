@@ -8,7 +8,7 @@ import { useConnectionStore, useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
 import { noiseCrypto } from '@/core/crypto'
 import { keyboardBehavior } from '@/core/platform/platform'
-import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { Button, Card, Screen, Text } from '@/ui'
 import { cleanDeviceName, suggestedDeviceName } from './device-name'
 
@@ -83,7 +83,7 @@ export function NameDeviceScreen() {
               returnKeyType="done"
               onSubmitEditing={save}
               selectTextOnFocus
-              placeholderTextColor={colors.textDim}
+              placeholderTextColor={colors.textMuted}
               style={styles.input}
             />
           </View>
@@ -122,7 +122,7 @@ const useStyles = makeStyles((theme) => ({
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
     color: theme.colors.text,
-    fontFamily: fonts.regular,
+    fontFamily: theme.fonts.regular,
     fontSize: fontSize.md,
   },
 }))

@@ -102,7 +102,7 @@ export function StatusBar({
           <Text size="xs" color="textMuted" numberOfLines={1} style={styles.gauges}>
             {gauges.map((item, index) => (
               <Fragment key={item.key}>
-                {index > 0 ? <Text color="textDim"> · </Text> : null}
+                {index > 0 ? <Text color="textMuted"> · </Text> : null}
                 {`${t(`sessionStatus.short.${item.key}`)} `}
                 <Text color={LEVEL_COLORS[item.level]}>{formatPercent(item.percent)}</Text>
               </Fragment>

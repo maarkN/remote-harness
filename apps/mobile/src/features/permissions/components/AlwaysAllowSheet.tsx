@@ -2,7 +2,7 @@ import type { PermissionRequestInfo, RuleScope } from '@remote-harness/protocol'
 import { useEffect, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Modal, TextInput, View } from 'react-native'
-import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { shortPath } from '@/core/utils/time'
 import { Button, Card, Text } from '@/ui'
 
@@ -95,10 +95,12 @@ function ScopeOption(props: { selected: boolean; title: string; detail: string; 
     <Card accent={props.selected ? colors.accent : undefined} style={styles.option}>
       <Button
         label={props.selected ? `● ${props.title}` : `○ ${props.title}`}
+        accessibilityLabel={props.title}
+        checked={props.selected}
         variant="ghost"
         onPress={props.onPress}
       />
-      <Text size="xs" color="textDim">
+      <Text size="xs" color="textMuted">
         {props.detail}
       </Text>
     </Card>
@@ -115,7 +117,7 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: radius.md,
     padding: space.md,
     color: theme.colors.text,
-    fontFamily: fonts.regular,
+    fontFamily: theme.fonts.regular,
     fontSize: fontSize.md,
   },
   scopes: { gap: space.sm },

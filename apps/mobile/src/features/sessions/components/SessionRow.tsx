@@ -14,7 +14,7 @@ import { memo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, View } from 'react-native'
 import { useShallow } from 'zustand/react/shallow'
-import { makeStyles, radius, space, useTheme } from '@/core/theme'
+import { makeStyles, radius, space, useLargeText, useTheme } from '@/core/theme'
 import { relativeTime, shortPath } from '@/core/utils/time'
 import { AgentBadge, Badge, ProfileTag, Text } from '@/ui'
 import { draftSummary } from '../../drafts/logic'
@@ -47,10 +47,18 @@ type Props = {
   onLongPress?: () => void
   /** The subagent icons open the Subagents sheet; stable across renders. */
   onSubagents?: () => void
+  /**
+   * Screen reader actions, the alternative to swiping and long-pressing (#647); stable across
+   * renders. Screen readers read the row as one element, so the subagent icons are one of them.
+   */
+  actions?: RowAction[]
 }
 
+export type RowAction = { name: string; label: string; run: () => void }
+
 /**
- * One session: agent badge · title · relative time / folder · branch · worktree · shared checkout /
+ * One session: agent badge · title · relative time / folder · branch · worktree · shared checkout (in
+ * large text mode the time and these items stack, one per line) /
  * last activity (expanded density) / draft (when there is one) / state pill · pending · read-only · profile tag · muted · subagent icons · background · chevron.
  */
 export const SessionRow = memo(function SessionRow({
@@ -65,6 +73,7 @@ export const SessionRow = memo(function SessionRow({
   following = false,
   onLongPress,
   onSubagents,
+  actions,
 }: Props) {
   const { t } = useTranslation()
   const { colors } = useTheme()
@@ -73,16 +82,24 @@ export const SessionRow = memo(function SessionRow({
   const [hovered, setHovered] = useState(false)
   const agent = sessionAgent(session)
   const expanded = useSessionDensityStore((s) => s.density === 'expanded')
-  const hasSubagents = onSubagents !== undefined && session.subagents.length > 0
+  // Large text (#645): the time and the folder line's items stack, one per line, so the title gets
+  // the whole width and nothing cuts anything else.
+  const largeText = useLargeText()
+  const time = (
+    <Text size="xs" color="textMuted" numberOfLines={1}>
+      {relativeTime(session.updatedAt, t)}
+    </Text>
+  )
   return (
     <Pressable
       onPress={() => openSession(session.id)}
       onLongPress={onLongPress}
       delayLongPress={350}
-      // Screen readers read the row as one element: the subagent icons' sheet is an action of it.
-      accessibilityActions={hasSubagents ? [{ name: 'subagents', label: t('subagents.title') }] : undefined}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      accessibilityActions={actions?.map(({ name, label }) => ({ name, label }))}
       onAccessibilityAction={(event) => {
-        if (event.nativeEvent.actionName === 'subagents') onSubagents?.()
+        actions?.find((action) => action.name === event.nativeEvent.actionName)?.run()
       }}
       onHoverIn={() => setHovered(true)}
       onHoverOut={() => setHovered(false)}
@@ -100,11 +117,10 @@ export const SessionRow = memo(function SessionRow({
         <Text weight="medium" numberOfLines={1} style={styles.title}>
           {session.title || t('common.session')}
         </Text>
-        <Text size="xs" color="textDim" numberOfLines={1}>
-          {relativeTime(session.updatedAt, t)}
-        </Text>
+        {largeText ? null : time}
       </View>
-      <View style={styles.line}>
+      <View style={largeText ? styles.stack : styles.line}>
+        {largeText ? time : null}
         <Text size="xs" color="textMuted" numberOfLines={1} style={styles.shrink}>
           {shortPath(session.cwd)}
         </Text>
@@ -120,7 +136,7 @@ export const SessionRow = memo(function SessionRow({
           </Text>
         ) : null}
         {isWorktreePath(session.cwd) ? (
-          <Text size="xs" color="textMuted" numberOfLines={1}>
+          <Text size="xs" color="textMuted" numberOfLines={1} accessibilityLabel={t('sessions.worktree')}>
             ⌂ {t('sessions.worktree')}
           </Text>
         ) : null}
@@ -179,7 +195,7 @@ function ActivityLine({ activity }: { activity: LastActivity }) {
       <Text size="xs" color="textMuted" numberOfLines={2} style={styles.activityText}>
         {activity.text}
       </Text>
-      <Text size="xs" color="textDim" numberOfLines={1}>
+      <Text size="xs" color="textMuted" numberOfLines={1}>
         {relativeTime(activity.at, t)}
       </Text>
     </View>
@@ -225,6 +241,7 @@ const useStyles = makeStyles((theme) => ({
   hovered: { backgroundColor: theme.colors.surfaceRaised },
   pressed: { opacity: 0.7 },
   line: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minWidth: 0 },
+  stack: { alignItems: 'flex-start', gap: space.xxs },
   title: { flex: 1 },
   shrink: { flexShrink: 1 },
   activity: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm, minWidth: 0 },

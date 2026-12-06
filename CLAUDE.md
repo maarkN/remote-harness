@@ -32,7 +32,7 @@ openspec/          Changes numerados (proposal, specs, design, tasks), sempre em
 ## Comandos
 
 ```bash
-make                                                  # lista os atalhos (install, check, ios-dev, install-ios, install-ios-link, publish-ota…)
+make                                                  # lista os atalhos (install, check, ios-dev, install-ios, install-ios-link, publish-ota, pre-release…)
 pnpm install
 pnpm check                                            # typecheck + testes + Biome (warnings falham)
 pnpm lint:fix                                         # Biome com correções
@@ -61,13 +61,18 @@ cd apps/mobile && npx expo export --platform ios      # valida o bundle sem simu
 
 ## Tema visual
 
-Tokens semânticos por tema em `apps/mobile/src/core/theme` (`palettes.ts`), lidos em tempo de render com `useTheme()` / `makeStyles(theme => …)`; nunca importe uma paleta estática nem escreva hex fora desse módulo (há teste que falha). Cinco temas (`dark`, `light`, `dracula`, `mocha`, `latte`), escolhidos em Settings → Appearance (`system` segue o celular); teste de paridade e de contraste WCAG para todos. Tema padrão **dark**, terminal escuro estilo Claude Code: fundo `#0D0D0D`, superfície `#161616`, borda `#2A2A2A`, texto `#E8E6E3`, secundário `#8A8784`, destaque âmbar `#E8A33D` (`accent` para preenchimentos/bordas, `accentText` para texto e ícones, `accentInk` sobre o preenchimento), aviso `#F3DC7A`; fonte JetBrains Mono. Cores de agente fixas em todos os temas (`agents.ts`): Claude Code `#D97757`, Codex `#2FBF8F`, Gemini CLI `#E3729E`, Kimi `#5B9BF5`, Qwen `#8C6CF5`; provedores (OpenRouter) só com contorno neutro. Protótipos em `docs/design/identity/`.
+Tokens semânticos por tema em `apps/mobile/src/core/theme` (`palettes.ts`), lidos em tempo de render com `useTheme()` / `makeStyles(theme => …)`; nunca importe uma paleta estática nem escreva hex fora desse módulo (há teste que falha). Cinco temas (`dark`, `light`, `dracula`, `mocha`, `latte`), escolhidos em Settings → Appearance (`system` segue o celular); teste de paridade e de contraste WCAG para todos (todo texto a 4.5:1, inclusive sobre os `*Soft`; `textDim` só em ícones e separadores, nunca em texto ou placeholder; cor de perfil como texto passa por `readableTextColor`). Tema padrão **dark**, terminal escuro estilo Claude Code: fundo `#0D0D0D`, superfície `#161616`, borda `#2A2A2A`, texto `#E8E6E3`, secundário `#989592`, destaque âmbar `#E8A33D` (`accent` para preenchimentos/bordas, `accentText` para texto e ícones, `accentInk` sobre o preenchimento), aviso `#F3DC7A`; fonte JetBrains Mono. Cores de agente fixas em todos os temas (`agents.ts`): Claude Code `#D97757`, Codex `#2FBF8F`, Gemini CLI `#E3729E`, Kimi `#5B9BF5`, Qwen `#8C6CF5`; provedores (OpenRouter) só com contorno neutro. Protótipos em `docs/design/identity/`.
 
 ## Fluxo de trabalho (OpenSpec)
 
 - Implementar os changes em ordem numérica (`openspec/changes/NN-*`), uma task por vez, marcando `- [x]` no `tasks.md` ao concluir e verificar.
 - Ao concluir um change: `pnpm check` verde, depois `openspec archive NN-nome -y`.
 - Mudou um requisito? Atualize o spec do change antes do código.
+
+## Releases e OTA
+
+- Canal `production`: o merge do release em `main` publica o OTA (*OTA (production)*). Canal `development`: só uma **pre-release** publica, com `make pre-release vX.Y.Z-beta.N`; merges em `development` ficam fora do OTA.
+- O OTA só chega a um build com o mesmo runtime (fingerprint): mesmos `APPLE_TEAM_ID`, push relay e arquivos do Firebase byte a byte. Ao mexer nos workflows de OTA ou fazer builds de loja, leia `CONTRIBUTING.md` → *App updates over the air*.
 
 ## Glossário e decisões
 

@@ -8,7 +8,7 @@ import type {
 } from '@remote-harness/protocol'
 import { liveTurnDuration } from '@remote-harness/protocol'
 import type { TFunction } from '../../core/i18n/create'
-import type { Theme } from '../../core/theme/palettes'
+import type { Palette } from '../../core/theme/palettes'
 
 /**
  * A finished turn stays on the lock screen this long, as "done" (same window as the daemon); a new
@@ -57,7 +57,7 @@ export function shortenHome(path: string): string {
 }
 
 /** The theme colors the live status is drawn with (sent on register and in the app's own props). */
-export function livePalette(theme: Theme): LivePalette {
+export function livePalette(theme: Palette): LivePalette {
   const { background, text, textMuted, accent, success, warning } = theme.colors
   return { background, text, textMuted, accent, success, warning }
 }

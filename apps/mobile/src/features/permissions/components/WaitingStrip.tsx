@@ -15,7 +15,7 @@ import Animated, {
 import { useShallow } from 'zustand/react/shallow'
 import { selectProfiles, useConnectionStore } from '@/core/connection'
 import type { TFunction } from '@/core/i18n/create'
-import { makeStyles, radius, space } from '@/core/theme'
+import { makeStyles, radius, space, useLargeText } from '@/core/theme'
 import { formatElapsed } from '@/core/utils/time'
 import { useNow } from '@/core/utils/use-now'
 import { sessionAgent } from '@/features/sessions/agent'
@@ -82,6 +82,9 @@ export function WaitingStrip() {
 function Deck({ strip }: { strip: StripModel }) {
   const { t } = useTranslation()
   const styles = useStyles()
+  // Large text (#645): the answers stack at full width so each label reads in full, and the header
+  // wraps instead of cutting its title.
+  const stacked = useLargeText()
   const profiles = useConnectionStore(selectProfiles)
   const now = useNow(1000)
   const { respond, busy, error } = useRespond()
@@ -149,6 +152,36 @@ function Deck({ strip }: { strip: StripModel }) {
         : t('permissions.strip.waiting')
   const detail = request ? describePermission(request, t) : null
   const title = session?.title || t('common.session')
+  // The deck counter and the time waiting; under the title in large text mode.
+  const headerMeta = (
+    <>
+      {deck ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('permissions.strip.position', { n: index + 1, total })}
+          accessibilityHint={t('permissions.strip.nextHint')}
+          hitSlop={8}
+          onPress={() => move(1)}
+          style={({ pressed }) => [styles.counter, pressed && styles.pressed]}
+        >
+          <Text size="xs" weight="bold" color="warning">
+            {index + 1}/{total} ›
+          </Text>
+        </Pressable>
+      ) : null}
+      <Text size="xs" color="textMuted">
+        {formatElapsed(now - item.since)}
+      </Text>
+    </>
+  )
+  const titleLine = (
+    <>
+      {agent ? <AgentBadge agent={agent} /> : null}
+      <Text weight="medium" numberOfLines={1} style={styles.title}>
+        {title}
+      </Text>
+    </>
+  )
 
   return (
     <View style={styles.host}>
@@ -160,39 +193,28 @@ function Deck({ strip }: { strip: StripModel }) {
             style={styles.card}
             accessibilityRole="summary"
           >
-            <View style={styles.header}>
-              <Text size="xs" weight="bold" color="warning" style={styles.headerText}>
+            <View style={stacked ? styles.headerStacked : styles.header}>
+              <Text
+                size="xs"
+                weight="bold"
+                color="warning"
+                style={stacked ? styles.headerTextStacked : styles.headerText}
+                accessibilityLabel={
+                  deck ? t('permissions.strip.title') : `${t('permissions.strip.title')}, ${strip.sessions}`
+                }
+              >
                 ⚠ {t('permissions.strip.title').toUpperCase()}
                 {deck ? '' : ` · ${strip.sessions}`}
               </Text>
-              {deck ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t('permissions.strip.position', { n: index + 1, total })}
-                  accessibilityHint={t('permissions.strip.nextHint')}
-                  hitSlop={8}
-                  onPress={() => move(1)}
-                  style={({ pressed }) => [styles.counter, pressed && styles.pressed]}
-                >
-                  <Text size="xs" weight="bold" color="warning">
-                    {index + 1}/{total} ›
-                  </Text>
-                </Pressable>
-              ) : null}
-              <Text size="xs" color="textMuted">
-                {formatElapsed(now - item.since)}
-              </Text>
+              {stacked ? <View style={styles.header}>{headerMeta}</View> : headerMeta}
             </View>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={title}
               onPress={() => openSession(sessionId)}
-              style={styles.row}
+              style={stacked ? styles.rowStacked : styles.row}
             >
-              {agent ? <AgentBadge agent={agent} /> : null}
-              <Text weight="medium" numberOfLines={1} style={styles.title}>
-                {title}
-              </Text>
+              {stacked ? <View style={[styles.row, styles.stretch]}>{titleLine}</View> : titleLine}
               <ProfileTag profile={profile ?? { name: profileId, color: '' }} />
             </Pressable>
             {detail && answerable ? (
@@ -204,14 +226,15 @@ function Deck({ strip }: { strip: StripModel }) {
                 {status}
               </Text>
             )}
-            <View style={styles.actions}>
+            <View style={stacked ? styles.stacked : styles.actions}>
               {answerable ? (
                 <>
                   <Button
                     label={t('permissions.deny')}
                     variant="danger"
                     compact
-                    flex
+                    tall
+                    flex={!stacked}
                     disabled={busy !== null}
                     onPress={() => void respond(request.requestId, 'deny')}
                   />
@@ -219,7 +242,8 @@ function Deck({ strip }: { strip: StripModel }) {
                     <Button
                       label={t('permissions.always')}
                       compact
-                      flex
+                      tall
+                      flex={!stacked}
                       disabled={busy !== null}
                       onPress={() => setAlways(request)}
                     />
@@ -228,7 +252,8 @@ function Deck({ strip }: { strip: StripModel }) {
                     label={t('permissions.allow')}
                     variant="success"
                     compact
-                    flex
+                    tall
+                    flex={!stacked}
                     loading={busy === request.requestId}
                     onPress={() => void respond(request.requestId, 'allow')}
                   />
@@ -237,7 +262,8 @@ function Deck({ strip }: { strip: StripModel }) {
                 <Button
                   label={t('permissions.strip.open')}
                   compact
-                  flex
+                  tall
+                  flex={!stacked}
                   onPress={() => openSession(sessionId)}
                 />
               )}
@@ -297,6 +323,9 @@ const useStyles = makeStyles((theme) => ({
   },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   headerText: { flex: 1, letterSpacing: 0.8 },
+  // Large text: the title on its own line, the counter and the time under it.
+  headerStacked: { gap: space.xs },
+  headerTextStacked: { letterSpacing: 0.8 },
   counter: {
     paddingHorizontal: space.sm,
     paddingVertical: 2,
@@ -307,8 +336,12 @@ const useStyles = makeStyles((theme) => ({
   },
   pressed: { opacity: 0.6 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  // Large text: the profile moves under the title so the title gets the whole width.
+  rowStacked: { gap: space.xs, alignItems: 'flex-start' },
+  stretch: { alignSelf: 'stretch' },
   title: { flex: 1 },
-  actions: { flexDirection: 'row', gap: space.sm },
+  actions: { flexDirection: 'row', gap: space.md },
+  stacked: { gap: space.md },
   edge: {
     height: 5,
     borderWidth: 1,

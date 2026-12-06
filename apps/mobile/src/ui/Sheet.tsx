@@ -1,12 +1,13 @@
 import { X } from 'lucide-react-native'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { Modal, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { keys, useKeyCommand } from '@/core/keyboard/key-commands'
 import { useWidthClass } from '@/core/layout'
 import { makeStyles, radius, space } from '@/core/theme'
 import { IconButton } from './IconButton'
+import { SheetFrame } from './SheetFrame'
 
 /** Widest a sheet gets on tablets; it is centered there. */
 const SHEET_MAX_WIDTH = 560
@@ -41,24 +42,21 @@ export function Sheet({
   useKeyCommand({ input: keys.keyInputEscape }, onClose, visible)
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        {/* A sibling behind the sheet, not its parent: a Pressable around the sheet would take the drag from the ScrollView. */}
-        <Pressable style={StyleSheet.absoluteFill} accessible={false} onPress={onClose} />
-        <View
-          accessibilityViewIsModal
-          accessibilityLabel={accessibilityLabel}
-          style={[styles.sheet, regular && styles.regular, { paddingBottom: insets.bottom + space.md }]}
-        >
-          <View style={styles.header}>
-            <View style={styles.headerContent}>{header}</View>
-            <IconButton icon={X} label={t('common.close')} onPress={onClose} />
-          </View>
-          <ScrollView style={styles.body} contentContainerStyle={styles.content}>
-            {children}
-          </ScrollView>
-          {footer ? <View style={styles.footer}>{footer}</View> : null}
+      <SheetFrame
+        onClose={onClose}
+        accessibilityLabel={accessibilityLabel}
+        style={styles.backdrop}
+        sheetStyle={[styles.sheet, regular && styles.regular, { paddingBottom: insets.bottom + space.md }]}
+      >
+        <View style={styles.header}>
+          <View style={styles.headerContent}>{header}</View>
+          <IconButton icon={X} label={t('common.close')} onPress={onClose} />
         </View>
-      </View>
+        <ScrollView style={styles.body} contentContainerStyle={styles.content}>
+          {children}
+        </ScrollView>
+        {footer ? <View style={styles.footer}>{footer}</View> : null}
+      </SheetFrame>
     </Modal>
   )
 }

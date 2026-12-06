@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, TextInput, View } from 'react-native'
-import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { Button, Text } from '@/ui'
 import { cleanTitle, MAX_TEMPLATE_CHARS, MAX_TEMPLATE_TITLE, type PromptTemplate } from './logic'
 import { deleteTemplate, saveTemplate } from './store'
@@ -63,7 +63,7 @@ export function TemplateEditorForm({
         value={title}
         onChangeText={setTitle}
         placeholder={t('templates.titlePlaceholder')}
-        placeholderTextColor={colors.textDim}
+        placeholderTextColor={colors.textMuted}
         maxLength={MAX_TEMPLATE_TITLE}
         returnKeyType="done"
         accessibilityLabel={t('templates.titleLabel')}
@@ -76,12 +76,12 @@ export function TemplateEditorForm({
         value={text}
         onChangeText={setText}
         placeholder={t('templates.textPlaceholder')}
-        placeholderTextColor={colors.textDim}
+        placeholderTextColor={colors.textMuted}
         multiline
         accessibilityLabel={t('templates.textLabel')}
         style={[styles.input, styles.multiline]}
       />
-      <Text size="xs" color={tooLong ? 'danger' : 'textDim'}>
+      <Text size="xs" color={tooLong ? 'danger' : 'textMuted'}>
         {tooLong ? t('templates.tooLong', { max: MAX_TEMPLATE_CHARS }) : t('templates.placeholdersHint')}
       </Text>
       <View style={styles.actions}>
@@ -103,7 +103,7 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: radius.md,
     padding: space.md,
     color: theme.colors.text,
-    fontFamily: fonts.regular,
+    fontFamily: theme.fonts.regular,
     fontSize: fontSize.md,
   },
   // Five lines of room; grows with the text.

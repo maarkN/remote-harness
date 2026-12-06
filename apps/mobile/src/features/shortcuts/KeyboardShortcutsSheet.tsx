@@ -1,10 +1,10 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Modal, Pressable, ScrollView, View } from 'react-native'
+import { Modal, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { keys, useKeyCommand } from '@/core/keyboard/key-commands'
 import { makeStyles, radius, space } from '@/core/theme'
-import { Button, Text } from '@/ui'
+import { Button, Heading, SheetFrame, Text } from '@/ui'
 import { shortcutSheet } from './logic'
 import { setShortcutsSheetOpen, useShortcutsStore } from './store'
 
@@ -21,44 +21,41 @@ export function KeyboardShortcutsSheet() {
 
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={close}>
-      <Pressable
+      <SheetFrame
+        onClose={close}
         style={styles.backdrop}
-        onPress={close}
-        accessibilityRole="button"
-        accessibilityLabel={t('common.close')}
+        sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
       >
-        <Pressable style={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}>
-          <Text weight="bold">{t('shortcuts.title')}</Text>
-          <Text size="xs" color="textMuted">
-            {t('shortcuts.hint')}
-          </Text>
-          <ScrollView style={styles.list} contentContainerStyle={styles.content}>
-            {groups.map((group) => (
-              <View key={group.title} style={styles.group}>
-                <Text size="xs" weight="bold" color="textMuted">
-                  {group.title.toUpperCase()}
-                </Text>
-                {group.items.map((item) => (
-                  <View
-                    key={item.keys}
-                    style={styles.row}
-                    accessible
-                    accessibilityLabel={`${item.keys}, ${item.label}`}
-                  >
-                    <Text size="sm" weight="bold" color="accentText" style={styles.keys}>
-                      {item.keys}
-                    </Text>
-                    <Text size="sm" style={styles.label}>
-                      {item.label}
-                    </Text>
-                  </View>
-                ))}
-              </View>
-            ))}
-          </ScrollView>
-          <Button label={t('common.close')} variant="ghost" onPress={close} />
-        </Pressable>
-      </Pressable>
+        <Heading>{t('shortcuts.title')}</Heading>
+        <Text size="xs" color="textMuted">
+          {t('shortcuts.hint')}
+        </Text>
+        <ScrollView style={styles.list} contentContainerStyle={styles.content}>
+          {groups.map((group) => (
+            <View key={group.title} style={styles.group}>
+              <Text size="xs" weight="bold" color="textMuted">
+                {group.title.toUpperCase()}
+              </Text>
+              {group.items.map((item) => (
+                <View
+                  key={item.keys}
+                  style={styles.row}
+                  accessible
+                  accessibilityLabel={`${item.keys}, ${item.label}`}
+                >
+                  <Text size="sm" weight="bold" color="accentText" style={styles.keys}>
+                    {item.keys}
+                  </Text>
+                  <Text size="sm" style={styles.label}>
+                    {item.label}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          ))}
+        </ScrollView>
+        <Button label={t('common.close')} variant="ghost" onPress={close} />
+      </SheetFrame>
     </Modal>
   )
 }

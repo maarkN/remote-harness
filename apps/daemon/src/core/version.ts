@@ -1,1 +1,1 @@
-export const DAEMON_VERSION = '1.3.1'
+export const DAEMON_VERSION = '1.3.2'

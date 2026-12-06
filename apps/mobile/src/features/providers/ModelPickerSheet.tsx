@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActivityIndicator, FlatList, Modal, Pressable, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { relativeTime } from '@/core/utils/time'
-import { Button, Text } from '@/ui'
+import { Button, Heading, SheetFrame, Text } from '@/ui'
 import {
   creditsLeft,
   filterModels,
@@ -62,63 +62,65 @@ export function ModelPickerSheet({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose}>
-        <Pressable style={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}>
-          <Text weight="bold">{t('modelPicker.title')}</Text>
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder={t('modelPicker.search')}
-            placeholderTextColor={colors.textDim}
-            accessibilityLabel={t('modelPicker.search')}
-            autoCapitalize="none"
-            autoCorrect={false}
-            style={styles.input}
-          />
-          <Text size="xs" color="textDim">
-            {t('modelPicker.pricesHint')}
-          </Text>
-          {models.isPending ? (
-            <View style={styles.center}>
-              <ActivityIndicator color={colors.accent} />
-            </View>
-          ) : models.isError ? (
-            <View style={styles.center}>
-              <Text size="sm" color="danger" style={styles.centerText}>
-                {t('modelPicker.error')}
-              </Text>
-              <Button
-                label={t('modelPicker.retry')}
-                variant="secondary"
-                compact
-                onPress={() => void models.refetch()}
-              />
-            </View>
-          ) : (
-            <FlatList
-              data={items}
-              keyExtractor={(model) => model.id}
-              style={styles.list}
-              contentContainerStyle={styles.content}
-              keyboardShouldPersistTaps="handled"
-              ListEmptyComponent={
-                <Text size="sm" color="textDim" style={styles.centerText}>
-                  {t('modelPicker.empty')}
-                </Text>
-              }
-              renderItem={({ item }) => (
-                <ModelRow model={item} selected={item.id === selected} onPress={() => onChoose(item.id)} />
-              )}
-            />
-          )}
-          {footer ? (
-            <Text size="xs" color="textMuted" numberOfLines={2}>
-              {footer}
+      <SheetFrame
+        onClose={onClose}
+        style={styles.backdrop}
+        sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
+      >
+        <Heading>{t('modelPicker.title')}</Heading>
+        <TextInput
+          value={query}
+          onChangeText={setQuery}
+          placeholder={t('modelPicker.search')}
+          placeholderTextColor={colors.textMuted}
+          accessibilityLabel={t('modelPicker.search')}
+          autoCapitalize="none"
+          autoCorrect={false}
+          style={styles.input}
+        />
+        <Text size="xs" color="textMuted">
+          {t('modelPicker.pricesHint')}
+        </Text>
+        {models.isPending ? (
+          <View style={styles.center}>
+            <ActivityIndicator color={colors.accent} />
+          </View>
+        ) : models.isError ? (
+          <View style={styles.center}>
+            <Text size="sm" color="danger" style={styles.centerText}>
+              {t('modelPicker.error')}
             </Text>
-          ) : null}
-          <Button label={t('common.cancel')} variant="ghost" onPress={onClose} />
-        </Pressable>
-      </Pressable>
+            <Button
+              label={t('modelPicker.retry')}
+              variant="secondary"
+              compact
+              onPress={() => void models.refetch()}
+            />
+          </View>
+        ) : (
+          <FlatList
+            data={items}
+            keyExtractor={(model) => model.id}
+            style={styles.list}
+            contentContainerStyle={styles.content}
+            keyboardShouldPersistTaps="handled"
+            ListEmptyComponent={
+              <Text size="sm" color="textMuted" style={styles.centerText}>
+                {t('modelPicker.empty')}
+              </Text>
+            }
+            renderItem={({ item }) => (
+              <ModelRow model={item} selected={item.id === selected} onPress={() => onChoose(item.id)} />
+            )}
+          />
+        )}
+        {footer ? (
+          <Text size="xs" color="textMuted" numberOfLines={2}>
+            {footer}
+          </Text>
+        ) : null}
+        <Button label={t('common.cancel')} variant="ghost" onPress={onClose} />
+      </SheetFrame>
     </Modal>
   )
 }
@@ -187,7 +189,7 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: radius.md,
     padding: space.md,
     color: theme.colors.text,
-    fontFamily: fonts.regular,
+    fontFamily: theme.fonts.regular,
     fontSize: fontSize.md,
   },
   list: { flex: 1 },

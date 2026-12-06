@@ -18,7 +18,11 @@ export function ConnectionBanner() {
   const key = bannerKey(status, unreachable, closeCode)
   return (
     <View style={[styles.base, { backgroundColor: danger ? colors.dangerSoft : colors.warningSoft }]}>
-      <Text size="xs" color={danger ? 'danger' : 'warning'}>
+      <Text
+        size="xs"
+        color={danger ? 'danger' : 'warning'}
+        accessibilityLabel={t(`connection.banner.${key}`)}
+      >
         ● {t(`connection.banner.${key}`)}
       </Text>
     </View>

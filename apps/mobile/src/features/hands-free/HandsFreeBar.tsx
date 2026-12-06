@@ -135,7 +135,7 @@ const useStyles = makeStyles((theme) => ({
     backgroundColor: theme.colors.surface,
   },
   status: { gap: space.xs, minHeight: 44 },
-  said: { fontSize: fontSize.lg, lineHeight: 24, color: theme.colors.text },
+  said: { fontSize: fontSize.lg, lineHeight: fontSize.lg * 1.5, color: theme.colors.text },
   row: { flexDirection: 'row', gap: space.sm },
   button: {
     flex: 1,

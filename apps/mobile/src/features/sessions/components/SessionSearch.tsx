@@ -2,7 +2,7 @@ import { Search, X } from 'lucide-react-native'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, TextInput, View } from 'react-native'
-import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { useSearchFocus } from '../search-focus'
 
 /**
@@ -35,7 +35,7 @@ export function SessionSearch({
         value={value}
         onChangeText={onChange}
         placeholder={t('sessions.searchPlaceholder')}
-        placeholderTextColor={colors.textDim}
+        placeholderTextColor={colors.textMuted}
         autoCapitalize="none"
         autoCorrect={false}
         returnKeyType="search"
@@ -74,7 +74,7 @@ const useStyles = makeStyles((theme) => ({
     flex: 1,
     paddingVertical: space.sm,
     color: theme.colors.text,
-    fontFamily: fonts.regular,
+    fontFamily: theme.fonts.regular,
     fontSize: fontSize.md,
   },
 }))

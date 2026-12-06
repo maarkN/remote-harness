@@ -1,3 +1,5 @@
+import type { FontFamilies } from './tokens'
+
 /**
  * Semantic color tokens, the same names in every theme. Fills, borders and dots use `accent`; text
  * and icons in the accent color use `accentText`; text over an accent fill uses `accentInk`.
@@ -10,6 +12,7 @@ export type ThemeColors = {
   borderStrong: string
   text: string
   textMuted: string
+  /** Decorative only (icons, chevrons, separators), at 3:1: never text or placeholders (#644). */
   textDim: string
   /** Accent as a fill, border or dot. */
   accent: string
@@ -35,6 +38,23 @@ export type ThemeColors = {
 }
 
 export type ColorName = keyof ThemeColors
+
+/**
+ * The tokens text may use (#644). Each reaches 4.5:1 on the surfaces it is drawn on (the palette
+ * test checks it); `accentInk` only over the `accent` fill.
+ */
+export const TEXT_COLORS = [
+  'text',
+  'textMuted',
+  'accentText',
+  'accentInk',
+  'success',
+  'warning',
+  'danger',
+  'info',
+] as const satisfies readonly ColorName[]
+
+export type TextColorName = (typeof TEXT_COLORS)[number]
 
 /** The 16 ANSI colors of the raw terminal (xterm.js theme keys). */
 export const ANSI_NAMES = [
@@ -64,7 +84,8 @@ export type ColorScheme = 'dark' | 'light'
 export const THEME_NAMES = ['dark', 'light', 'dracula', 'mocha', 'latte'] as const
 export type ThemeName = (typeof THEME_NAMES)[number]
 
-export type Theme = {
+/** One of the five color schemes, as designed (standard contrast). */
+export type Palette = {
   name: ThemeName
   /** What system-facing pieces follow (status bar, action sheets, markdown, keyboard). */
   scheme: ColorScheme
@@ -72,8 +93,21 @@ export type Theme = {
   ansi: AnsiColors
 }
 
+/**
+ * What components draw with: a palette, in its high-contrast variant when the system asks for it,
+ * and the fonts for the system's text weight (#646). Built by `themeVariant`, one object per
+ * combination, so styles cached per theme stay valid.
+ */
+export type Theme = Palette & {
+  fonts: FontFamilies
+  /** Increase Contrast (iOS) / High contrast text (Android) is on. */
+  highContrast: boolean
+  /** Bold Text (iOS) is on: every style is one weight heavier. */
+  boldText: boolean
+}
+
 /** Dark terminal look inspired by the Claude Code TUI, with the amber product accent. Default. */
-export const dark: Theme = {
+export const dark: Palette = {
   name: 'dark',
   scheme: 'dark',
   colors: {
@@ -83,8 +117,8 @@ export const dark: Theme = {
     border: '#2A2A2A',
     borderStrong: '#3A3836',
     text: '#E8E6E3',
-    textMuted: '#8A8784',
-    textDim: '#5E5A56',
+    textMuted: '#989592',
+    textDim: '#6C6762',
     accent: '#E8A33D',
     accentText: '#E8A33D',
     accentInk: '#1A1206',
@@ -123,7 +157,7 @@ export const dark: Theme = {
 }
 
 /** Light terminal: warm off-white surfaces, the amber accent darkened where it is text. */
-export const light: Theme = {
+export const light: Palette = {
   name: 'light',
   scheme: 'light',
   colors: {
@@ -134,21 +168,21 @@ export const light: Theme = {
     borderStrong: '#CBC9C4',
     text: '#1B1A19',
     textMuted: '#66635F',
-    textDim: '#9B9893',
+    textDim: '#8F8C86',
     accent: '#E8A33D',
-    accentText: '#A0640A',
+    accentText: '#925B09',
     accentInk: '#1A1206',
     accentSoft: '#E8A33D2E',
-    success: '#3F8A3A',
-    successSoft: '#3F8A3A24',
-    warning: '#B88A0E',
-    warningSoft: '#B88A0E24',
-    danger: '#C0392B',
-    dangerSoft: '#C0392B1F',
-    info: '#2B6FD6',
-    infoSoft: '#2B6FD624',
-    diffAdd: '#3F8A3A24',
-    diffRemove: '#C0392B1F',
+    success: '#336E2E',
+    successSoft: '#336E2E24',
+    warning: '#7C5D0A',
+    warningSoft: '#7C5D0A24',
+    danger: '#B33528',
+    dangerSoft: '#B335281F',
+    info: '#245FBB',
+    infoSoft: '#245FBB24',
+    diffAdd: '#336E2E24',
+    diffRemove: '#B335281F',
     scrim: '#000000F2',
     backdrop: '#1B1A1966',
   },
@@ -173,7 +207,7 @@ export const light: Theme = {
 }
 
 /** Official Dracula palette (https://draculatheme.com/contribute), accent purple. */
-export const dracula: Theme = {
+export const dracula: Palette = {
   name: 'dracula',
   scheme: 'dark',
   colors: {
@@ -184,21 +218,21 @@ export const dracula: Theme = {
     borderStrong: '#6272A4',
     text: '#F8F8F2',
     textMuted: '#A4A8C2',
-    textDim: '#6272A4',
+    textDim: '#7180AD',
     accent: '#BD93F9',
-    accentText: '#BD93F9',
+    accentText: '#C19AF9',
     accentInk: '#1C1526',
     accentSoft: '#BD93F92E',
     success: '#50FA7B',
     successSoft: '#50FA7B24',
     warning: '#F1FA8C',
     warningSoft: '#F1FA8C24',
-    danger: '#FF5555',
-    dangerSoft: '#FF555529',
+    danger: '#FF8282',
+    dangerSoft: '#FF828229',
     info: '#8BE9FD',
     infoSoft: '#8BE9FD24',
     diffAdd: '#50FA7B24',
-    diffRemove: '#FF555529',
+    diffRemove: '#FF828229',
     scrim: '#000000F2',
     backdrop: '#000000AA',
   },
@@ -223,7 +257,7 @@ export const dracula: Theme = {
 }
 
 /** Catppuccin Mocha (https://catppuccin.com/palette), accent peach. */
-export const mocha: Theme = {
+export const mocha: Palette = {
   name: 'mocha',
   scheme: 'dark',
   colors: {
@@ -234,7 +268,7 @@ export const mocha: Theme = {
     borderStrong: '#45475A',
     text: '#CDD6F4',
     textMuted: '#A6ADC8',
-    textDim: '#6C7086',
+    textDim: '#767B91',
     accent: '#FAB387',
     accentText: '#FAB387',
     accentInk: '#1E1E2E',
@@ -273,7 +307,7 @@ export const mocha: Theme = {
 }
 
 /** Catppuccin Latte, the light flavor, accent peach (darker `accentText` for labels). */
-export const latte: Theme = {
+export const latte: Palette = {
   name: 'latte',
   scheme: 'light',
   colors: {
@@ -283,23 +317,23 @@ export const latte: Theme = {
     border: '#CCD0DA',
     borderStrong: '#BCC0CC',
     text: '#4C4F69',
-    textMuted: '#6C6F85',
-    textDim: '#9CA0B0',
+    textMuted: '#616377',
+    textDim: '#80859A',
     accent: '#FE640B',
-    accentText: '#D14F00',
+    accentText: '#A33E00',
     // Dark ink: white on this peach falls just under 3:1.
     accentInk: '#1E1E2E',
     accentSoft: '#FE640B24',
-    success: '#40A02B',
-    successSoft: '#40A02B24',
-    warning: '#DF8E1D',
-    warningSoft: '#DF8E1D24',
-    danger: '#D20F39',
-    dangerSoft: '#D20F391F',
-    info: '#1E66F5',
-    infoSoft: '#1E66F524',
-    diffAdd: '#40A02B24',
-    diffRemove: '#D20F391F',
+    success: '#2A691C',
+    successSoft: '#2A691C24',
+    warning: '#815211',
+    warningSoft: '#81521124',
+    danger: '#B50D31',
+    dangerSoft: '#B50D311F',
+    info: '#0A4ED6',
+    infoSoft: '#0A4ED624',
+    diffAdd: '#2A691C24',
+    diffRemove: '#B50D311F',
     scrim: '#000000F2',
     backdrop: '#4C4F6966',
   },
@@ -324,6 +358,6 @@ export const latte: Theme = {
 }
 
 /** Every theme, by name. Each is a module constant so its identity is stable (style caches key on it). */
-export const THEMES: Record<ThemeName, Theme> = { dark, light, dracula, mocha, latte }
+export const THEMES: Record<ThemeName, Palette> = { dark, light, dracula, mocha, latte }
 
 export const DEFAULT_THEME: ThemeName = 'dark'

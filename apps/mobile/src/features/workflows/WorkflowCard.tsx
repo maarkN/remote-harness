@@ -4,7 +4,7 @@ import { ChevronDown, ChevronRight } from 'lucide-react-native'
 import { memo, useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, StyleSheet, View } from 'react-native'
-import { type ColorName, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { makeStyles, radius, space, type TextColorName, useTheme } from '@/core/theme'
 import { ConversationSession } from '@/features/conversation/session-context'
 import type { TimelineItem } from '@/features/conversation/timeline'
 import { useSessionsStore } from '@/features/sessions/store'
@@ -27,8 +27,8 @@ type WorkflowItem = Extract<TimelineItem, { type: 'workflow' }>
 
 const NO_AGENTS: SubagentInfo[] = []
 
-const PHASE_COLORS: Record<PhaseState, ColorName> = {
-  pending: 'textDim',
+const PHASE_COLORS: Record<PhaseState, TextColorName> = {
+  pending: 'textMuted',
   active: 'accentText',
   done: 'success',
   failed: 'danger',
@@ -96,14 +96,14 @@ export const WorkflowCard = memo(function WorkflowCard({ item }: { item: Workflo
           ) : null}
           {rows.length > 0 ? (
             <View style={layout.section}>
-              <Text size="xs" color="textDim" weight="medium">
+              <Text size="xs" color="textMuted" weight="medium">
                 {t('workflow.phasesTitle')}
               </Text>
               {rows.map((row) => {
                 const state = phaseState(row)
                 return (
                   <View key={row.title} style={layout.phase}>
-                    <Text size="sm" color={PHASE_COLORS[state]}>
+                    <Text size="sm" color={PHASE_COLORS[state]} accessibilityLabel={t(`a11y.phase.${state}`)}>
                       {PHASE_GLYPHS[state]}
                     </Text>
                     <View style={layout.flex}>
@@ -116,7 +116,7 @@ export const WorkflowCard = memo(function WorkflowCard({ item }: { item: Workflo
                         </Text>
                       ) : null}
                     </View>
-                    <Text size="xs" color={row.total > 0 ? 'textMuted' : 'textDim'}>
+                    <Text size="xs" color={row.total > 0 ? 'textMuted' : 'textMuted'}>
                       {`${row.done}/${row.total}`}
                     </Text>
                   </View>
@@ -125,20 +125,20 @@ export const WorkflowCard = memo(function WorkflowCard({ item }: { item: Workflo
             </View>
           ) : null}
           <View style={layout.section}>
-            <Text size="xs" color="textDim" weight="medium">
+            <Text size="xs" color="textMuted" weight="medium">
               {t('workflow.agentsTitle')}
             </Text>
             {agents.length > 0 ? (
               <SubagentRows subagents={agents} onOpen={openAgent} />
             ) : (
-              <Text size="xs" color="textDim">
+              <Text size="xs" color="textMuted">
                 {t('workflow.noAgents')}
               </Text>
             )}
           </View>
           {item.notification ? (
             <View style={layout.section}>
-              <Text size="xs" color="textDim" weight="medium">
+              <Text size="xs" color="textMuted" weight="medium">
                 {t('workflow.result')}
               </Text>
               <Text size="sm" selectable>

@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native'
 import { setLanguagePreference, useLanguageStore } from '@/core/i18n'
 import { deviceLocale } from '@/core/i18n/device'
 import { space } from '@/core/theme'
-import { Card, Text } from '@/ui'
+import { Card, Heading, Text } from '@/ui'
 import { LanguageOptionRows } from './LanguageOptionRows'
 import { languageOptions } from './options'
 
@@ -16,7 +16,7 @@ export function LanguageCard() {
   return (
     <Card>
       <View style={styles.gap}>
-        <Text weight="bold">{t('language.title')}</Text>
+        <Heading>{t('language.title')}</Heading>
         <LanguageOptionRows rows={rows} onPick={(choice) => void setLanguagePreference(choice)} />
         <Text size="xs" color="textMuted">
           {t('language.hint')}

@@ -2,12 +2,12 @@ import type { QueuedMessage } from '@remote-harness/protocol'
 import { ArrowUp, Pencil, X } from 'lucide-react-native'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Modal, Pressable, TextInput, View } from 'react-native'
+import { Alert, Modal, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
-import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
-import { Button, IconButton, Text } from '@/ui'
+import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { Button, IconButton, SheetFrame, Text } from '@/ui'
 import { selectQueueFor, useQueueStore } from '../store'
 
 /**
@@ -63,7 +63,7 @@ export function QueueCard({ sessionId }: { sessionId: string }) {
           {/* Remove sits apart from Send now, on its own line, so a mis-tap cannot turn a tap on
               Send now into Remove (#324) — the two buttons never share an edge. */}
           <View style={styles.rowTop}>
-            <Text size="xs" color="textDim" style={styles.index}>
+            <Text size="xs" color="textMuted" style={styles.index}>
               {index + 1}
             </Text>
             <View style={styles.text}>
@@ -71,7 +71,7 @@ export function QueueCard({ sessionId }: { sessionId: string }) {
                 {item.text || t('queue.withPhotos', { count: item.attachmentIds.length })}
               </Text>
               {item.text && item.attachmentIds.length > 0 ? (
-                <Text size="xs" color="textDim">
+                <Text size="xs" color="textMuted">
                   {t('queue.withPhotos', { count: item.attachmentIds.length })}
                 </Text>
               ) : null}
@@ -146,32 +146,34 @@ function EditSheet({
   const canSave = item !== null && (text.trim().length > 0 || item.attachmentIds.length > 0)
   return (
     <Modal visible={item !== null} transparent animationType="slide" onRequestClose={onCancel}>
-      <Pressable style={styles.backdrop} onPress={onCancel}>
-        <Pressable style={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}>
-          <Text weight="bold" accessibilityRole="header">
-            {t('queue.editTitle')}
-          </Text>
-          <TextInput
-            value={text}
-            onChangeText={setText}
-            multiline
-            autoFocus
-            autoCapitalize="none"
-            autoCorrect={false}
-            placeholderTextColor={colors.textDim}
-            style={styles.input}
+      <SheetFrame
+        onClose={onCancel}
+        style={styles.backdrop}
+        sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
+      >
+        <Text weight="bold" accessibilityRole="header">
+          {t('queue.editTitle')}
+        </Text>
+        <TextInput
+          value={text}
+          onChangeText={setText}
+          multiline
+          autoFocus
+          autoCapitalize="none"
+          autoCorrect={false}
+          placeholderTextColor={colors.textMuted}
+          style={styles.input}
+        />
+        <View style={styles.actions}>
+          <Button label={t('common.cancel')} variant="ghost" onPress={onCancel} />
+          <Button
+            label={t('queue.save')}
+            variant="primary"
+            disabled={!canSave}
+            onPress={() => onSave(text)}
           />
-          <View style={styles.actions}>
-            <Button label={t('common.cancel')} variant="ghost" onPress={onCancel} />
-            <Button
-              label={t('queue.save')}
-              variant="primary"
-              disabled={!canSave}
-              onPress={() => onSave(text)}
-            />
-          </View>
-        </Pressable>
-      </Pressable>
+        </View>
+      </SheetFrame>
     </Modal>
   )
 }
@@ -215,7 +217,7 @@ const useStyles = makeStyles((theme) => ({
     borderColor: theme.colors.border,
     backgroundColor: theme.colors.background,
     color: theme.colors.text,
-    fontFamily: fonts.regular,
+    fontFamily: theme.fonts.regular,
     fontSize: fontSize.md,
     textAlignVertical: 'top',
   },

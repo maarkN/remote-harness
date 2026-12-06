@@ -6,7 +6,7 @@ import { makeStyles, radius, space, useTheme } from '@/core/theme'
 import { formatElapsed } from '@/core/utils/time'
 import { useNow } from '@/core/utils/use-now'
 import { agentLabel } from '@/features/sessions/agent'
-import { Button, Text } from '@/ui'
+import { Button, Heading, Text } from '@/ui'
 import { handoverSummary, permissionTimer } from '../describe'
 
 type Props = {
@@ -34,9 +34,9 @@ export function HandoverCard({ request, onOpenTerminal }: Props) {
     <View style={styles.card}>
       <View style={styles.header}>
         <SquareTerminal size={16} color={colors.warning} />
-        <Text weight="bold" color="warning" style={styles.flex} numberOfLines={2}>
+        <Heading color="warning" style={styles.flex} numberOfLines={2}>
           {summary.title}
-        </Text>
+        </Heading>
         <Text size="xs" color="textMuted">
           {formatElapsed(elapsedMs)}
         </Text>
@@ -54,7 +54,7 @@ export function HandoverCard({ request, onOpenTerminal }: Props) {
       </Text>
       {onOpenTerminal ? (
         <View style={styles.actions}>
-          <Button label={t('permissions.handover.openTerminal')} compact flex onPress={onOpenTerminal} />
+          <Button label={t('permissions.handover.openTerminal')} compact tall flex onPress={onOpenTerminal} />
         </View>
       ) : null}
     </View>
@@ -79,5 +79,5 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: radius.sm,
     padding: space.sm,
   },
-  actions: { flexDirection: 'row', gap: space.sm, marginTop: space.sm },
+  actions: { flexDirection: 'row', gap: space.md, marginTop: space.sm },
 }))

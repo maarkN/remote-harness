@@ -12,7 +12,7 @@ import {
   View,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { Button, Text } from '@/ui'
 import {
   builtinValues,
@@ -121,7 +121,7 @@ export function TemplatesSheet({
                   </Pressable>
                 )}
                 ListEmptyComponent={
-                  <Text size="sm" color="textDim" style={styles.emptyHint}>
+                  <Text size="sm" color="textMuted" style={styles.emptyHint}>
                     {t('templates.emptyHint')}
                   </Text>
                 }
@@ -169,7 +169,7 @@ export function TemplatesSheet({
                       onChangeText={(value) =>
                         setMode({ ...mode, values: { ...mode.values, [name]: value } })
                       }
-                      placeholderTextColor={colors.textDim}
+                      placeholderTextColor={colors.textMuted}
                       autoCapitalize="none"
                       autoCorrect={false}
                       accessibilityLabel={name}
@@ -248,7 +248,7 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: radius.md,
     padding: space.md,
     color: theme.colors.text,
-    fontFamily: fonts.regular,
+    fontFamily: theme.fonts.regular,
     fontSize: fontSize.md,
   },
 }))

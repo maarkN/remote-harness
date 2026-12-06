@@ -10,7 +10,7 @@ import { Alert, Switch, TextInput, View } from 'react-native'
 import { useShallow } from 'zustand/react/shallow'
 import { selectProfiles, useConnectionStore, useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
-import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { Button, Chip, Text } from '@/ui'
 import { useSessionsStore } from '../sessions/store'
 import { TemplatesSheet } from '../templates/TemplatesSheet'
@@ -131,7 +131,7 @@ export function ScheduleEditorForm({
         value={form.title}
         onChangeText={(title) => patch({ title })}
         placeholder={t('schedules.titlePlaceholder')}
-        placeholderTextColor={colors.textDim}
+        placeholderTextColor={colors.textMuted}
         maxLength={SCHEDULE_TITLE_MAX}
         returnKeyType="done"
         accessibilityLabel={t('schedules.titleLabel')}
@@ -143,7 +143,7 @@ export function ScheduleEditorForm({
         value={form.prompt}
         onChangeText={(prompt) => patch({ prompt })}
         placeholder={t('schedules.promptPlaceholder')}
-        placeholderTextColor={colors.textDim}
+        placeholderTextColor={colors.textMuted}
         multiline
         accessibilityLabel={t('schedules.promptLabel')}
         style={[styles.input, styles.multiline]}
@@ -205,7 +205,7 @@ export function ScheduleEditorForm({
             value={draft.cwd}
             onChangeText={(cwd) => setDraft((d) => ({ ...d, cwd }))}
             placeholder={t('schedules.folderPlaceholder')}
-            placeholderTextColor={colors.textDim}
+            placeholderTextColor={colors.textMuted}
             autoCapitalize="none"
             autoCorrect={false}
             accessibilityLabel={t('schedules.folderLabel')}
@@ -242,7 +242,7 @@ export function ScheduleEditorForm({
               />
             ))}
           </View>
-          <Text size="xs" color="textDim">
+          <Text size="xs" color="textMuted">
             {t('schedules.daysHint')}
           </Text>
         </>
@@ -253,7 +253,7 @@ export function ScheduleEditorForm({
             value={form.date}
             onChangeText={(date) => patch({ date })}
             placeholder="2026-12-31"
-            placeholderTextColor={colors.textDim}
+            placeholderTextColor={colors.textMuted}
             keyboardType="numbers-and-punctuation"
             accessibilityLabel={t('schedules.dateLabel')}
             style={styles.input}
@@ -265,12 +265,12 @@ export function ScheduleEditorForm({
         value={form.time}
         onChangeText={(time) => patch({ time })}
         placeholder="09:00"
-        placeholderTextColor={colors.textDim}
+        placeholderTextColor={colors.textMuted}
         keyboardType="numbers-and-punctuation"
         accessibilityLabel={t('schedules.timeLabel')}
         style={styles.input}
       />
-      <Text size="xs" color="textDim">
+      <Text size="xs" color="textMuted">
         {t('schedules.clockHint')}
       </Text>
 
@@ -287,7 +287,7 @@ export function ScheduleEditorForm({
       </View>
 
       {error ? (
-        <Text size="xs" color={error === 'promptTooLong' ? 'danger' : 'textDim'}>
+        <Text size="xs" color={error === 'promptTooLong' ? 'danger' : 'textMuted'}>
           {t(`schedules.errors.${error}`, { max: SCHEDULE_PROMPT_MAX })}
         </Text>
       ) : null}
@@ -324,12 +324,12 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: radius.md,
     padding: space.md,
     color: theme.colors.text,
-    fontFamily: fonts.regular,
+    fontFamily: theme.fonts.regular,
     fontSize: fontSize.md,
   },
   multiline: { minHeight: 108, textAlignVertical: 'top' },
   row: { flexDirection: 'row' },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   actions: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingTop: space.xs },
   flex: { flex: 1 },

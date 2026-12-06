@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Alert, Pressable, ScrollView, View } from 'react-native'
 import { makeStyles, radius, space } from '@/core/theme'
 import { Text } from '@/ui'
+import { keyAccessibilityName } from '../key-names'
 
 /** `confirm` asks before sending (texts in the catalogs). */
 export type KeySpec = { key: Key; label: string; confirm?: 'ctrlC' }
@@ -53,6 +54,9 @@ export function KeyBar({
       key={spec.key}
       disabled={disabled}
       onPress={() => press(spec)}
+      accessibilityRole="button"
+      accessibilityLabel={keyAccessibilityName(spec.key, t)}
+      accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => [
         styles.key,
         spec.key === 'Escape' && styles.esc,
@@ -63,6 +67,7 @@ export function KeyBar({
         size="sm"
         weight="medium"
         color={spec.key === 'Escape' || spec.key === 'C-c' ? 'accentText' : 'text'}
+        chrome
       >
         {spec.label}
       </Text>
@@ -86,9 +91,10 @@ const useStyles = makeStyles((theme) => ({
   bar: { flexGrow: 0 },
   row: { gap: space.xs, paddingHorizontal: space.sm, paddingVertical: space.xs },
   wrap: { flexDirection: 'row', flexWrap: 'wrap' },
+  // Grows with the label (capped at 150 %, #645) instead of clipping it.
   key: {
     minWidth: 40,
-    height: 32,
+    minHeight: 32,
     paddingHorizontal: space.sm,
     alignItems: 'center',
     justifyContent: 'center',

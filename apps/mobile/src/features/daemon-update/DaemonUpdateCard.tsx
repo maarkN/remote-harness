@@ -5,7 +5,7 @@ import { Alert, StyleSheet, View } from 'react-native'
 import { useConnectionStore, useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
 import { space } from '@/core/theme'
-import { Button, Card, Text } from '@/ui'
+import { Button, Card, Heading, Text } from '@/ui'
 import { checkDaemonUpdate, startDaemonUpdate, useDaemonUpdateStore } from './store'
 import { confirmationWarnings, daemonUpdatePhase, runNote, startRefusal } from './view'
 
@@ -79,7 +79,7 @@ export function DaemonUpdateCard() {
   return (
     <Card>
       <View style={styles.gap}>
-        <Text weight="bold">{t('daemonUpdate.title')}</Text>
+        <Heading>{t('daemonUpdate.title')}</Heading>
         <View style={styles.row}>
           <Text size="sm" color="textMuted">
             {t('daemonUpdate.version')}

@@ -3,8 +3,8 @@ import { ClipboardList } from 'lucide-react-native'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ScrollView, TextInput, View } from 'react-native'
-import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
-import { Button, Text } from '@/ui'
+import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { Button, Heading, Text } from '@/ui'
 import { Markdown } from '../../conversation/components/Markdown'
 
 type Props = {
@@ -27,9 +27,9 @@ export function PlanCard({ plan, busy, onAnswer }: Props) {
     <View style={styles.card}>
       <View style={styles.header}>
         <ClipboardList size={16} color={colors.accentText} />
-        <Text weight="bold" color="accentText" style={styles.flex}>
+        <Heading color="accentText" style={styles.flex}>
           {t('permissions.plan.title')}
-        </Text>
+        </Heading>
       </View>
       <ScrollView style={styles.plan} nestedScrollEnabled>
         {plan ? (
@@ -57,6 +57,7 @@ export function PlanCard({ plan, busy, onAnswer }: Props) {
               label={t('permissions.plan.cancel')}
               variant="ghost"
               compact
+              tall
               flex
               disabled={busy}
               onPress={() => setPlanning(false)}
@@ -65,6 +66,7 @@ export function PlanCard({ plan, busy, onAnswer }: Props) {
               label={t('permissions.plan.keepPlanning')}
               variant="primary"
               compact
+              tall
               flex
               loading={busy}
               onPress={() => decide('keepPlanning')}
@@ -77,12 +79,14 @@ export function PlanCard({ plan, busy, onAnswer }: Props) {
             label={t('permissions.plan.acceptEdits')}
             variant="success"
             compact
+            tall
             loading={busy}
             onPress={() => decide('acceptEdits')}
           />
           <Button
             label={t('permissions.plan.reviewEdits')}
             compact
+            tall
             disabled={busy}
             onPress={() => decide('default')}
           />
@@ -90,6 +94,7 @@ export function PlanCard({ plan, busy, onAnswer }: Props) {
             label={t('permissions.plan.keepPlanning')}
             variant="ghost"
             compact
+            tall
             disabled={busy}
             onPress={() => setPlanning(true)}
           />
@@ -125,10 +130,10 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: radius.md,
     padding: space.sm,
     color: theme.colors.text,
-    fontFamily: fonts.regular,
+    fontFamily: theme.fonts.regular,
     fontSize: fontSize.sm,
     textAlignVertical: 'top',
   },
-  column: { gap: space.sm, marginTop: space.sm },
-  actions: { flexDirection: 'row', gap: space.sm, marginTop: space.sm },
+  column: { gap: space.md, marginTop: space.sm },
+  actions: { flexDirection: 'row', gap: space.md, marginTop: space.sm },
 }))

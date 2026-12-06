@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TextInput, View } from 'react-native'
-import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { Button, Card, Text } from '@/ui'
 
 /**
@@ -39,7 +39,7 @@ export function ConfirmCodeStep(props: {
           onChangeText={setDigits}
           accessibilityLabel={t('pairing.confirm.label')}
           placeholder="000 000"
-          placeholderTextColor={colors.textDim}
+          placeholderTextColor={colors.textMuted}
           keyboardType="number-pad"
           textContentType="oneTimeCode"
           autoComplete="one-time-code"
@@ -81,7 +81,7 @@ const useStyles = makeStyles((theme) => ({
     paddingHorizontal: space.md,
     paddingVertical: space.md,
     color: theme.colors.text,
-    fontFamily: fonts.regular,
+    fontFamily: theme.fonts.regular,
     fontSize: fontSize.xl,
     letterSpacing: 4,
     textAlign: 'center',

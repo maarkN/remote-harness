@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Keyboard, Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native'
 import { useKeyboardHeight } from '@/core/platform/use-keyboard-height'
-import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { agentLabel } from '@/features/sessions/agent'
-import { Button, Text } from '@/ui'
+import { Button, Heading, Text } from '@/ui'
 import {
   buildAnswers,
   EMPTY_SELECTION,
@@ -59,9 +59,9 @@ export function QuestionCard({ questions, title, busy, onAnswer, onDecline }: Pr
     <View style={styles.card}>
       <View style={styles.header}>
         <MessageCircleQuestionMark size={16} color={colors.accentText} />
-        <Text weight="bold" color="accentText" style={styles.flex} numberOfLines={2}>
+        <Heading color="accentText" style={styles.flex} numberOfLines={2}>
           {title ?? t('permissions.question.title', { agent: agentLabel(null, t, { sentence: true }) })}
-        </Text>
+        </Heading>
       </View>
       <ScrollView
         ref={body}
@@ -156,6 +156,7 @@ export function QuestionCard({ questions, title, busy, onAnswer, onDecline }: Pr
           label={t('permissions.question.decline')}
           variant="danger"
           compact
+          tall
           flex
           disabled={busy}
           onPress={onDecline}
@@ -165,6 +166,7 @@ export function QuestionCard({ questions, title, busy, onAnswer, onDecline }: Pr
             label={t('permissions.question.back')}
             variant="secondary"
             compact
+            tall
             disabled={busy}
             onPress={() => setStepIndex(index - 1)}
           />
@@ -174,6 +176,7 @@ export function QuestionCard({ questions, title, busy, onAnswer, onDecline }: Pr
             label={t('permissions.question.send')}
             variant="primary"
             compact
+            tall
             flex
             loading={busy}
             disabled={!complete}
@@ -184,6 +187,7 @@ export function QuestionCard({ questions, title, busy, onAnswer, onDecline }: Pr
             label={t('permissions.question.next')}
             variant="primary"
             compact
+            tall
             flex
             disabled={busy || !answered}
             onPress={() => setStepIndex(index + 1)}
@@ -239,8 +243,8 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: radius.md,
     padding: space.sm,
     color: theme.colors.text,
-    fontFamily: fonts.regular,
+    fontFamily: theme.fonts.regular,
     fontSize: fontSize.sm,
   },
-  actions: { flexDirection: 'row', gap: space.sm, marginTop: space.sm },
+  actions: { flexDirection: 'row', gap: space.md, marginTop: space.sm },
 }))

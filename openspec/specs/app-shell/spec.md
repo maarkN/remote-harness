@@ -123,15 +123,27 @@ The app SHALL define fixed colors for the agents, independent of the theme: Clau
 - **THEN** its badge keeps showing the two-letter code, exactly as before this change
 
 ### Requirement: Theme palettes
-The app SHALL ship five palettes, each defining every semantic token and the 16 ANSI colors: Dark (default; background `#0D0D0D`, accent `#E8A33D`), Light (background `#F3F3F1`, accent `#E8A33D`, `accentText #A0640A`), Dracula (background `#282A36`, accent `#BD93F9`, official terminal colors), Catppuccin Mocha (background `#1E1E2E`, accent `#FAB387`, official terminal colors) and Catppuccin Latte (background `#E6E9EF`, accent `#FE640B`, `accentText #D14F00`, official terminal colors). In every palette `text` MUST reach a 4.5:1 contrast ratio over `background`, `surface` and `surfaceRaised`, and `textMuted` and `accentText` MUST reach 3:1 over `background` and `surface`. Agent colors MUST NOT change with the theme.
+The app SHALL ship five palettes, each defining every semantic token and the 16 ANSI colors: Dark (default; background `#0D0D0D`, accent `#E8A33D`), Light (background `#F3F3F1`, accent `#E8A33D`, `accentText #925B09`), Dracula (background `#282A36`, accent `#BD93F9`, official terminal colors), Catppuccin Mocha (background `#1E1E2E`, accent `#FAB387`, official terminal colors) and Catppuccin Latte (background `#E6E9EF`, accent `#FE640B`, `accentText #A33E00`, official terminal colors). In every palette the text colors (`text`, `textMuted`, `accentText`, `success`, `warning`, `danger`, `info`) MUST reach a 4.5:1 contrast ratio over `background`, `surface` and `surfaceRaised`; `text` and `textMuted` MUST reach it over the selected row (`accentSoft` over `surface`); `accentText` and each status color MUST reach it over its own soft fill (`accentSoft`, `successSoft`, `warningSoft`, `dangerSoft`, `infoSoft`) composited over `background` and over `surface`; and `accentInk` MUST reach it over `accent`. `textDim` is decorative: it MUST reach 3:1 over the three surfaces and MUST NOT color text or placeholders, which use `textMuted` instead. A profile's color, where it paints a profile's name, SHALL keep its hue and have its lightness adjusted until it reaches 4.5:1 (3:1 for bold text) over the theme's surfaces and the selected row; a color that is not a hex color SHALL fall back to a theme text color. Agent colors MUST NOT change with the theme.
 
 #### Scenario: Body text contrast
 - **WHEN** the palette test runs
-- **THEN** every theme's `text` over its three surfaces measures at least 4.5:1
+- **THEN** every theme's text colors over its three surfaces measure at least 4.5:1
+
+#### Scenario: Status badges
+- **WHEN** a session row shows a warning badge (warning text on `warningSoft`) in the Light or Latte theme
+- **THEN** the text measures at least 4.5:1 against the fill as drawn over the card
 
 #### Scenario: Latte accent as text
 - **WHEN** a label is drawn in `accentText` on the Catppuccin Latte surface
-- **THEN** it uses `#D14F00`, not the `#FE640B` fill, and reads at 3:1 or better
+- **THEN** it uses `#A33E00`, not the `#FE640B` fill, and reads at 4.5:1 or better
+
+#### Scenario: Dim color stays decorative
+- **WHEN** a component passes `textDim` as a text color or a placeholder color
+- **THEN** the typecheck or the color guard test fails
+
+#### Scenario: Readable profile name
+- **WHEN** a profile colored `#E5C07B` (a setup default) is shown in bold on the Light theme
+- **THEN** its name is drawn in a darker shade of that hue that reaches 3:1 over every surface, and the profile's stored color does not change
 
 ### Requirement: Settings screen
 The Settings route SHALL be a list of sections that fits on one screen of a regular phone without scrolling, in this order: **Computer**, **Devices**, **Appearance**, **Profiles**, **Sessions**, **Notifications**, **Permissions**, **Voice** and **App**. Each row SHALL show an icon, the section's title, one line with its current state and a chevron, and the app version SHALL stay under the list. Tapping a row SHALL open the section's own screen, titled after the section and with the usual back navigation, holding the cards that belong to it; the Permissions row SHALL open the Permissions screen directly (which lists every system permission the app and the computer rely on, its status, why it's needed, and how to fix it).
@@ -379,3 +391,169 @@ While the app is in the foreground, when a session other than the one on screen 
 #### Scenario: Replayed request
 - **WHEN** the app reconnects and the daemon lists a permission created ten minutes ago
 - **THEN** no banner appears for it; the Waiting for you strip still lists it
+
+### Requirement: Sheets reachable with a screen reader
+
+Every sheet the app draws over a screen (bottom sheets and centered pickers) SHALL expose its content to VoiceOver and TalkBack element by element: each row, switch, text field and button inside it MUST be reachable and activatable on its own, and the sheet MUST NOT be announced or activated as one element. The area outside the sheet that closes it on tap MUST NOT be a screen reader element, and it MUST NOT contain the sheet. While a sheet is open, VoiceOver MUST stay inside it (the screen behind is not reachable). With a screen reader, a sheet SHALL close only from its own controls (close, cancel, done or an action) or the VoiceOver escape gesture; the escape gesture MUST NOT close a sheet that does not close on a tap outside at that moment. Each sheet MUST keep a visible control that closes it. A source check MUST fail when a pressable with content is used as a sheet's backdrop.
+
+#### Scenario: Rows of a sheet are separate elements
+
+- **WHEN** VoiceOver is on and the user opens the theme, permission mode or session actions sheet
+- **THEN** swiping moves through the sheet's title, each option and its close button one at a time, and a double tap on an option chooses it without closing the sheet unless that option closes it
+
+#### Scenario: The backdrop is not reachable
+
+- **WHEN** VoiceOver is on and a sheet is open
+- **THEN** swiping never lands on the dimmed area outside the sheet nor on the screen behind it
+
+#### Scenario: Escape gesture closes the sheet
+
+- **WHEN** VoiceOver is on, a sheet is open and the user performs the escape gesture
+- **THEN** the sheet closes as with a tap outside it
+
+#### Scenario: A busy sheet stays open
+
+- **WHEN** the close session sheet is closing the session and the user taps outside it or performs the escape gesture
+- **THEN** the sheet stays open until the work ends
+
+#### Scenario: Touch users keep tap outside
+
+- **WHEN** VoiceOver is off and the user taps the dimmed area outside a sheet
+- **THEN** the sheet closes, and a tap inside the sheet does not close it
+
+#### Scenario: The pattern cannot come back
+
+- **WHEN** a source file wraps a sheet's content in a pressable backdrop
+- **THEN** the app's unit tests fail and name the file and line
+
+### Requirement: Custom controls with a screen reader
+
+Custom controls SHALL announce a translated label, a role and their state to VoiceOver and TalkBack. The title of each card and sheet MUST be announced as a heading. Glyphs that only decorate (bullets, dots, chevrons and arrows drawn as text, warning signs next to a text that already says it) MUST NOT be read aloud, also when they sit inside a control whose label is built from its content. A choice among options (permission modes, always-allow scopes, the new session's profile) MUST be exposed as radio buttons with a checked state instead of "●/○" glyphs. Every switch MUST have a label that names what it toggles. A dimmed backdrop that closes a sidebar or panel MUST have a label that says what it closes. All these texts MUST be translated in every app language.
+
+#### Scenario: Headings
+- **WHEN** VoiceOver is on and the user moves by headings in Settings
+- **THEN** each card's title (Appearance, Notifications, Computers…) is announced as a heading
+
+#### Scenario: Mode options are radios
+- **WHEN** VoiceOver focuses the "plan" option of the permission mode sheet while the session is in plan mode
+- **THEN** it reads "plan", its hint, "radio button, checked", and never "black circle"
+
+#### Scenario: Labeled switch
+- **WHEN** VoiceOver focuses a profile's switch in the session's mute controls
+- **THEN** it reads the profile's name and the switch's state
+
+#### Scenario: Sidebar backdrop
+- **WHEN** VoiceOver focuses the dimmed area next to the iPad's overlay sidebar
+- **THEN** it reads a translated "Hide sessions" button
+
+### Requirement: Type scale
+
+The app SHALL size text from one scale: 12, 13, 16, 18, 22 and 28 pt. Body text, conversation text and the prompt composer MUST be 16 pt, and no text in the app's screens MAY be smaller than 12 pt (the home screen widgets and the Live Activity keep their own sizes). Text MUST grow with the system text size (Dynamic Type), and conversation text MUST keep a line height of 1.5 times its size.
+
+#### Scenario: Default size
+- **WHEN** the system text size is the default and a session's reply is shown in the conversation
+- **THEN** its text is 16 pt on 24 pt lines, and the session card's time and folder are at least 12 pt
+
+#### Scenario: Text follows Dynamic Type
+- **WHEN** the user raises the system text size
+- **THEN** the conversation, the session list and Settings grow with it
+
+### Requirement: Layouts for large text
+
+When the system text size is 135 % of the default or more, the app SHALL be in large text mode, where layouts make room for text instead of cutting it: a text limited to N lines MAY take 2×N lines, the session card stacks its time and the items of its folder line one per line, the permission buttons (Deny, Always, Allow) stack vertically, and rows of details wrap. At every size, rows that hold text MUST grow with it and a button's label MUST wrap inside the button.
+
+#### Scenario: Session card at an accessibility size
+- **WHEN** the system text size is one of the accessibility sizes and the session list shows a session in a git worktree on a branch
+- **THEN** the card shows a title of up to two lines over the card's width, then the time, the folder, the branch and the worktree each on its own line, with no text overlapping another
+
+#### Scenario: Permission buttons stack
+- **WHEN** the system text size is one of the accessibility sizes and a permission card asks for an answer
+- **THEN** Deny, Always and Allow are full-width buttons one under the other, each label readable in full
+
+#### Scenario: Session details wrap
+- **WHEN** the system text size is one of the accessibility sizes and a session is open
+- **THEN** the agent, profile, folder and state under the navigation bar wrap onto as many lines as they need and the permission mode selector takes the next line, never drawn over them
+
+#### Scenario: Default sizes keep the compact layout
+- **WHEN** the system text size is the default
+- **THEN** the session card keeps its time beside the title and its folder line in one row, and the permission buttons share one row
+
+### Requirement: Screens usable at the largest text size
+
+At the largest accessibility text size the session list, the conversation and its composer SHALL stay usable. In large text mode the session list's header and the waiting strip MUST scroll with the list, and in a session the details above the conversation MUST scroll within 25 % of the window and the content between the conversation and the composer (permission cards, queue, banners) within 40 %. The empty composer MUST fit one line at the current text size.
+
+#### Scenario: The session list scrolls
+- **WHEN** the system text size is the largest accessibility size and the user scrolls the session list
+- **THEN** the header and the waiting strip scroll away and the sessions come into view
+
+#### Scenario: A permission in the conversation
+- **WHEN** the system text size is the largest accessibility size and a session with a pending permission is open
+- **THEN** the permission card scrolls within part of the screen, its Allow button can be reached by scrolling it, and the composer stays visible below it
+
+#### Scenario: Empty composer
+- **WHEN** the system text size is the largest accessibility size and the composer is empty
+- **THEN** its placeholder shows on one full line, not clipped by the field
+
+### Requirement: Capped text in bars and keys
+
+Text in fixed-height chrome SHALL grow with the system text size up to 150 % of its default size and no further, keeping its line limit: the titles drawn in the navigation bar, the special keys and the triggers of the toolbar above the keyboard. The keyboard toolbar MUST keep the same height with the keys collapsed and expanded, and no navigation bar title MAY be clipped.
+
+#### Scenario: Keys at the largest size
+- **WHEN** the system text size is the largest accessibility size and the user expands the special keys above the keyboard
+- **THEN** the keys show their labels at 150 % of their default size and the toolbar's height does not change
+
+#### Scenario: Session title in the navigation bar
+- **WHEN** the system text size is the largest accessibility size and a session is open
+- **THEN** its title in the navigation bar is one line at 150 % of its size, truncated at the end, and not cut at the top or bottom
+
+### Requirement: Touch targets and spacing
+
+Every control the app draws SHALL take touches over at least 28 × 28 pt, with extra touch area where the visual must stay small. The buttons that answer the agent (permission, waiting strip, plan, question and handover cards) MUST be at least 44 pt tall with 12 pt between them; filter chips MUST be at least 36 pt tall with 8 pt between them; and the actions in a session's navigation bar MUST be 12 pt apart.
+
+#### Scenario: Permission mode pill
+- **WHEN** a session is open and the user taps just above or below the permission mode pill
+- **THEN** the mode sheet opens, because the pill is at least 28 pt tall and its touch area extends past it
+
+#### Scenario: Answering a permission
+- **WHEN** a permission card shows Deny, Always and Allow
+- **THEN** each button is at least 44 pt tall and 12 pt from the next one
+
+#### Scenario: Removing a photo
+- **WHEN** a photo is attached to the prompt
+- **THEN** its remove button takes touches over at least 28 × 28 pt without covering the next photo's button
+
+#### Scenario: Filter chips
+- **WHEN** the session list shows its filter chips
+- **THEN** each chip is at least 36 pt tall and 8 pt from the next one
+
+#### Scenario: Header actions and title
+- **WHEN** a session with a long title is open on an iPhone
+- **THEN** the mute, terminal and more buttons are 12 pt apart and the title ends 12 pt or more before the first of them
+
+### Requirement: Bold Text
+
+When the system's Bold Text setting is on, the app SHALL draw every text and text field one weight heavier than designed: regular as medium, medium as bold, bold as extra bold and italic as medium italic, including the conversation's markdown and the navigation bar titles. The app MUST follow the setting when it changes, also while the app is in the background, without a restart.
+
+#### Scenario: Bold Text on
+- **WHEN** the user turns on Bold Text and returns to the app
+- **THEN** the session list's titles, the conversation and the prompt field are drawn one weight heavier
+
+#### Scenario: Bold Text off
+- **WHEN** Bold Text is off
+- **THEN** text keeps its designed weights
+
+### Requirement: Increase Contrast
+
+When the system asks for more contrast (Increase Contrast on iOS, High contrast text on Android), each theme SHALL switch to its high-contrast variant: the same surfaces and accent fill, with `text`, `textMuted`, `accentText` and the status colors at 7:1 or more over the surfaces, the selected row and their soft fills, icons at 4.5:1, `border` at 3:1 and `borderStrong` at 4.5:1, each color keeping its hue. A test MUST check these ratios for the five themes.
+
+#### Scenario: Increase Contrast in a light theme
+- **WHEN** the theme is Light and the user turns on Increase Contrast
+- **THEN** muted text, status colors and borders are drawn darker in the same hues, and the background does not change
+
+#### Scenario: Every theme has a variant
+- **WHEN** the palette test runs
+- **THEN** the high-contrast variant of each of the five themes meets the 7:1, 4.5:1 and 3:1 minimums
+
+#### Scenario: Setting changed while away
+- **WHEN** the user changes Increase Contrast in Settings and comes back to the app
+- **THEN** the app redraws in the matching variant

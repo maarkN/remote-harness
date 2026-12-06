@@ -71,7 +71,7 @@ export function RulesScreen() {
                 <Text weight="bold" numberOfLines={1}>
                   {shortPath(ruleFileTitle(file, profiles))}
                 </Text>
-                <Text size="xs" color="textDim" numberOfLines={1}>
+                <Text size="xs" color="textMuted" numberOfLines={1}>
                   {shortPath(file.file)}
                 </Text>
               </View>

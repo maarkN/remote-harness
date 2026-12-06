@@ -15,7 +15,7 @@ import {
   useThemeStore,
 } from '@/core/theme'
 import { setSessionDensity, useSessionDensityStore } from '@/features/sessions/density-store'
-import { Button, Card, Text } from '@/ui'
+import { Button, Card, Heading, SheetFrame, Text } from '@/ui'
 import { type ThemeRow, themeRowLabel, themeRows } from './theme-picker'
 
 /**
@@ -83,21 +83,19 @@ function ThemePickerSheet({ visible, onClose }: { visible: boolean; onClose: () 
   const rows = themeRows(preference, system, t)
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose}>
-        <Pressable style={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}>
-          <Text weight="bold">{t('settings.themeTitle')}</Text>
-          <ScrollView style={layout.list} contentContainerStyle={layout.listContent}>
-            {rows.map((row) => (
-              <ThemeOptionRow
-                key={row.choice}
-                row={row}
-                onPress={() => void setThemePreference(row.choice)}
-              />
-            ))}
-          </ScrollView>
-          <Button label={t('settings.themeDone')} variant="ghost" onPress={onClose} />
-        </Pressable>
-      </Pressable>
+      <SheetFrame
+        onClose={onClose}
+        style={styles.backdrop}
+        sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
+      >
+        <Heading>{t('settings.themeTitle')}</Heading>
+        <ScrollView style={layout.list} contentContainerStyle={layout.listContent}>
+          {rows.map((row) => (
+            <ThemeOptionRow key={row.choice} row={row} onPress={() => void setThemePreference(row.choice)} />
+          ))}
+        </ScrollView>
+        <Button label={t('settings.themeDone')} variant="ghost" onPress={onClose} />
+      </SheetFrame>
     </Modal>
   )
 }

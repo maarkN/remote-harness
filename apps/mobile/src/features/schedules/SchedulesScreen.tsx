@@ -99,13 +99,13 @@ export function SchedulesScreen() {
                   {describeWhen(schedule.when, t, i18n.language)} ·{' '}
                   {describeTarget(schedule.target, sessions, profiles, t)}
                 </Text>
-                <Text size="xs" color="textDim" numberOfLines={1}>
+                <Text size="xs" color="textMuted" numberOfLines={1}>
                   {describeNext(schedule, t, i18n.language)}
                 </Text>
                 <View style={styles.runRow}>
                   <Text
                     size="xs"
-                    color={attention ? 'warning' : 'textDim'}
+                    color={attention ? 'warning' : 'textMuted'}
                     numberOfLines={2}
                     style={styles.flex}
                   >

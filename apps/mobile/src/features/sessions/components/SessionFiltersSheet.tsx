@@ -1,9 +1,9 @@
 import type { Profile } from '@remote-harness/protocol'
 import { useTranslation } from 'react-i18next'
-import { Modal, Pressable, View } from 'react-native'
+import { Modal, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { makeStyles, radius, space } from '@/core/theme'
-import { Button, Text } from '@/ui'
+import { Button, Heading, SheetFrame } from '@/ui'
 import type { SessionFilter, SessionSort, StateFilter } from '../filter'
 import { SessionFilterChips } from './SessionFilterChips'
 
@@ -32,24 +32,24 @@ export function SessionFiltersSheet({
   const insets = useSafeAreaInsets()
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose}>
-        <Pressable style={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}>
-          <Text weight="bold" style={styles.title}>
-            {t('sessions.filters')}
-          </Text>
-          <View style={styles.chips}>
-            <SessionFilterChips
-              profiles={profiles}
-              filter={filter}
-              sort={sort}
-              onChangeFilter={onChangeFilter}
-              onToggleState={onToggleState}
-              onChangeSort={onChangeSort}
-            />
-          </View>
-          <Button label={t('common.close')} variant="ghost" onPress={onClose} />
-        </Pressable>
-      </Pressable>
+      <SheetFrame
+        onClose={onClose}
+        style={styles.backdrop}
+        sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
+      >
+        <Heading style={styles.title}>{t('sessions.filters')}</Heading>
+        <View style={styles.chips}>
+          <SessionFilterChips
+            profiles={profiles}
+            filter={filter}
+            sort={sort}
+            onChangeFilter={onChangeFilter}
+            onToggleState={onToggleState}
+            onChangeSort={onChangeSort}
+          />
+        </View>
+        <Button label={t('common.close')} variant="ghost" onPress={onClose} />
+      </SheetFrame>
     </Modal>
   )
 }
@@ -67,5 +67,5 @@ const useStyles = makeStyles((theme) => ({
     borderColor: theme.colors.border,
   },
   title: { paddingBottom: space.xxs },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.xs },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
 }))

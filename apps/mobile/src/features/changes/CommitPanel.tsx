@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, Linking, Switch, TextInput, View } from 'react-native'
 import { errorMessage } from '@/core/connection/error-message'
-import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { Button, Text } from '@/ui'
 import { ConfirmRow, ConfirmSheet } from './ConfirmSheet'
 import { actionBlocked, branchNameFrom, isProtectedBranch, onDefaultBranch } from './logic'
@@ -133,7 +133,7 @@ export function CommitPanel({
         value={message}
         onChangeText={setMessage}
         placeholder={t('changes.messagePlaceholder')}
-        placeholderTextColor={colors.textDim}
+        placeholderTextColor={colors.textMuted}
         accessibilityLabel={t('changes.messageLabel')}
         multiline
         style={inputStyle}
@@ -202,7 +202,7 @@ export function CommitPanel({
           </Text>
         ))}
         {paths.length > LISTED_FILES ? (
-          <Text size="xs" color="textDim">
+          <Text size="xs" color="textMuted">
             {t('changes.moreFiles', { count: paths.length - LISTED_FILES })}
           </Text>
         ) : null}
@@ -214,7 +214,11 @@ export function CommitPanel({
               <Text size="sm" style={styles.flex}>
                 {t('changes.newBranchFirst', { branch })}
               </Text>
-              <Switch value={newBranchOn} onValueChange={setNewBranchOn} />
+              <Switch
+                value={newBranchOn}
+                onValueChange={setNewBranchOn}
+                accessibilityLabel={t('changes.newBranchFirst', { branch })}
+              />
             </View>
             {newBranchOn ? (
               <TextInput
@@ -264,7 +268,7 @@ export function CommitPanel({
           value={prTitle}
           onChangeText={setPrTitle}
           placeholder={t('changes.prTitlePlaceholder')}
-          placeholderTextColor={colors.textDim}
+          placeholderTextColor={colors.textMuted}
           accessibilityLabel={t('changes.prTitlePlaceholder')}
           style={inputStyle}
         />
@@ -272,7 +276,7 @@ export function CommitPanel({
           value={prBody}
           onChangeText={setPrBody}
           placeholder={t('changes.prBodyPlaceholder')}
-          placeholderTextColor={colors.textDim}
+          placeholderTextColor={colors.textMuted}
           accessibilityLabel={t('changes.prBodyPlaceholder')}
           multiline
           style={[inputStyle, styles.body]}
@@ -307,7 +311,7 @@ const useStyles = makeStyles((theme) => ({
     borderWidth: 1,
     borderColor: theme.colors.border,
     backgroundColor: theme.colors.background,
-    fontFamily: fonts.regular,
+    fontFamily: theme.fonts.regular,
     fontSize: fontSize.md,
   },
   body: { minHeight: 100 },

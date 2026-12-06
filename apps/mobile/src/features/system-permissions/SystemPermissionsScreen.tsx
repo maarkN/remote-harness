@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Linking, Pressable, ScrollView, View } from 'react-native'
 import { makeStyles, space, useTheme } from '@/core/theme'
 import { shortPath } from '@/core/utils/time'
-import { Badge, type BadgeTone, Button, Card, Screen, Text } from '@/ui'
+import { Badge, type BadgeTone, Button, Card, Heading, Screen, Text } from '@/ui'
 import type { PermissionStatus } from './status.ts'
 import { useComputerPermissions } from './use-computer-permissions'
 import { type PhonePermissionId, usePhonePermissions } from './use-phone-permissions'
@@ -54,7 +54,7 @@ export function SystemPermissionsScreen() {
           />
         </Card>
         <Card>
-          <Text weight="bold">{t('systemPermissions.onThisPhone')}</Text>
+          <Heading>{t('systemPermissions.onThisPhone')}</Heading>
           {PHONE_ROWS.map((id) => {
             const row = phone.rows.find((r) => r.id === id)
             if (!row) return null
@@ -84,7 +84,7 @@ export function SystemPermissionsScreen() {
           })}
         </Card>
         <Card>
-          <Text weight="bold">{t('systemPermissions.onThisComputer')}</Text>
+          <Heading>{t('systemPermissions.onThisComputer')}</Heading>
           {!computer.supported ? (
             <Text size="xs" color="textMuted">
               {t('systemPermissions.computerUnsupported')}
@@ -181,7 +181,7 @@ function PermissionRow({
           {reason}
         </Text>
         {hint ? (
-          <Text size="xs" color="textDim">
+          <Text size="xs" color="textMuted">
             {hint}
           </Text>
         ) : null}

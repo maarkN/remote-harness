@@ -1,10 +1,10 @@
 import { StyleSheet, View } from 'react-native'
-import { type ColorName, radius, space, useTheme } from '@/core/theme'
+import { type ColorName, radius, space, type TextColorName, useTheme } from '@/core/theme'
 import { Text } from './Text'
 
 export type BadgeTone = 'accent' | 'success' | 'warning' | 'danger' | 'info' | 'muted'
 
-const TONES: Record<BadgeTone, { bg: ColorName; fg: ColorName; dot: ColorName }> = {
+const TONES: Record<BadgeTone, { bg: ColorName; fg: TextColorName; dot: ColorName }> = {
   accent: { bg: 'accentSoft', fg: 'accentText', dot: 'accent' },
   success: { bg: 'successSoft', fg: 'success', dot: 'success' },
   warning: { bg: 'warningSoft', fg: 'warning', dot: 'warning' },

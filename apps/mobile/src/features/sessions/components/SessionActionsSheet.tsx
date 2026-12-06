@@ -17,7 +17,7 @@ import { useTranslation } from 'react-i18next'
 import { Modal, Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
-import { AgentBadge, Button, ProfileTag, Text } from '@/ui'
+import { AgentBadge, Button, Heading, ProfileTag, SheetFrame, Text } from '@/ui'
 import type { SessionAction, SessionActionItem } from '../actions'
 import { sessionAgent } from '../agent'
 
@@ -56,40 +56,42 @@ export function SessionActionsSheet({
   const agent = session ? sessionAgent(session) : null
   return (
     <Modal visible={session !== null} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose}>
-        <Pressable style={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}>
-          <View style={styles.header}>
-            {agent ? <AgentBadge agent={agent} /> : null}
-            <Text weight="bold" numberOfLines={1} style={styles.title}>
-              {session?.title || t('common.session')}
-            </Text>
-            {profile ? <ProfileTag profile={profile} /> : null}
-          </View>
-          {items.map((item) => {
-            const Icon = ICONS[item.key]
-            const color = item.destructive ? 'danger' : 'text'
-            return (
-              <Pressable
-                key={item.key}
-                accessibilityRole="menuitem"
-                onPress={() => onSelect(item.key)}
-                style={({ pressed }) => [styles.item, pressed && styles.pressed]}
-              >
-                <Icon size={18} color={item.destructive ? colors.danger : colors.textMuted} />
-                <View style={styles.text}>
-                  <Text color={color}>{item.label}</Text>
-                  {item.detail ? (
-                    <Text size="xs" color="textMuted" numberOfLines={1}>
-                      {item.detail}
-                    </Text>
-                  ) : null}
-                </View>
-              </Pressable>
-            )
-          })}
-          <Button label={t('common.cancel')} variant="ghost" onPress={onClose} />
-        </Pressable>
-      </Pressable>
+      <SheetFrame
+        onClose={onClose}
+        style={styles.backdrop}
+        sheetStyle={[styles.sheet, { paddingBottom: insets.bottom + space.md }]}
+      >
+        <View style={styles.header}>
+          {agent ? <AgentBadge agent={agent} /> : null}
+          <Heading numberOfLines={1} style={styles.title}>
+            {session?.title || t('common.session')}
+          </Heading>
+          {profile ? <ProfileTag profile={profile} /> : null}
+        </View>
+        {items.map((item) => {
+          const Icon = ICONS[item.key]
+          const color = item.destructive ? 'danger' : 'text'
+          return (
+            <Pressable
+              key={item.key}
+              accessibilityRole="menuitem"
+              onPress={() => onSelect(item.key)}
+              style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+            >
+              <Icon size={18} color={item.destructive ? colors.danger : colors.textMuted} />
+              <View style={styles.text}>
+                <Text color={color}>{item.label}</Text>
+                {item.detail ? (
+                  <Text size="xs" color="textMuted" numberOfLines={1}>
+                    {item.detail}
+                  </Text>
+                ) : null}
+              </View>
+            </Pressable>
+          )
+        })}
+        <Button label={t('common.cancel')} variant="ghost" onPress={onClose} />
+      </SheetFrame>
     </Modal>
   )
 }

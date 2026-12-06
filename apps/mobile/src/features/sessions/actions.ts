@@ -94,3 +94,15 @@ export function swipeSides(
     end: ['more', session.controllable ? 'close' : 'hide'],
   }
 }
+
+/** A session card's screen reader action: a swipe action, More (the action sheet) or Subagents. */
+export type RowAccessibilityAction = SessionAction | 'more' | 'subagents'
+
+/**
+ * The screen reader actions of a session card (#647), the alternative to swiping and long-pressing:
+ * the swipe actions in visual order, Subagents when it has any, and More (the action sheet) last.
+ */
+export function rowAccessibilityActions(sides: SwipeSides, hasSubagents: boolean): RowAccessibilityAction[] {
+  const swipe = [...sides.start, ...sides.end].filter((key): key is SessionAction => key !== 'more')
+  return [...swipe, ...(hasSubagents ? (['subagents'] as const) : []), 'more']
+}

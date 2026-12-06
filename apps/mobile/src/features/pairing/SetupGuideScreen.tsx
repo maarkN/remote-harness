@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AccessibilityInfo, Linking, ScrollView, Share, View } from 'react-native'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
-import { Button, Card, Chip, Screen, Text } from '@/ui'
+import { Button, Card, Chip, Heading, Screen, Text } from '@/ui'
 import {
   buildSetupGuide,
   COMPUTER_SYSTEMS,
@@ -61,9 +61,7 @@ export function SetupGuideScreen() {
                       {index + 1}
                     </Text>
                   </View>
-                  <Text weight="bold" style={styles.flex}>
-                    {step.title}
-                  </Text>
+                  <Heading style={styles.flex}>{step.title}</Heading>
                 </View>
                 {step.id === 'install' ? (
                   <View
@@ -106,7 +104,7 @@ export function SetupGuideScreen() {
           )
         })}
 
-        <Text size="sm" color="textDim" style={styles.footer}>
+        <Text size="sm" color="textMuted" style={styles.footer}>
           {t('setupGuide.help', { url: REPO_URL })}
         </Text>
       </ScrollView>
@@ -127,7 +125,7 @@ const useStyles = makeStyles((theme) => ({
     justifyContent: 'center',
     backgroundColor: theme.colors.accent,
   },
-  systems: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
+  systems: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   code: {
     backgroundColor: theme.colors.background,
     borderColor: theme.colors.border,

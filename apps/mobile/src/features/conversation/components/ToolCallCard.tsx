@@ -1,9 +1,16 @@
 import type { TranscriptEntry } from '@remote-harness/protocol'
-import { ChevronDown, ChevronRight } from 'lucide-react-native'
+import {
+  ChevronDown,
+  ChevronRight,
+  CircleCheck,
+  CircleX,
+  LoaderCircle,
+  type LucideIcon,
+} from 'lucide-react-native'
 import { memo, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, ScrollView, View } from 'react-native'
-import { makeStyles, radius, space, useTheme } from '@/core/theme'
+import { makeStyles, radius, space, type TextColorName, useTheme } from '@/core/theme'
 import { SideScroll, Text } from '@/ui'
 import { showCommandMenu } from '../../commands/command-menu'
 import { useRunCommand } from '../../commands/run-context'
@@ -23,6 +30,15 @@ type Use = Extract<TranscriptEntry, { kind: 'tool_use' }>
 type Result = Extract<TranscriptEntry, { kind: 'tool_result' }>
 
 const RESULT_TABS: readonly ToolTab[] = ['output', 'json']
+
+type ToolStatus = 'running' | 'ok' | 'error'
+
+/** One icon per state, as on the subagent icons, so the state is not told by color alone (#647). */
+const STATUS_LOOK: Record<ToolStatus, { icon: LucideIcon; color: TextColorName }> = {
+  running: { icon: LoaderCircle, color: 'warning' },
+  ok: { icon: CircleCheck, color: 'success' },
+  error: { icon: CircleX, color: 'danger' },
+}
 
 export const ToolCallCard = memo(function ToolCallCard({
   use,
@@ -56,9 +72,9 @@ export const ToolCallCard = memo(function ToolCallCard({
         ]
       : undefined
   const diff = useMemo(() => (use ? cachedDiffForTool(use, t) : null), [use, t])
-  const status: 'running' | 'ok' | 'error' = !result ? 'running' : result.isError ? 'error' : 'ok'
+  const status: ToolStatus = !result ? 'running' : result.isError ? 'error' : 'ok'
   const Icon = open ? ChevronDown : ChevronRight
-  const dotColor = status === 'running' ? 'warning' : status === 'error' ? 'danger' : 'success'
+  const StatusIcon = STATUS_LOOK[status].icon
   const firstLine = result?.content.split('\n').find((l) => l.trim()) ?? ''
   const images = result?.images ?? []
   const emptyText =
@@ -69,6 +85,9 @@ export const ToolCallCard = memo(function ToolCallCard({
       <Pressable
         onPress={() => setOpen(!open)}
         onLongPress={commandMenu}
+        accessibilityRole="button"
+        accessibilityLabel={`${title}, ${t(`a11y.toolStatus.${status}`)}`}
+        accessibilityState={{ expanded: open }}
         accessibilityHint={commandMenu ? t('commands.longPressHint') : undefined}
         accessibilityActions={commandActions}
         onAccessibilityAction={
@@ -82,9 +101,7 @@ export const ToolCallCard = memo(function ToolCallCard({
         }
         style={styles.header}
       >
-        <Text size="sm" color={dotColor}>
-          ●
-        </Text>
+        <StatusIcon size={14} color={colors[STATUS_LOOK[status].color]} strokeWidth={2.25} />
         <Text size="sm" weight="medium" style={styles.flex} numberOfLines={open ? undefined : 1}>
           {title}
         </Text>
@@ -96,6 +113,7 @@ export const ToolCallCard = memo(function ToolCallCard({
           color={result.isError ? 'danger' : 'textMuted'}
           numberOfLines={1}
           style={styles.preview}
+          accessibilityLabel={firstLine || emptyText}
         >
           ⎿ {firstLine || emptyText}
         </Text>

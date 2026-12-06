@@ -166,12 +166,12 @@ function FileRow({
             {file.path}
           </Text>
           {file.oldPath ? (
-            <Text size="xs" color="textDim" numberOfLines={1}>
+            <Text size="xs" color="textMuted" numberOfLines={1}>
               {t('changes.renamedFrom', { path: file.oldPath })}
             </Text>
           ) : null}
           {file.generated ? (
-            <Text size="xs" color="textDim">
+            <Text size="xs" color="textMuted">
               {t('changes.generated')}
             </Text>
           ) : null}

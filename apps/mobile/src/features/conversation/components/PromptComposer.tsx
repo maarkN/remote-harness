@@ -3,12 +3,20 @@ import * as Haptics from 'expo-haptics'
 import { ArrowUp } from 'lucide-react-native'
 import { forwardRef, type ReactNode, useLayoutEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ActivityIndicator, Platform, Pressable, TextInput, type TextInputProps, View } from 'react-native'
+import {
+  ActivityIndicator,
+  Platform,
+  Pressable,
+  TextInput,
+  type TextInputProps,
+  useWindowDimensions,
+  View,
+} from 'react-native'
 import Animated, { LayoutAnimationConfig, ReduceMotion, ZoomIn, ZoomOut } from 'react-native-reanimated'
 import { useKeyboardHeight } from '@/core/platform/use-keyboard-height'
-import { fontSize, fonts, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import type { AgentId } from '@/core/theme/agents'
-import { Text } from '@/ui'
+import { decorative, Text } from '@/ui'
 import { composerActions } from '../composer-actions'
 import { COMPOSER_MAX_HEIGHT, COMPOSER_MIN_HEIGHT, composerHeight } from '../composer-height'
 import { composerPlaceholder } from '../composer-placeholder'
@@ -90,7 +98,8 @@ export const PromptComposer = forwardRef<TextInput, Props>(function PromptCompos
   const [focused, setFocused] = useState(false)
   // Sized explicitly: the native multiline input keeps its old height when a send clears it from code.
   const [contentHeight, setContentHeight] = useState<number | null>(null)
-  const height = composerHeight(props.value, contentHeight, CONTENT_EXTRA)
+  const { fontScale } = useWindowDimensions()
+  const height = composerHeight(props.value, contentHeight, CONTENT_EXTRA, fontScale)
   const keyboardHeight = useKeyboardHeight()
   const expanded = useKeyboardToolbarStore((s) => s.expanded)
   const toolbar = keyboardToolbar({ os: Platform.OS, focused, keyboardHeight, expanded })
@@ -113,12 +122,12 @@ export const PromptComposer = forwardRef<TextInput, Props>(function PromptCompos
       ) : null}
       {props.attachments}
       {props.hint && hasText ? (
-        <Text size="xs" color="textDim" style={styles.hint}>
+        <Text size="xs" color="textMuted" style={styles.hint}>
           {props.hint}
         </Text>
       ) : null}
       <View style={styles.row}>
-        <Text color="accentText" weight="bold" style={styles.prompt}>
+        <Text color="accentText" weight="bold" style={styles.prompt} {...decorative}>
           {'>'}
         </Text>
         <View style={styles.field}>
@@ -151,8 +160,9 @@ export const PromptComposer = forwardRef<TextInput, Props>(function PromptCompos
           {/* A multiline input wraps its native placeholder; this one stays on one line. */}
           {props.value ? null : (
             <Text
-              color="textDim"
+              color="textMuted"
               numberOfLines={1}
+              fixedLines
               importantForAccessibility="no"
               accessibilityElementsHidden
               style={styles.placeholder}
@@ -180,6 +190,13 @@ export const PromptComposer = forwardRef<TextInput, Props>(function PromptCompos
                 accessibilityLabel={props.hint ? t('queue.queueLabel') : t('common.send')}
                 accessibilityHint={props.hint ?? undefined}
                 accessibilityState={{ disabled: !canSend, busy: props.sending }}
+                // The long press's "Send now" for screen readers (#647).
+                accessibilityActions={
+                  props.onSendNow && canSend ? [{ name: 'sendNow', label: t('queue.sendNow') }] : undefined
+                }
+                onAccessibilityAction={(event) => {
+                  if (event.nativeEvent.actionName === 'sendNow') props.onSendNow?.()
+                }}
                 hitSlop={6}
                 disabled={!canSend}
                 onPress={props.onSend}
@@ -238,7 +255,7 @@ const useStyles = makeStyles((theme) => ({
     borderColor: theme.colors.border,
     backgroundColor: theme.colors.surface,
     color: theme.colors.text,
-    fontFamily: fonts.regular,
+    fontFamily: theme.fonts.regular,
     fontSize: fontSize.md,
   },
   // Over the empty input, where the native placeholder would be (padding + border).

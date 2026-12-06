@@ -2,12 +2,12 @@ import type { CodexPreset, PermissionMode, SelectableMode } from '@remote-harnes
 import * as Haptics from 'expo-haptics'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Modal, Pressable, View } from 'react-native'
+import { Alert, Modal, Pressable } from 'react-native'
 import { useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
 import { agentLabel } from '@/features/sessions/agent'
-import { Button, Text } from '@/ui'
+import { Button, Heading, SheetFrame, Text } from '@/ui'
 import {
   CODEX_PRESETS,
   codexPermissionsLabel,
@@ -75,44 +75,48 @@ export function ModeSelector({
       <Pressable
         disabled={disabled}
         onPress={() => setOpen(true)}
+        hitSlop={PILL_SLOP}
         style={[styles.pill, { borderColor: tone, opacity: disabled ? 0.4 : 1 }]}
-        accessibilityLabel={t('mode.title')}
+        accessibilityRole="button"
+        accessibilityLabel={mode ? t('a11y.mode', { mode: t(`mode.labels.${mode}`) }) : t('mode.title')}
       >
         <Text size="xs" weight="medium" style={{ color: tone }}>
           {mode ? t(`mode.labels.${mode}`) : '—'}
         </Text>
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
-        <Pressable style={styles.backdrop} onPress={() => setOpen(false)}>
-          <View style={styles.sheet}>
-            <Text weight="bold">{t('mode.title')}</Text>
-            <Text size="xs" color="textMuted">
-              {t('mode.hint')}
-            </Text>
-            {SELECTABLE_MODES.map((m) => (
-              <Pressable
-                key={m}
-                disabled={busy}
-                onPress={() => choose(m)}
-                style={[styles.option, m === mode && styles.selected]}
-              >
-                <Text weight="medium" color={m === 'auto' ? 'danger' : 'text'}>
-                  {m === mode ? '● ' : '○ '}
-                  {t(`mode.labels.${m}`)}
-                </Text>
-                <Text size="xs" color="textDim">
-                  {t(`mode.hints.${m}`)}
-                </Text>
-              </Pressable>
-            ))}
-            <Button
-              label={busy ? t('mode.switching') : t('common.close')}
-              variant="ghost"
+        <SheetFrame onClose={() => setOpen(false)} style={styles.backdrop} sheetStyle={styles.sheet}>
+          <Heading>{t('mode.title')}</Heading>
+          <Text size="xs" color="textMuted">
+            {t('mode.hint')}
+          </Text>
+          {SELECTABLE_MODES.map((m) => (
+            <Pressable
+              key={m}
               disabled={busy}
-              onPress={() => setOpen(false)}
-            />
-          </View>
-        </Pressable>
+              onPress={() => choose(m)}
+              accessibilityRole="radio"
+              accessibilityLabel={t(`mode.labels.${m}`)}
+              accessibilityHint={t(`mode.hints.${m}`)}
+              accessibilityState={{ checked: m === mode, disabled: busy }}
+              style={[styles.option, m === mode && styles.selected]}
+            >
+              <Text weight="medium" color={m === 'auto' ? 'danger' : 'text'}>
+                {m === mode ? '● ' : '○ '}
+                {t(`mode.labels.${m}`)}
+              </Text>
+              <Text size="xs" color="textMuted">
+                {t(`mode.hints.${m}`)}
+              </Text>
+            </Pressable>
+          ))}
+          <Button
+            label={busy ? t('mode.switching') : t('common.close')}
+            variant="ghost"
+            disabled={busy}
+            onPress={() => setOpen(false)}
+          />
+        </SheetFrame>
       </Modal>
     </>
   )
@@ -170,6 +174,7 @@ export function CodexPermissionsChip({
       <Pressable
         disabled={disabled}
         onPress={() => setOpen(true)}
+        hitSlop={PILL_SLOP}
         accessibilityRole="button"
         accessibilityLabel={t('mode.codex.a11y', { profile: label, policy: policyText })}
         style={[
@@ -182,49 +187,62 @@ export function CodexPermissionsChip({
         </Text>
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
-        <Pressable style={styles.backdrop} onPress={() => setOpen(false)}>
-          <View style={styles.sheet}>
-            <Text weight="bold">{t('mode.codex.title')}</Text>
-            <Text size="xs" color="textMuted">
-              {t('mode.codex.hint')}
-            </Text>
-            <Text size="xs" color="textMuted">
-              {t('mode.approvalPolicy', { policy: policyText })}
-            </Text>
-            {CODEX_PRESETS.map((preset) => (
-              <Pressable
-                key={preset}
-                disabled={busy}
-                onPress={() => void apply(preset)}
-                style={[styles.option, preset === current && styles.selected]}
-              >
-                <Text weight="medium">
-                  {preset === current ? '● ' : '○ '}
-                  {t(`mode.codex.labels.${codexPresetKey(preset)}`)}
-                </Text>
-                <Text size="xs" color="textDim">
-                  {t(`mode.codex.hints.${codexPresetKey(preset)}`)}
-                </Text>
-              </Pressable>
-            ))}
-            <Text size="xs" color="textMuted">
-              {t('mode.codex.fullAccessNote')}
-            </Text>
-            <Button
-              label={busy ? t('mode.switching') : t('common.close')}
-              variant="ghost"
+        <SheetFrame onClose={() => setOpen(false)} style={styles.backdrop} sheetStyle={styles.sheet}>
+          <Heading>{t('mode.codex.title')}</Heading>
+          <Text size="xs" color="textMuted">
+            {t('mode.codex.hint')}
+          </Text>
+          <Text size="xs" color="textMuted">
+            {t('mode.approvalPolicy', { policy: policyText })}
+          </Text>
+          {CODEX_PRESETS.map((preset) => (
+            <Pressable
+              key={preset}
               disabled={busy}
-              onPress={() => setOpen(false)}
-            />
-          </View>
-        </Pressable>
+              onPress={() => void apply(preset)}
+              accessibilityRole="radio"
+              accessibilityLabel={t(`mode.codex.labels.${codexPresetKey(preset)}`)}
+              accessibilityHint={t(`mode.codex.hints.${codexPresetKey(preset)}`)}
+              accessibilityState={{ checked: preset === current, disabled: busy }}
+              style={[styles.option, preset === current && styles.selected]}
+            >
+              <Text weight="medium">
+                {preset === current ? '● ' : '○ '}
+                {t(`mode.codex.labels.${codexPresetKey(preset)}`)}
+              </Text>
+              <Text size="xs" color="textMuted">
+                {t(`mode.codex.hints.${codexPresetKey(preset)}`)}
+              </Text>
+            </Pressable>
+          ))}
+          <Text size="xs" color="textMuted">
+            {t('mode.codex.fullAccessNote')}
+          </Text>
+          <Button
+            label={busy ? t('mode.switching') : t('common.close')}
+            variant="ghost"
+            disabled={busy}
+            onPress={() => setOpen(false)}
+          />
+        </SheetFrame>
       </Modal>
     </>
   )
 }
 
+/** Extra touch area around the mode pill. */
+const PILL_SLOP = 8
+
 const useStyles = makeStyles((theme) => ({
-  pill: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 3 },
+  // At least 28 pt tall, and the slop takes touches 8 pt around it (#648).
+  pill: {
+    minHeight: 28,
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.sm,
+    paddingVertical: 3,
+  },
   backdrop: { flex: 1, backgroundColor: theme.colors.backdrop, justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: theme.colors.surface,

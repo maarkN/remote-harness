@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { StyleSheet, View } from 'react-native'
 import { space } from '@/core/theme'
 import { PerformanceSwitch } from '@/features/performance/PerformanceSwitch'
-import { Button, Card, Text } from '@/ui'
+import { Button, Card, Heading, Text } from '@/ui'
 import { firebaseInBuild } from '../crashlytics'
 import { useErrorReportsStore } from '../store'
 import { PreferenceChoice } from './PreferenceChoice'
@@ -17,7 +17,7 @@ export function ErrorReportsCard() {
   return (
     <Card>
       <View style={styles.gap}>
-        <Text weight="bold">{t('errorReports.title')}</Text>
+        <Heading>{t('errorReports.title')}</Heading>
         <Text size="xs" color="textMuted">
           {t('errorReports.hint')}
         </Text>
@@ -31,7 +31,7 @@ export function ErrorReportsCard() {
             {t('errorReports.unavailable')}
           </Text>
         )}
-        <Text size="xs" color="textDim">
+        <Text size="xs" color="textMuted">
           {t('errorReports.recorded', { count })}
         </Text>
         <ShakeSwitch />

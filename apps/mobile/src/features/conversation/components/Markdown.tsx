@@ -11,7 +11,7 @@ import {
   type ViewStyle,
 } from 'react-native'
 import { MarkedTokenizer, Renderer, useMarkdown } from 'react-native-marked'
-import { fontSize, fonts, radius, space, type Theme, useTheme } from '@/core/theme'
+import { fontSize, radius, space, type Theme, useTheme } from '@/core/theme'
 import { SideScroll, Text } from '@/ui'
 import { showCommandMenu } from '../../commands/command-menu'
 import { isShellBlock, shellCommandText } from '../../commands/logic'
@@ -31,15 +31,20 @@ function markedOptions(theme: Theme) {
       spacing: { xs: space.xs, s: space.sm, m: space.md, l: space.lg },
     },
     styles: StyleSheet.create({
-      text: { fontFamily: fonts.regular, fontSize: fontSize.md, color: colors.text, lineHeight: 21 },
+      text: {
+        fontFamily: theme.fonts.regular,
+        fontSize: fontSize.md,
+        color: colors.text,
+        lineHeight: fontSize.md * 1.5,
+      },
       paragraph: { marginVertical: space.xs },
-      strong: { fontFamily: fonts.bold },
-      em: { fontFamily: fonts.italic },
-      h1: { fontFamily: fonts.bold, fontSize: fontSize.xl, color: colors.text },
-      h2: { fontFamily: fonts.bold, fontSize: fontSize.lg, color: colors.text },
-      h3: { fontFamily: fonts.bold, fontSize: fontSize.md, color: colors.text },
+      strong: { fontFamily: theme.fonts.bold },
+      em: { fontFamily: theme.fonts.italic },
+      h1: { fontFamily: theme.fonts.bold, fontSize: fontSize.xl, color: colors.text },
+      h2: { fontFamily: theme.fonts.bold, fontSize: fontSize.lg, color: colors.text },
+      h3: { fontFamily: theme.fonts.bold, fontSize: fontSize.md, color: colors.text },
       codespan: {
-        fontFamily: fonts.regular,
+        fontFamily: theme.fonts.regular,
         color: colors.accentText,
         backgroundColor: colors.surfaceRaised,
       },
@@ -50,10 +55,10 @@ function markedOptions(theme: Theme) {
         borderRadius: radius.md,
         padding: space.sm,
       },
-      codeText: { fontFamily: fonts.regular, fontSize: fontSize.sm, color: colors.text },
-      link: { color: colors.info, fontFamily: fonts.regular },
+      codeText: { fontFamily: theme.fonts.regular, fontSize: fontSize.sm, color: colors.text },
+      link: { color: colors.info, fontFamily: theme.fonts.regular },
       blockquote: { borderLeftColor: colors.accent, borderLeftWidth: 3, paddingLeft: space.sm },
-      li: { fontFamily: fonts.regular, fontSize: fontSize.md, color: colors.text },
+      li: { fontFamily: theme.fonts.regular, fontSize: fontSize.md, color: colors.text },
       hr: { backgroundColor: colors.border },
     }),
   }
@@ -156,7 +161,7 @@ function CodeBlock({
       style={style}
     >
       <View style={local.codeHeader}>
-        <Text size="xs" color="textDim">
+        <Text size="xs" color="textMuted">
           {codeLabel(language) ?? ''}
         </Text>
         <CopyButton value={code} label={t('conversation.copy.code')} />

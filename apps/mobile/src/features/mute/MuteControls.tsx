@@ -4,8 +4,8 @@ import { Alert, StyleSheet, Switch, View } from 'react-native'
 import { selectProfiles, useConnectionStore, useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
 import type { TFunction } from '@/core/i18n/create'
-import { space, useTheme } from '@/core/theme'
-import { Card, IconButton, Text } from '@/ui'
+import { readableTextColor, space, useTheme } from '@/core/theme'
+import { Card, Heading, IconButton, Text } from '@/ui'
 import { setMuted, useMuteStore } from './store'
 
 function toggle(
@@ -31,17 +31,18 @@ export function ProfileMuteCard() {
   return (
     <Card>
       <View style={styles.gap}>
-        <Text weight="bold">{t('mute.notifications')}</Text>
+        <Heading>{t('mute.notifications')}</Heading>
         {profiles.map((p) => {
           const muted = mutedProfiles.includes(p.id)
           return (
             <View key={p.id} style={styles.row}>
-              <Text size="sm" style={{ color: p.color }}>
+              <Text size="sm" style={{ color: readableTextColor(p.color, colors, false) ?? colors.text }}>
                 {p.name}
               </Text>
               <Switch
                 value={!muted}
                 onValueChange={(on) => toggle(client, 'profile', p.id, !on, t)}
+                accessibilityLabel={p.name}
                 trackColor={{ true: colors.accent, false: colors.borderStrong }}
               />
             </View>

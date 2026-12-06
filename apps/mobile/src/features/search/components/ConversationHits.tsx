@@ -36,7 +36,7 @@ export const ConversationHitsHeader = memo(function ConversationHitsHeader({
         ) : null}
       </View>
       {deviceOnly ? (
-        <Text size="xs" color="textDim">
+        <Text size="xs" color="textMuted">
           {deviceOnly === 'offline' ? t('search.deviceOnlyOffline') : t('search.deviceOnlyFailed')}
         </Text>
       ) : null}

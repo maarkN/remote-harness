@@ -11,9 +11,9 @@ import {
 import { memo, useContext, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, StyleSheet, View } from 'react-native'
-import { type ColorName, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { makeStyles, radius, space, type TextColorName, useTheme } from '@/core/theme'
 import { AGENT_COLORS } from '@/core/theme/agents'
-import { Text } from '@/ui'
+import { decorative, Text } from '@/ui'
 import { ImageStrip } from '../../images/ImageStrip'
 import { ConversationAgent } from '../agent-context'
 import { systemText, taskStatusText, taskTone } from '../timeline'
@@ -52,7 +52,9 @@ export const AssistantMessage = memo(function AssistantMessage({ text }: { text:
   const color = agent ? AGENT_COLORS[agent] : colors.accentText
   return (
     <View style={styles.assistant}>
-      <Text style={[styles.bullet, { color }]}>●</Text>
+      <Text style={[styles.bullet, { color }]} {...decorative}>
+        ●
+      </Text>
       <View style={styles.flex}>
         <Markdown text={text} />
       </View>
@@ -67,10 +69,15 @@ export const ThinkingBlock = memo(function ThinkingBlock({ text }: { text: strin
   const [open, setOpen] = useState(false)
   const Icon = open ? ChevronDown : ChevronRight
   return (
-    <Pressable onPress={() => setOpen(!open)} style={styles.thinking}>
+    <Pressable
+      onPress={() => setOpen(!open)}
+      style={styles.thinking}
+      accessibilityRole="button"
+      accessibilityState={{ expanded: open }}
+    >
       <View style={styles.row}>
         <Icon size={14} color={colors.textDim} />
-        <Text size="sm" color="textDim" weight="regular" style={styles.italic}>
+        <Text size="sm" color="textMuted" weight="regular" style={styles.italic}>
           {t('conversation.thinking')}
         </Text>
       </View>
@@ -99,7 +106,7 @@ export const SystemLine = memo(function SystemLine({
   const marker = COMMAND_MARKERS[subtype]
   return (
     <View style={styles.system}>
-      <LinkifiedText size="xs" color={marker ? 'info' : 'textDim'} selectable>
+      <LinkifiedText size="xs" color={marker ? 'info' : 'textMuted'} selectable>
         {`${marker ?? '·'} ${text}`}
       </LinkifiedText>
     </View>
@@ -109,7 +116,7 @@ export const SystemLine = memo(function SystemLine({
 /** Slash commands and `!` shell commands: shown like the line typed in Claude Code. */
 const COMMAND_MARKERS: Record<string, string> = { command: '›', bash_input: '!' }
 
-const TASK_TONES: Record<ReturnType<typeof taskTone>, { icon: LucideIcon; color: ColorName }> = {
+const TASK_TONES: Record<ReturnType<typeof taskTone>, { icon: LucideIcon; color: TextColorName }> = {
   done: { icon: CircleCheck, color: 'success' },
   failed: { icon: CircleX, color: 'danger' },
   stopped: { icon: CircleStop, color: 'warning' },
@@ -139,6 +146,7 @@ export const TaskNotification = memo(function TaskNotification({
       disabled={!note}
       onPress={() => setOpen(!open)}
       style={themed.task}
+      accessibilityRole={note ? 'button' : undefined}
       accessibilityLabel={`${t('conversation.task.label')}, ${statusText}: ${text}`}
       accessibilityState={note ? { expanded: open } : undefined}
     >
@@ -155,7 +163,7 @@ export const TaskNotification = memo(function TaskNotification({
         {note ? <Chevron size={14} color={colors.textDim} /> : null}
       </View>
       {open && note ? (
-        <LinkifiedText size="xs" color="textDim" style={styles.taskNote} selectable>
+        <LinkifiedText size="xs" color="textMuted" style={styles.taskNote} selectable>
           {note}
         </LinkifiedText>
       ) : null}
@@ -168,8 +176,13 @@ export const TaggedEntry = memo(function TaggedEntry({ tag, text }: { tag: strin
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   return (
-    <Pressable onPress={() => setOpen(!open)} style={styles.system} accessibilityState={{ expanded: open }}>
-      <Text size="xs" color="textDim">
+    <Pressable
+      onPress={() => setOpen(!open)}
+      style={styles.system}
+      accessibilityRole="button"
+      accessibilityState={{ expanded: open }}
+    >
+      <Text size="xs" color="textMuted">
         {open ? text : t('conversation.tagged', { tag })}
       </Text>
     </Pressable>
@@ -184,9 +197,14 @@ export const CompactSummary = memo(function CompactSummary({ text }: { text: str
   const [open, setOpen] = useState(false)
   const Chevron = open ? ChevronDown : ChevronRight
   return (
-    <Pressable onPress={() => setOpen(!open)} style={themed.task} accessibilityState={{ expanded: open }}>
+    <Pressable
+      onPress={() => setOpen(!open)}
+      style={themed.task}
+      accessibilityRole="button"
+      accessibilityState={{ expanded: open }}
+    >
       <View style={styles.taskRow}>
-        <Text size="xs" color="textDim" style={styles.flex}>
+        <Text size="xs" color="textMuted" style={styles.flex}>
           {t('conversation.compactSummary')}
         </Text>
         {open ? <CopyButton value={text} label={t('conversation.copy.message')} /> : null}
@@ -205,8 +223,13 @@ export const UnknownEntry = memo(function UnknownEntry({ raw }: { raw: string })
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   return (
-    <Pressable onPress={() => setOpen(!open)} style={styles.system}>
-      <Text size="xs" color="textDim">
+    <Pressable
+      onPress={() => setOpen(!open)}
+      style={styles.system}
+      accessibilityRole="button"
+      accessibilityState={{ expanded: open }}
+    >
+      <Text size="xs" color="textMuted">
         {open ? raw : t('conversation.unknownEntry')}
       </Text>
     </Pressable>
