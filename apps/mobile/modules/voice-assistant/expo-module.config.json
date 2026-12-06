@@ -1,7 +1,8 @@
 {
   "platforms": ["apple", "android"],
   "apple": {
-    "modules": ["VoiceAssistantModule"]
+    "modules": ["VoiceAssistantModule"],
+    "appDelegateSubscribers": ["VoiceAssistantAppDelegateSubscriber"]
   },
   "android": {
     "modules": ["expo.modules.voiceassistant.VoiceAssistantModule"]

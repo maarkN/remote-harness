@@ -994,6 +994,10 @@ const enUS = {
       'Rewrites the transcript into a clean prompt before inserting it. Claude Code and Codex sessions only.',
     pushToTalkTitle: 'Press and hold to record',
     pushToTalkHint: 'Hold the microphone button to record, release to stop, instead of tapping to toggle.',
+    /** Settings → Voice tip (iOS, #666): the App Shortcuts phrases follow. */
+    siriTitle: 'Siri and Shortcuts',
+    siriHint: 'Without opening the app, ask Siri:',
+    siriOpenShortcuts: 'Open Shortcuts',
     polishUnsupportedTitle: 'Polish dictation unavailable',
     polishUnsupported:
       "{{Machine}} can't polish dictation yet. On the computer, run `remote-harness update`. Using the original transcript.",
@@ -1795,6 +1799,8 @@ const enUS = {
     running_one: '{{count}} session is running.',
     running_other: '{{count}} sessions are running.',
     unreachable: 'Couldn’t reach your computer. Check that it is on and connected.',
+    /** Siri reads it before sending a reply (#666). */
+    confirmSend: 'Send “{{text}}” to “{{title}}”?',
     failed: 'Something went wrong, so nothing was sent.',
   },
   /** Screen opened by Google Assistant and the launcher shortcuts (`remoteharness://assistant/…`). */

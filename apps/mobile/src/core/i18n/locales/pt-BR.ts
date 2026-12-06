@@ -994,6 +994,9 @@ const ptBR = {
     pushToTalkTitle: 'Pressionar e segurar para gravar',
     pushToTalkHint:
       'Segure o botão do microfone para gravar e solte para parar, em vez de tocar para alternar.',
+    siriTitle: 'Siri e Atalhos',
+    siriHint: 'Sem abrir o app, peça à Siri:',
+    siriOpenShortcuts: 'Abrir Atalhos',
     polishUnsupportedTitle: 'Aprimorar ditado indisponível',
     polishUnsupported:
       '{{Machine}} ainda não aprimora o ditado. No computador, rode `remote-harness update`. Usando a transcrição original.',
@@ -1783,6 +1786,8 @@ const ptBR = {
     running_one: '{{count}} sessão está rodando.',
     running_other: '{{count}} sessões estão rodando.',
     unreachable: 'Não consegui falar com o seu computador. Veja se ele está ligado e conectado.',
+    /** Siri reads it before sending a reply (#666). */
+    confirmSend: 'Enviar “{{text}}” para “{{title}}”?',
     failed: 'Algo deu errado, então nada foi enviado.',
   },
   assistantLink: {
