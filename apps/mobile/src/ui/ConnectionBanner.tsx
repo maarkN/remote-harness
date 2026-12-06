@@ -1,6 +1,7 @@
+import { router } from 'expo-router'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AccessibilityInfo, StyleSheet, View } from 'react-native'
+import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native'
 import { useConnectionStore } from '@/core/connection'
 import { bannerKey } from '@/core/connection/banner'
 import { space, useTheme } from '@/core/theme'
@@ -38,8 +39,28 @@ export function ConnectionBanner() {
   }, [heard])
   if (!key || !text) return null
   const danger = status === 'unauthorized'
+  const background = { backgroundColor: danger ? colors.dangerSoft : colors.warningSoft }
+  // Rejected: this phone is no longer paired there, so the strip is the way back (#658).
+  if (key === 'unauthorized') {
+    const action = t('connection.banner.pairAgain')
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${text} ${action}`}
+        onPress={() => router.push('/pair')}
+        style={({ pressed }) => [styles.base, styles.tappable, background, pressed && styles.pressed]}
+      >
+        <Text size="xs" color="danger">
+          ● {text}{' '}
+          <Text size="xs" weight="bold" color="danger">
+            {action}
+          </Text>
+        </Text>
+      </Pressable>
+    )
+  }
   return (
-    <View style={[styles.base, { backgroundColor: danger ? colors.dangerSoft : colors.warningSoft }]}>
+    <View style={[styles.base, background]}>
       <Text size="xs" color={danger ? 'danger' : 'warning'} accessibilityLabel={text}>
         ● {text}
       </Text>
@@ -47,4 +68,8 @@ export function ConnectionBanner() {
   )
 }
 
-const styles = StyleSheet.create({ base: { paddingVertical: space.xs, paddingHorizontal: space.lg } })
+const styles = StyleSheet.create({
+  base: { paddingVertical: space.xs, paddingHorizontal: space.lg },
+  tappable: { minHeight: 44, justifyContent: 'center' },
+  pressed: { opacity: 0.7 },
+})
