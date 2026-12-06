@@ -1298,6 +1298,11 @@ const appConfig = (config: ConfigContext['config']): ExpoConfig => ({
           enableMinifyInReleaseBuilds: true,
           enableShrinkResourcesInReleaseBuilds: true,
           extraProguardRules: ANDROID_PROGUARD_RULES,
+          // Same Android SDK/NDK baseline across every app on the machine (maarkn:setup-android-versions).
+          compileSdkVersion: 36,
+          targetSdkVersion: 36,
+          buildToolsVersion: '36.0.0',
+          ndkVersion: '29.0.14206865',
         },
         ios: {
           // The precompiled Expo modules are built with one Swift version and fail to import with a
