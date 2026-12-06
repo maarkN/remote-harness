@@ -1,7 +1,6 @@
 import { Button, HStack, Image, ProgressView, Spacer, Text, VStack } from '@expo/ui/swift-ui'
 import {
   activityBackgroundTint,
-  clipShape,
   controlSize,
   font,
   foregroundStyle,
@@ -11,6 +10,7 @@ import {
   minimumScaleFactor,
   monospacedDigit,
   padding,
+  privacySensitive,
   progressViewStyle,
   resizable,
   strokeBorder,
@@ -18,35 +18,42 @@ import {
   truncationMode,
 } from '@expo/ui/swift-ui/modifiers'
 import { LIVE_ACTIVITY_NAME, type LiveStatusProps } from '@remote-harness/protocol'
-import { createLiveActivity } from 'expo-widgets'
+import { createLiveActivity, type LiveActivityEnvironment } from 'expo-widgets'
 
 /**
- * Lock screen and Dynamic Island layout of a session's live status. It runs in the widget runtime:
- * only `@expo/ui/swift-ui`, no app state, no imports used inside, so the texts arrive translated in
- * the props, the colors arrive in `props.palette` (the app theme; the literals below are the dark
- * theme, used when an older daemon sends none) and props from older daemons may lack the fields
- * after `startedAt`. The only icon is the session's agent badge (`Agent-<id>` from the widget
- * extension's asset catalog, #471) or, without an agent in the props, the app mark
- * (`LiveActivityIcon`); color encodes only the state (border, state pill, timer, progress bar,
- * current glyph). The big timer counts the time in the current state (working: the turn; waiting:
- * the wait); once done, the phrase "Finished after 12 min" takes its place (closed: the frozen
- * total); the right side says how long ago the phone was notified (and, waiting, the turn's working
- * time; done, when it finished), all self-updating `Text` dates, so no extra pushes.
+ * Lock screen and Dynamic Island layout of a session's live status (one activity per computer since
+ * #663: the props are the session that needs the user first, `summary` counts the others). It runs
+ * in the widget runtime: only `@expo/ui/swift-ui`, no app state, no imports used inside, so the
+ * texts arrive translated in the props, the colors per system appearance in `props.palette` (dark)
+ * and `props.paletteLight` (light; the literals below are the dark and light themes, used when an
+ * older daemon sends none) and props from older daemons may lack the fields after `startedAt`. The
+ * only icon is the session's agent glyph (`Agent-<id>` from the widget extension's asset catalog,
+ * #471) or, without an agent in the props, the transparent app mark (`LiveActivityIcon`, a template
+ * image tinted with the accent); color encodes only the state (border, state pill, timer, progress
+ * bar, current glyph, Dynamic Island symbols and keyline). The big timer counts the time in the
+ * current state (working: the turn; waiting: the wait); once done, the phrase "Finished after
+ * 12 min" takes its place (closed: the frozen total); the right side carries the summary of the
+ * other sessions (else, waiting, the turn's working time; done, when it finished), all
+ * self-updating `Text` dates, so no extra pushes. Text is 13 pt or larger and medium or heavier;
+ * the folder, the current step and the phrase are privacy sensitive (redacted when the Lock Screen
+ * hides sensitive content).
  * Nothing spins: widgets don't animate an indeterminate `ProgressView`, so progress is only the
  * ticking timer and, with a todo list, a determinate bar. While waiting, Deny and Allow are the only
  * controls (tapping the card opens the session): `deny:<requestId>` / `auth:allow:<requestId>` as
  * their target, which the app answers; `auth:` makes iOS ask for Face ID or the passcode before an
  * Allow on a locked phone, like the notification's Allow (see the expo-widgets patch).
  */
-function SessionActivityLayout(props: LiveStatusProps) {
+function SessionActivityLayout(props: LiveStatusProps, environment: LiveActivityEnvironment) {
   'widget'
-  const palette = props.palette
-  const background = palette ? palette.background : '#0D0D0D'
-  const text = palette ? palette.text : '#E8E6E3'
-  const textMuted = palette ? palette.textMuted : '#8A8784'
-  const accent = palette ? palette.accent : '#E8A33D'
-  const success = palette ? palette.success : '#7FB069'
-  const warning = palette ? palette.warning : '#F3DC7A'
+  // The palette of the system appearance the activity is drawn in (#663).
+  const light = environment?.colorScheme === 'light'
+  const palette = light ? props.paletteLight : props.palette
+  const background = palette ? palette.background : light ? '#F3F3F1' : '#0D0D0D'
+  const text = palette ? palette.text : light ? '#1B1A19' : '#E8E6E3'
+  const textMuted = palette ? palette.textMuted : light ? '#66635F' : '#989592'
+  const accent = palette ? palette.accent : light ? '#925B09' : '#E8A33D'
+  const success = palette ? palette.success : light ? '#336E2E' : '#7FB069'
+  const warning = palette ? palette.warning : light ? '#7C5D0A' : '#F3DC7A'
   const state = props.state
   const stateColor =
     state === 'waiting' ? warning : state === 'done' ? success : state === 'closed' ? textMuted : accent
@@ -62,10 +69,10 @@ function SessionActivityLayout(props: LiveStatusProps) {
   const tasks = props.tasks ?? ''
   const current = props.current ?? ''
   const progress = props.progress ?? null
-  // Newer daemons: the phrase (or the opted-in task), the card labels and the notify time.
+  // Newer daemons: the phrase (or the opted-in task), the card labels and the other sessions.
   const labels = props.labels ?? null
   const doing = props.task || props.activity || ''
-  const notifiedAt = props.notifiedAt ?? 0
+  const summary = props.summary ?? ''
   const changedAt = props.changedAt ?? 0
   const waiting = state === 'waiting'
   // "{time} ago" / "há {time}": the words around the live relative time.
@@ -73,6 +80,7 @@ function SessionActivityLayout(props: LiveStatusProps) {
   const agoBefore = agoParts.length === 2 ? (agoParts[0] ?? '') : ''
   const agoAfter = agoParts.length === 2 ? (agoParts[1] ?? '') : ''
   const stateLine = [props.status, props.step].filter((part) => part.length > 0).join(' · ')
+  // Only older daemons' layout still shows the counts (it has no summary); the card has none (#663).
   const meta = [progress ? `☑ ${progress.done}/${progress.total}` : '', tasks, props.tools]
     .filter((part) => part.length > 0)
     .join(' · ')
@@ -96,11 +104,16 @@ function SessionActivityLayout(props: LiveStatusProps) {
   // listed here because nothing is imported into the widget); the app mark otherwise.
   const agentBadges = ['claude', 'codex', 'gemini', 'kimi', 'qwen']
   const agent = props.agent ?? ''
-  const markAsset = agentBadges.includes(agent) ? `Agent-${agent}` : 'LiveActivityIcon'
+  const hasAgent = agentBadges.includes(agent)
+  // The agent's glyph in its color, or the transparent mark tinted with the accent; no container.
   const mark = (size: number) => (
     <Image
-      assetName={markAsset}
-      modifiers={[resizable(), frame({ width: size, height: size }), clipShape('roundedRectangle', size / 4)]}
+      assetName={hasAgent ? `Agent-${agent}` : 'LiveActivityIcon'}
+      modifiers={[
+        resizable(),
+        frame({ width: size, height: size }),
+        ...(hasAgent ? [] : [foregroundStyle(accent)]),
+      ]}
     />
   )
   const timerStyle = (size: number) => [
@@ -125,7 +138,9 @@ function SessionActivityLayout(props: LiveStatusProps) {
       <Text modifiers={timerStyle(size)}>{duration(endedAt - props.startedAt)}</Text>
     ) : null
   const small = (content: string) => (
-    <Text modifiers={[font({ size: 11 }), foregroundStyle(textMuted), lineLimit(1)]}>{content}</Text>
+    <Text modifiers={[font({ size: 13, weight: 'medium' }), foregroundStyle(textMuted), lineLimit(1)]}>
+      {content}
+    </Text>
   )
   /** "<label> 30 min ago", the time counting by itself. */
   const since = (label: string, at: number) => (
@@ -134,7 +149,12 @@ function SessionActivityLayout(props: LiveStatusProps) {
       <Text
         date={new Date(at)}
         dateStyle="relative"
-        modifiers={[font({ size: 11 }), monospacedDigit(), foregroundStyle(textMuted), lineLimit(1)]}
+        modifiers={[
+          font({ size: 13, weight: 'medium' }),
+          monospacedDigit(),
+          foregroundStyle(textMuted),
+          lineLimit(1),
+        ]}
       />
       {agoAfter.trim() ? small(agoAfter.trim()) : null}
     </HStack>
@@ -155,21 +175,19 @@ function SessionActivityLayout(props: LiveStatusProps) {
       {donePhrase ? null : small(timerLabel)}
       <Spacer />
       <VStack alignment="trailing" spacing={1}>
-        {waiting && changedAt > props.startedAt
-          ? small(`${labels.working} ${duration(changedAt - props.startedAt)}`)
-          : null}
-        {finished && endedAt !== null
-          ? since(labels.finished, endedAt)
-          : notifiedAt > 0
-            ? since(labels.notified, notifiedAt)
+        {summary
+          ? small(summary)
+          : waiting && changedAt > props.startedAt
+            ? small(`${labels.working} ${duration(changedAt - props.startedAt)}`)
             : null}
+        {finished && endedAt !== null ? since(labels.finished, endedAt) : null}
       </VStack>
     </HStack>
   ) : null
   const statePill = (
     <Text
       modifiers={[
-        font({ size: 11, weight: 'semibold' }),
+        font({ size: 13, weight: 'semibold' }),
         foregroundStyle(stateColor),
         lineLimit(1),
         padding({ horizontal: 8, vertical: 3 }),
@@ -182,7 +200,14 @@ function SessionActivityLayout(props: LiveStatusProps) {
   // Once done, the phrase already sits in the times row.
   const doingLine =
     doing && !donePhrase ? (
-      <Text modifiers={[font({ size: 14, weight: 'semibold' }), foregroundStyle(text), lineLimit(1)]}>
+      <Text
+        modifiers={[
+          font({ size: 14, weight: 'semibold' }),
+          foregroundStyle(text),
+          lineLimit(1),
+          privacySensitive(),
+        ]}
+      >
         {`↳ ${doing}`}
       </Text>
     ) : null
@@ -196,50 +221,48 @@ function SessionActivityLayout(props: LiveStatusProps) {
   const folder = props.path ? (
     <Text
       modifiers={[
-        font({ size: 12, design: 'monospaced' }),
+        font({ size: 13, weight: 'medium', design: 'monospaced' }),
         foregroundStyle(textMuted),
         lineLimit(1),
         truncationMode('head'),
+        privacySensitive(),
       ]}
     >
       {props.path}
     </Text>
   ) : null
   const stateText = (
-    <Text modifiers={[font({ size: 12, weight: 'semibold' }), foregroundStyle(stateColor), lineLimit(1)]}>
+    <Text modifiers={[font({ size: 13, weight: 'semibold' }), foregroundStyle(stateColor), lineLimit(1)]}>
       {stateLine}
     </Text>
   )
   const currentStep = current ? (
     <Text
       modifiers={[
-        font({ size: 12, design: 'monospaced' }),
+        font({ size: 13, weight: 'medium', design: 'monospaced' }),
         foregroundStyle(text),
         lineLimit(1),
         truncationMode('middle'),
+        privacySensitive(),
       ]}
     >
       {current}
     </Text>
   ) : null
-  // What runs now on the left, the progress and counts on the right.
-  const detailRow =
+  // What runs now (newer daemons: no counters line, #663).
+  const detailRow = current ? (
+    <HStack spacing={8}>
+      {currentStep}
+      <Spacer />
+    </HStack>
+  ) : null
+  // Older daemons' layout: the counts beside the step, as before.
+  const legacyDetailRow =
     current || meta ? (
       <HStack spacing={8}>
         {currentStep}
         <Spacer />
-        {meta ? (
-          <Text
-            modifiers={[
-              font({ size: 11, design: 'monospaced' }),
-              monospacedDigit(),
-              foregroundStyle(textMuted),
-              lineLimit(1),
-            ]}
-          >
-            {meta}
-          </Text>
-        ) : null}
+        {meta ? small(meta) : null}
       </HStack>
     ) : null
   const progressBar =
@@ -282,15 +305,35 @@ function SessionActivityLayout(props: LiveStatusProps) {
       />
     </HStack>
   ) : null
-  const hintText =
-    hint && state === 'closed' ? (
-      <Text modifiers={[font({ size: 12 }), foregroundStyle(textMuted), lineLimit(1)]}>{hint}</Text>
-    ) : null
-  const totalText =
-    hint && state === 'done' ? (
-      <Text modifiers={[font({ size: 11 }), foregroundStyle(textMuted)]}>{hint}</Text>
-    ) : null
-  const stateDot = <Text modifiers={[font({ size: 10 }), foregroundStyle(stateColor)]}>●</Text>
+  const hintText = hint && state === 'closed' ? small(hint) : null
+  const totalText = hint && state === 'done' ? small(hint) : null
+  // The Dynamic Island's small views carry the state by symbol, or while working by a short timer
+  // that fits the 28 pt circle when the island is limited in width (iOS 27, #663).
+  const stateSymbol =
+    state === 'waiting'
+      ? 'hand.raised.fill'
+      : state === 'done'
+        ? 'checkmark'
+        : state === 'closed'
+          ? 'xmark'
+          : null
+  const islandState = (size: number, maxWidth: number) =>
+    stateSymbol ? (
+      <Image systemName={stateSymbol} size={size} color={stateColor} />
+    ) : (
+      <Text
+        timerInterval={{ lower: new Date(timerStart), upper: new Date(timerStart + timerWeek) }}
+        countsDown={false}
+        modifiers={[
+          font({ size, weight: 'semibold', design: 'monospaced' }),
+          monospacedDigit(),
+          foregroundStyle(stateColor),
+          lineLimit(1),
+          minimumScaleFactor(0.6),
+          frame({ maxWidth }),
+        ]}
+      />
+    )
 
   const headerText = (size: number) => (
     <Text
@@ -307,20 +350,9 @@ function SessionActivityLayout(props: LiveStatusProps) {
   // Under the session name: `Personal · studio · ~/code/app`, the folder giving way first.
   const placeLine = props.session ? (
     <HStack spacing={4}>
-      {headerText(11)}
+      {headerText(13)}
       {props.path ? small('·') : null}
-      {props.path ? (
-        <Text
-          modifiers={[
-            font({ size: 11, design: 'monospaced' }),
-            foregroundStyle(textMuted),
-            lineLimit(1),
-            truncationMode('head'),
-          ]}
-        >
-          {props.path}
-        </Text>
-      ) : null}
+      {folder}
     </HStack>
   ) : (
     folder
@@ -352,7 +384,7 @@ function SessionActivityLayout(props: LiveStatusProps) {
     >
       <HStack spacing={8}>
         {mark(20)}
-        {props.session ? sessionTitle(15) : headerText(12)}
+        {props.session ? sessionTitle(15) : headerText(13)}
         <Spacer />
         {statePill}
       </HStack>
@@ -381,7 +413,7 @@ function SessionActivityLayout(props: LiveStatusProps) {
           {mark(24)}
           <VStack alignment="leading" spacing={2}>
             <Text
-              modifiers={[font({ size: 12, weight: 'semibold' }), foregroundStyle(textMuted), lineLimit(1)]}
+              modifiers={[font({ size: 13, weight: 'semibold' }), foregroundStyle(textMuted), lineLimit(1)]}
             >
               {header}
             </Text>
@@ -400,27 +432,21 @@ function SessionActivityLayout(props: LiveStatusProps) {
           <Spacer />
           {glyphRow}
         </HStack>
-        {detailRow}
+        {legacyDetailRow}
         {hintText}
         {actions}
       </VStack>
     ),
     compactLeading: mark(20),
-    compactTrailing: !finished ? (
-      timer(14, 56)
-    ) : glyphs[0] ? (
-      <Text modifiers={[font({ size: 13, design: 'monospaced' }), foregroundStyle(stateColor)]}>
-        {glyphs[0]}
-      </Text>
-    ) : (
-      stateDot
-    ),
-    minimal: (
-      <HStack spacing={2}>
-        {mark(16)}
-        {stateDot}
-      </HStack>
-    ),
+    compactTrailing: islandState(14, 44),
+    compactTrailingLimited: islandState(12, 26),
+    minimal: islandState(13, 30),
+    minimalLimited: islandState(11, 24),
+    // Read by the patched `expo-widgets` (older builds ignore them): the island's keyline, the Lock
+    // Screen's system action, and the session the tap opens (the one shown, not the first one).
+    keylineTint: stateColor,
+    systemActionColor: text,
+    ...(props.link ? { url: props.link } : {}),
     expandedLeading: (
       <HStack spacing={6}>
         {mark(20)}

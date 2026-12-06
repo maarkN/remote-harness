@@ -58,8 +58,12 @@ export const ServerMessageSchema = z.discriminatedUnion('type', [
     push: z.object({ mode: PushModeSchema }).optional(),
     /** Present when the daemon accepts `daemon.update.*` (absent in older daemons). */
     update: z.object({ channel: DaemonUpdateChannelSchema }).optional(),
-    /** Present when the daemon accepts `live.follow` and the other follow messages. */
-    live: z.object({ follow: z.boolean() }).optional(),
+    /**
+     * Present when the daemon accepts `live.follow` and the other follow messages. `shared`: it
+     * treats the registrations of one phone that share an activity token as one Live Activity, so the
+     * app keeps one per computer (#663); absent in older daemons.
+     */
+    live: z.object({ follow: z.boolean(), shared: z.boolean().optional() }).optional(),
     /** Present when the daemon accepts `command.run`; `enabled` is its config's opt-in. */
     commands: z.object({ enabled: z.boolean() }).optional(),
     /** `true` when the daemon keeps scheduled prompts (`schedules.list` and the `schedule.*` messages). */

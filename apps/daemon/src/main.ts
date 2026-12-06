@@ -264,7 +264,8 @@ export async function startDaemon(options: DaemonOptions): Promise<RunningDaemon
       muted: features.mute.get(),
       push: { mode: features.pushMode() },
       update: { channel: features.updateChannel() },
-      live: { follow: true },
+      // `shared`: one Live Activity per computer on iOS (#663).
+      live: { follow: true, shared: true },
       commands: { enabled: features.commandsEnabled() },
       schedules: true,
       paths: connectivity.paths(),

@@ -803,6 +803,7 @@ describe('client messages', () => {
       activity: 'Running tests…',
       task: 'Implementing the login screen',
       notifiedAt: 4,
+      summary: '2 working · 1 waiting',
       link: 'claude-remote://session/s1',
       labels: {
         working: 'working',
@@ -895,6 +896,7 @@ describe('client messages', () => {
       activity: '',
       task: '',
       notifiedAt: 0,
+      summary: '',
       link: '',
       labels: null,
     })

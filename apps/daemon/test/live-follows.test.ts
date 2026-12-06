@@ -47,6 +47,9 @@ describe('follow rules', () => {
   test('each phone starts the way it can', () => {
     expect(startPlan(android)).toBe('android')
     expect(startPlan(iphone)).toBe('push-to-start')
+    // An iPhone already showing an activity of this computer gets the session in it (#663).
+    expect(startPlan(iphone, true)).toBe('join')
+    expect(startPlan({ platform: 'android' }, true)).toBe('android')
     expect(startPlan({ platform: 'ios' })).toBe('push')
   })
 })

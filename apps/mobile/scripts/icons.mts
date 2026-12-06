@@ -340,8 +340,10 @@ await render(iconSvg(), join(assets, 'icon.png'), 1024, CONTAINER)
 await render(splashSvg(), join(assets, 'splash-icon.png'), 1024)
 // Favicon: bold, with the 22 % corners (browsers show the PNG as is).
 await render(containerSvg(1024, CONTAINER, ACCENT, 'bold', 1024 * 0.22), join(assets, 'favicon.png'), 48)
-// Live Activity header (48 pt @3x); small, since ActivityKit refuses large images.
-await render(iconSvg('bold'), join(assets, 'live-activity-icon.png'), 144, CONTAINER)
+// Live Activity and widget mark (48 pt @3x; small, since ActivityKit refuses large images): the bold
+// mark alone on a transparent background, which the widget extension's asset catalog marks as a
+// template image, tinted by the layout (#663; the HIG asks for the mark without a container).
+await render(markSvg('bold'), join(assets, 'live-activity-icon.png'), 144)
 await render(adaptiveForegroundSvg(), join(assets, 'adaptive-icon.png'), 1024)
 await render(monochromeSvg((1024 * 24) / 108), join(assets, 'adaptive-icon-monochrome.png'), 1024)
 await render(monochromeSvg(82), join(assets, 'notification-icon.png'), 96)
@@ -358,40 +360,32 @@ for (const [theme, { bg, accent }] of Object.entries(ICON_THEMES)) {
 
 // --- Agent badges for the Live Activity (#471) ---------------------------------------------------
 
-/** Ink over an agent color, as `src/core/theme/agents.ts` (`AGENT_BADGE_INK`). */
-const AGENT_BADGE_INK = '#0D0D0D'
 /**
- * Each agent as the session list draws it (`src/ui/AgentBadge.tsx`): its fixed color (duplicated from
- * `src/core/theme/agents.ts`, like the colors above) under the app's 24-box icon for it
- * (`src/ui/agent-icons`; the non-Claude ones are the same neutral placeholders, see its README).
+ * Each agent's fixed color (duplicated from `src/core/theme/agents.ts`, like the colors above) and
+ * the app's 24-box icon for it (`src/ui/agent-icons`; the non-Claude ones are the same neutral
+ * placeholders, see its README), drawn in that color.
  */
-const AGENT_BADGES: Record<string, { color: string; icon: string }> = {
-  claude: { color: '#D97757', icon: `<path d="${CLAUDE_PATH}" fill="${AGENT_BADGE_INK}"/>` },
-  codex: { color: '#2FBF8F', icon: `<path d="M12 4 L20 12 L12 20 L4 12 Z" fill="${AGENT_BADGE_INK}"/>` },
+const AGENT_BADGES: Record<string, { color: string; icon: (fill: string) => string }> = {
+  claude: { color: '#D97757', icon: (fill) => `<path d="${CLAUDE_PATH}" fill="${fill}"/>` },
+  codex: { color: '#2FBF8F', icon: (fill) => `<path d="M12 4 L20 12 L12 20 L4 12 Z" fill="${fill}"/>` },
   gemini: {
     color: '#E3729E',
-    icon: `<rect x="5" y="5" width="14" height="14" rx="3" fill="${AGENT_BADGE_INK}"/>`,
+    icon: (fill) => `<rect x="5" y="5" width="14" height="14" rx="3" fill="${fill}"/>`,
   },
-  kimi: { color: '#5B9BF5', icon: `<path d="M12 4 L20 19 L4 19 Z" fill="${AGENT_BADGE_INK}"/>` },
+  kimi: { color: '#5B9BF5', icon: (fill) => `<path d="M12 4 L20 19 L4 19 Z" fill="${fill}"/>` },
   qwen: {
     color: '#8C6CF5',
-    icon: `<path d="M12 3 L19.8 7.5 L19.8 16.5 L12 21 L4.2 16.5 L4.2 7.5 Z" fill="${AGENT_BADGE_INK}"/>`,
+    icon: (fill) => `<path d="M12 3 L19.8 7.5 L19.8 16.5 L12 21 L4.2 16.5 L4.2 7.5 Z" fill="${fill}"/>`,
   },
 }
 
-/** The badge: a square with corners of a quarter of its size and the icon at 60 % of it, centered. */
-function agentBadgeSvg(color: string, icon: string): string {
+/** The agent's glyph in its color on a transparent background, filling the box (#663: no square). */
+function agentGlyphSvg(color: string, icon: (fill: string) => string): string {
   const size = 256
-  const iconSize = size * 0.6
-  const inset = (size - iconSize) / 2
-  return svg(
-    size,
-    size,
-    `<rect width="${size}" height="${size}" rx="${size / 4}" fill="${color}"/><g transform="translate(${inset} ${inset}) scale(${(iconSize / 24).toFixed(4)})">${icon}</g>`,
-  )
+  return svg(size, size, `<g transform="scale(${(size / 24).toFixed(4)})">${icon(color)}</g>`)
 }
 
 // 144 px like the Live Activity mark; app.config.ts copies them into the widget's asset catalog.
 for (const [id, badge] of Object.entries(AGENT_BADGES)) {
-  await render(agentBadgeSvg(badge.color, badge.icon), join(assets, 'live-activity', `agent-${id}.png`), 144)
+  await render(agentGlyphSvg(badge.color, badge.icon), join(assets, 'live-activity', `agent-${id}.png`), 144)
 }

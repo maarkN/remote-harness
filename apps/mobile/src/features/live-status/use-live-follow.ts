@@ -9,7 +9,7 @@ import { currentTheme } from '@/core/theme'
 import { loadMessaging } from '../push/firebase'
 import { relayFor } from '../push/push-relay'
 import { setFollowed, useLiveFollowStore } from './follow-store'
-import { livePalette } from './logic'
+import { livePalettes } from './logic'
 import { useLiveStatusSettings } from './settings-store'
 
 /** How the daemon reaches this phone: FCM token, relay grants, push-to-start token, colors. */
@@ -26,7 +26,7 @@ async function followDevice(): Promise<LiveFollowDevice | null> {
   return {
     platform,
     fcmToken,
-    palette: livePalette(currentTheme()),
+    ...livePalettes(currentTheme()),
     showTask: useLiveStatusSettings.getState().showTask,
     ...(relay ? { relay } : {}),
     ...(startToken ? { startToken } : {}),

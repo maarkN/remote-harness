@@ -581,6 +581,12 @@ export const enUS = {
       permission: 'permission pending',
     },
     tools: (count: number) => (count === 1 ? '1 tool' : `${count} tools`),
+    /** The other sessions sharing one Live Activity, by state (#663): "2 working · 1 waiting". */
+    summary: {
+      working: (count: number) => `${count} working`,
+      waiting: (count: number) => `${count} waiting`,
+      done: (count: number) => `${count} done`,
+    },
     /** Running subagents and background tasks of the session, each shown when there is at least one. */
     subagents: (count: number) => (count === 1 ? '1 subagent' : `${count} subagents`),
     background: (count: number) => (count === 1 ? '1 background task' : `${count} background tasks`),

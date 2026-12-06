@@ -63,10 +63,37 @@ index 9099a1bb3c10eaddc41518ba5b82117284f82135..3d1f36a811c6cc26a42231106a4fa5d8
   * A directory that can be used to store shared images for widgets.
   * The contents of this directory are accessible by both the main app and widgets.
 diff --git a/build/Widgets.types.d.ts b/build/Widgets.types.d.ts
-index 15e026868625ce20a3e359e5cc8e5c7e937c4650..c8f7b61dbddec404d56e2bdc392276f385b5fb90 100644
+index 15e026868625ce20a3e359e5cc8e5c7e937c4650..ed111dd925f6c5fbe89824f82a9901105785f6fb 100644
 --- a/build/Widgets.types.d.ts
 +++ b/build/Widgets.types.d.ts
-@@ -227,6 +227,14 @@ export type PushToStartTokenEvent = {
+@@ -179,6 +179,26 @@ export type LiveActivityLayout = {
+      * The bottom content in the expanded Dynamic Island presentation.
+      */
+     expandedBottom?: ReactNode;
++    /**
++     * Remote Harness patch: replaces `compactTrailing` while the Dynamic Island is limited in width (iOS 27).
++     */
++    compactTrailingLimited?: ReactNode;
++    /**
++     * Remote Harness patch: replaces `minimal` while the Dynamic Island is limited in width (iOS 27).
++     */
++    minimalLimited?: ReactNode;
++    /**
++     * Remote Harness patch: the Dynamic Island keyline color (`#RRGGBB`).
++     */
++    keylineTint?: string;
++    /**
++     * Remote Harness patch: the color of the Lock Screen's system action (`#RRGGBB`).
++     */
++    systemActionColor?: string;
++    /**
++     * Remote Harness patch: the URL a tap opens, instead of the one the activity started with.
++     */
++    url?: string;
+ };
+ /**
+  * A function that returns the layout for a Live Activity.
+@@ -227,6 +247,14 @@ export type PushToStartTokenEvent = {
       */
      activityPushToStartToken: string;
  };
@@ -81,7 +108,7 @@ index 15e026868625ce20a3e359e5cc8e5c7e937c4650..c8f7b61dbddec404d56e2bdc392276f3
  /**
   * Dismissal policy for ending a live activity.
   * - `'default'` - The system’s default dismissal policy for the Live Activity.
-@@ -245,6 +253,11 @@ export type ExpoWidgetsEvents = {
+@@ -245,6 +273,11 @@ export type ExpoWidgetsEvents = {
       * @param event Token event details.
       */
      onExpoWidgetsPushToStartTokenReceived: (event: PushToStartTokenEvent) => void;
@@ -93,7 +120,7 @@ index 15e026868625ce20a3e359e5cc8e5c7e937c4650..c8f7b61dbddec404d56e2bdc392276f3
  };
  export type LiveActivityEvents = {
      /**
-@@ -269,5 +282,6 @@ export declare class NativeLiveActivity extends SharedObject<LiveActivityEvents>
+@@ -269,5 +302,6 @@ export declare class NativeLiveActivity extends SharedObject<LiveActivityEvents>
      update(props: string, staleDate?: number): Promise<void>;
      end(dismissalPolicy?: string, afterDate?: number, state?: string, contentDate?: number): Promise<void>;
      getPushToken(): Promise<string | null>;
@@ -308,6 +335,107 @@ index 55fb9b3d5fa04d38ab8c2a8b3de7f7656afc401e..028bcf8eaa874fe040a72d691edd7db2
      }
    }
  }
+diff --git a/ios/Widgets/WidgetLiveActivity.swift b/ios/Widgets/WidgetLiveActivity.swift
+index 24d4571a52d3ebe9d785b5d049d8e134a149d513..53b8ce9104656cca8e2c78a780a4f16a7a3c42cb 100644
+--- a/ios/Widgets/WidgetLiveActivity.swift
++++ b/ios/Widgets/WidgetLiveActivity.swift
+@@ -36,8 +36,11 @@ public struct WidgetLiveActivity: Widget {
+       // Only apply widgetURL when the activity has one: a hierarchy with more than one
+       // widgetURL modifier is undefined behavior, and layouts can set their own through
+       // the widgetURL modifier from @expo/ui.
++      // Remote Harness: the layout's `url` (the session the activity shows now) wins over the
++      // attribute, and `systemActionColor` tints the Lock Screen's system action.
+       let banner = LiveActivityBannerView(context: context, nodes: nodes)
+-      if let url = context.attributes.url.flatMap(URL.init(string:)) {
++        .activitySystemActionForegroundColor(layoutColor(nodes["systemActionColor"]))
++      if let url = layoutURL(nodes, context) {
+         banner.widgetURL(url)
+       } else {
+         banner
+@@ -68,7 +71,8 @@ public struct WidgetLiveActivity: Widget {
+       } minimal: {
+         LiveActivitySectionView(context: context, nodes: nodes, sectionName: "minimal")
+       }
+-      if let url = context.attributes.url.flatMap(URL.init(string:)) {
++      .keylineTint(layoutColor(nodes["keylineTint"]))
++      if let url = layoutURL(nodes, context) {
+         return island.widgetURL(url)
+       }
+       return island
+@@ -77,6 +81,34 @@ public struct WidgetLiveActivity: Widget {
+   }
+ }
+ 
++/// Remote Harness: the URL the layout returns (`url`), else the activity's attribute.
++@available(iOS 16.1, *)
++private func layoutURL(_ nodes: [String: Any], _ context: ActivityViewContext<LiveActivityAttributes>) -> URL? {
++  if let url = (nodes["url"] as? String).flatMap(URL.init(string:)) {
++    return url
++  }
++  return context.attributes.url.flatMap(URL.init(string:))
++}
++
++/// Remote Harness: a `#RRGGBB` (or `#RRGGBBAA`) string returned by the layout, `nil` otherwise.
++private func layoutColor(_ value: Any?) -> Color? {
++  guard let text = value as? String, text.hasPrefix("#") else {
++    return nil
++  }
++  let hex = String(text.dropFirst())
++  guard hex.count == 6 || hex.count == 8, let number = UInt64(hex, radix: 16) else {
++    return nil
++  }
++  let rgba = hex.count == 6 ? (number << 8) | 0xFF : number
++  return Color(
++    .sRGB,
++    red: Double((rgba >> 24) & 0xFF) / 255,
++    green: Double((rgba >> 16) & 0xFF) / 255,
++    blue: Double((rgba >> 8) & 0xFF) / 255,
++    opacity: Double(rgba & 0xFF) / 255
++  )
++}
++
+ @available(iOS 16.1, *)
+ private struct LiveActivitySectionView: View {
+   let context: ActivityViewContext<LiveActivityAttributes>
+@@ -84,7 +116,20 @@ private struct LiveActivitySectionView: View {
+   let sectionName: String
+ 
+   var body: some View {
+-    if let node = nodes[sectionName] as? [String: Any] {
++    // Remote Harness: a `<section>Limited` node replaces the section while the Dynamic Island is
++    // limited in width (iOS 27).
++    if #available(iOS 27.0, *), nodes["\(sectionName)Limited"] is [String: Any] {
++      LimitedWidthReader { limited in
++        section(limited ? "\(sectionName)Limited" : sectionName)
++      }
++    } else {
++      section(sectionName)
++    }
++  }
++
++  @ViewBuilder
++  private func section(_ name: String) -> some View {
++    if let node = nodes[name] as? [String: Any] {
+       WidgetsDynamicView(name: context.activityID, kind: .liveActivity, node: node)
+     } else {
+       EmptyView()
+@@ -92,6 +137,16 @@ private struct LiveActivitySectionView: View {
+   }
+ }
+ 
++@available(iOS 27.0, *)
++private struct LimitedWidthReader<Content: View>: View {
++  @Environment(\.isDynamicIslandLimitedInWidth) private var limited
++  @ViewBuilder let content: (Bool) -> Content
++
++  var body: some View {
++    content(limited)
++  }
++}
++
+ @available(iOS 16.1, *)
+ private struct LiveActivityBannerView: View {
+   var context: ActivityViewContext<LiveActivityAttributes>
 diff --git a/ios/WidgetsModule.swift b/ios/WidgetsModule.swift
 index b1b4295e22726e6fe501aa5e514b56061dea57a1..478487f0c70cd61fb48140a740aea1b7dac49569 100644
 --- a/ios/WidgetsModule.swift

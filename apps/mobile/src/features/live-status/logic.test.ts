@@ -1,13 +1,14 @@
 import type { Session } from '@remote-harness/protocol'
 import { describe, expect, test } from 'vitest'
 import { createI18n } from '@/core/i18n/create'
-import { dark } from '@/core/theme/palettes'
+import { dark, dracula, latte, light } from '@/core/theme/palettes'
 import {
   activityTokenKey,
   backgroundRegistration,
   liveAction,
   liveActionTarget,
   livePalette,
+  livePalettes,
   liveStateFor,
   localLiveProps,
   sessionsToStart,
@@ -31,6 +32,14 @@ describe('sessionsToStart', () => {
       sessionsToStart({}, current, { enabled: true, muted: { profiles: ['p2'], sessions: ['a'] } }),
     ).toEqual([])
     expect(sessionsToStart({}, current, { enabled: false, muted: none })).toEqual([])
+  })
+
+  test('with a daemon that keeps follows, only followed sessions start (#663)', () => {
+    const current = { a: session('a', 'running'), b: session('b', 'running') }
+    expect(sessionsToStart({}, current, { enabled: true, muted: none, followed: new Set(['b']) })).toEqual([
+      'b',
+    ])
+    expect(sessionsToStart({}, current, { enabled: true, muted: none, followed: new Set() })).toEqual([])
   })
 })
 
@@ -81,6 +90,7 @@ describe('localLiveProps', () => {
       task: '',
       notifiedAt: 9,
       link: 'remoteharness://session/a',
+      summary: '',
       labels: {
         working: 'trabalhando',
         waiting: 'esperando',
@@ -111,6 +121,12 @@ describe('localLiveProps', () => {
     const t = createI18n('en-US').t
     expect(localLiveProps({ ...session('a', 'running'), agent: 'codex' }, info, t).agent).toBe('codex')
     expect(localLiveProps(session('a', 'running'), info, t).agent).toBe('claude')
+  })
+
+  test('a palette per system appearance: the theme for its own, the default for the other (#663)', () => {
+    expect(livePalettes(dracula)).toEqual({ palette: livePalette(dracula), paletteLight: livePalette(light) })
+    expect(livePalettes(latte)).toEqual({ palette: livePalette(dark), paletteLight: livePalette(latte) })
+    expect(livePalettes(dark)).toEqual({ palette: livePalette(dark), paletteLight: livePalette(light) })
   })
 
   test('carries the theme palette the status started with', () => {
