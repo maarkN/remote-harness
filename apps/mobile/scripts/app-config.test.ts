@@ -10,6 +10,8 @@ import {
   androidVersionCode,
   appIntentFiles,
   copyMainActivityFiltersToAliases,
+  IPAD_ORIENTATIONS,
+  IPHONE_ORIENTATIONS,
   iconVariants,
   KEPT_ANDROID_RESOURCES,
   liveActivityImageSet,
@@ -308,5 +310,24 @@ describe('Home Screen quick actions (#666)', () => {
       expect(locale.NSCameraUsageDescription).toBeTruthy()
     }
     expect(APP_LOCALES['pt-BR']?.QuickActionNewSession).toBe('Nova sessão')
+  })
+})
+
+describe('orientations (#668)', () => {
+  it('turns an iPhone to both landscapes, never upside down', () => {
+    expect(IPHONE_ORIENTATIONS).toEqual([
+      'UIInterfaceOrientationPortrait',
+      'UIInterfaceOrientationLandscapeLeft',
+      'UIInterfaceOrientationLandscapeRight',
+    ])
+  })
+
+  it('keeps the four orientations iPad multitasking requires', () => {
+    expect([...IPAD_ORIENTATIONS].sort()).toEqual([
+      'UIInterfaceOrientationLandscapeLeft',
+      'UIInterfaceOrientationLandscapeRight',
+      'UIInterfaceOrientationPortrait',
+      'UIInterfaceOrientationPortraitUpsideDown',
+    ])
   })
 })

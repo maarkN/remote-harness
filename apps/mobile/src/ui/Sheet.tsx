@@ -182,7 +182,8 @@ export function Sheet({
       >
         <SafeAreaView
           ref={frame}
-          edges={['bottom']}
+          // The sides too: on an iPhone in landscape the sheet covers the window (#668).
+          edges={['left', 'right', 'bottom']}
           style={styles.native}
           accessibilityViewIsModal
           accessibilityLabel={accessibilityLabel}

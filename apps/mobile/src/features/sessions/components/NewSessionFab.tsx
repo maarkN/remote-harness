@@ -2,8 +2,8 @@ import * as Haptics from 'expo-haptics'
 import { router } from 'expo-router'
 import { Plus } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next'
-import { Pressable } from 'react-native'
 import { makeStyles, space, useTheme } from '@/core/theme'
+import { Pressable } from '@/ui'
 
 /** Floating action button over the compact session list; the sidebar header keeps its own icon instead. */
 export function NewSessionFab() {

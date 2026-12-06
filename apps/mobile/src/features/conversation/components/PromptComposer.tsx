@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next'
 import {
   ActivityIndicator,
   Platform,
-  Pressable,
   TextInput,
   type TextInputProps,
   useWindowDimensions,
@@ -16,7 +15,7 @@ import Animated, { LayoutAnimationConfig, ReduceMotion, ZoomIn, ZoomOut } from '
 import { useKeyboardHeight } from '@/core/platform/use-keyboard-height'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import type { AgentId } from '@/core/theme/agents'
-import { decorative, Text } from '@/ui'
+import { decorative, Pressable, Text } from '@/ui'
 import { composerActions } from '../composer-actions'
 import { COMPOSER_MAX_HEIGHT, COMPOSER_MIN_HEIGHT, composerHeight } from '../composer-height'
 import { composerPlaceholder } from '../composer-placeholder'

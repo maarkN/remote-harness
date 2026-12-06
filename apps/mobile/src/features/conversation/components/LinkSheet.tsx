@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { Pressable } from 'react-native'
 import { makeStyles, radius, space } from '@/core/theme'
-import { Sheet, Text } from '@/ui'
+import { Pressable, Sheet, Text } from '@/ui'
 import { closeLinkSheet, runLinkAction, useLinkSheetStore } from '../link-menu'
 import { linkActions } from '../links'
 

@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FlatList, Pressable, View } from 'react-native'
+import { FlatList, View } from 'react-native'
 import { makeStyles, radius, space } from '@/core/theme'
-import { Button, Sheet, Text } from '@/ui'
+import { Button, Pressable, Sheet, Text } from '@/ui'
 import { type PromptHistoryItem, promptHistory } from '../prompt-history'
 import type { StreamState } from '../store'
 

@@ -1,7 +1,8 @@
 import { X } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next'
-import { Image, Pressable, ScrollView, View } from 'react-native'
+import { Image, ScrollView, View } from 'react-native'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
+import { Pressable } from '@/ui'
 import type { PreparedImage } from '../limits'
 
 type Props = { images: PreparedImage[]; onRemove: (key: string) => void; disabled?: boolean }

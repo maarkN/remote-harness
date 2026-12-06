@@ -3,13 +3,13 @@ import { router } from 'expo-router'
 import { ChevronDown, ChevronRight } from 'lucide-react-native'
 import { memo, useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { makeStyles, radius, space, type TextColorName, useTheme } from '@/core/theme'
 import { ConversationSession } from '@/features/conversation/session-context'
 import type { TimelineItem } from '@/features/conversation/timeline'
 import { useSessionsStore } from '@/features/sessions/store'
 import { SubagentRows } from '@/features/subagents/SubagentRows'
-import { Badge, Text } from '@/ui'
+import { Badge, Pressable, Text } from '@/ui'
 import {
   PHASE_GLYPHS,
   type PhaseState,

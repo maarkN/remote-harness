@@ -1,8 +1,8 @@
 import { Check } from 'lucide-react-native'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import type { LanguagePreference } from '@/core/i18n/preference'
 import { radius, space, useTheme } from '@/core/theme'
-import { Text } from '@/ui'
+import { Pressable, Text } from '@/ui'
 import type { LanguageOption } from './options'
 
 /** The radio rows of the language pickers (first launch and Settings → Language). */

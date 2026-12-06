@@ -264,6 +264,10 @@ const withExpoModulesCoreSwift5: ConfigPlugin = (config) =>
 const withSceneLifecycle: ConfigPlugin = (config) => {
   const withScenes = withInfoPlist(config, (plist) => {
     plist.modResults.UIApplicationSceneManifest = {
+      // One window on iPad (#668): this delegate mounts the one React Native root. A second window
+      // needs a second runtime (twice the memory, a second Noise session under the same device keys)
+      // or a second surface sharing one Expo Router state and one set of stores, so both windows
+      // would navigate together. Split View, Slide Over and Stage Manager still resize this window.
       UIApplicationSupportsMultipleScenes: false,
       UISceneConfigurations: {
         UIWindowSceneSessionRoleApplication: [
@@ -292,12 +296,6 @@ const withSceneLifecycle: ConfigPlugin = (config) => {
   })
 }
 
-/**
- * On iPad only, allow landscape alongside portrait (`orientation` above only ever writes the
- * unsuffixed `UISupportedInterfaceOrientations`, never the `~ipad` key — checked in
- * `@expo/config-plugins`'s `ios/Orientation.ts` and `ios/DeviceFamily.ts` — so this plugin can only
- * add a key, never race with it regardless of plugin order).
- */
 /**
  * Hands-free with the screen locked (#446): under the `audio` background mode the app keeps running
  * while its spoken-audio session plays (`modules/hands-free-background`). expo-notifications puts
@@ -351,14 +349,31 @@ const withKeptAndroidResources: ConfigPlugin = (config) =>
     },
   ])
 
+/** iPhone: portrait and both landscapes (#668), never upside down (Face ID iPhones don't rotate there). */
+export const IPHONE_ORIENTATIONS: readonly string[] = [
+  'UIInterfaceOrientationPortrait',
+  'UIInterfaceOrientationLandscapeLeft',
+  'UIInterfaceOrientationLandscapeRight',
+]
+
+export const IPAD_ORIENTATIONS: readonly string[] = [
+  'UIInterfaceOrientationPortrait',
+  'UIInterfaceOrientationPortraitUpsideDown',
+  'UIInterfaceOrientationLandscapeLeft',
+  'UIInterfaceOrientationLandscapeRight',
+]
+
+/**
+ * Orientations per idiom; iOS prefers the idiom's key over the unsuffixed one. The top-level
+ * `orientation: 'portrait'` keeps Android in portrait: Expo writes it only to the unsuffixed
+ * `UISupportedInterfaceOrientations` (`ios/Orientation.ts` in `@expo/config-plugins`), never to
+ * `~iphone`, and fills `~ipad` with these same four orientations, which iPad multitasking requires
+ * (`ios/RequiresFullScreen.ts`). So whatever the plugin order, the keys end up the same.
+ */
 const withPerIdiomOrientation: ConfigPlugin = (config) =>
   withInfoPlist(config, (plist) => {
-    plist.modResults['UISupportedInterfaceOrientations~ipad'] = [
-      'UIInterfaceOrientationPortrait',
-      'UIInterfaceOrientationPortraitUpsideDown',
-      'UIInterfaceOrientationLandscapeLeft',
-      'UIInterfaceOrientationLandscapeRight',
-    ]
+    plist.modResults['UISupportedInterfaceOrientations~iphone'] = [...IPHONE_ORIENTATIONS]
+    plist.modResults['UISupportedInterfaceOrientations~ipad'] = [...IPAD_ORIENTATIONS]
     return plist
   })
 
@@ -1090,6 +1105,7 @@ const appConfig = (config: ConfigContext['config']): ExpoConfig => ({
   // `remoteharness://` first; `claude-remote://` stays for the pairing QR codes already printed (and
   // printed by daemons until app builds without the new scheme are gone).
   scheme: ['remoteharness', 'claude-remote'],
+  // Android only: iPhone and iPad take their orientations from `withPerIdiomOrientation`.
   orientation: 'portrait',
   icon: './assets/icon.png',
   // System surfaces (alerts, pickers) follow the phone; the app theme comes from `src/core/theme`.

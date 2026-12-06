@@ -1,10 +1,10 @@
 import type { SubagentInfo } from '@remote-harness/protocol'
 import { useTranslation } from 'react-i18next'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 import { makeStyles, radius, space } from '@/core/theme'
 import { formatElapsed } from '@/core/utils/time'
 import { useNow } from '@/core/utils/use-now'
-import { Badge, Text } from '@/ui'
+import { Badge, Pressable, Text } from '@/ui'
 import {
   SUBAGENT_TONES,
   sortSubagents,

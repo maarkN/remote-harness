@@ -9,14 +9,21 @@ export type PaneMode = 'none' | 'inline' | 'overlay'
 export const REGULAR_WIDTH_BREAKPOINT = 700
 /** From this width three columns fit: list 340 · conversation · inspector 320. */
 export const WIDE_WIDTH_BREAKPOINT = 1100
+/**
+ * Below this height columns don't fit either, whatever the width (#668): an iPhone in landscape is
+ * 320–440 tall, while the shortest iPad window (iPad mini in landscape) is over 700.
+ */
+export const REGULAR_HEIGHT_BREAKPOINT = 500
 
-export function getWidthClass(width: number): WidthClass {
-  return width >= REGULAR_WIDTH_BREAKPOINT ? 'regular' : 'compact'
+/** Columns need width and height: a short window (iPhone in landscape) stays one pane. */
+export function getLayoutClass(width: number, height: number): LayoutClass {
+  if (width < REGULAR_WIDTH_BREAKPOINT || height < REGULAR_HEIGHT_BREAKPOINT) return 'compact'
+  return width >= WIDE_WIDTH_BREAKPOINT ? 'wide' : 'regular'
 }
 
-export function getLayoutClass(width: number): LayoutClass {
-  if (width >= WIDE_WIDTH_BREAKPOINT) return 'wide'
-  return width >= REGULAR_WIDTH_BREAKPOINT ? 'regular' : 'compact'
+/** One pane or more, from the same rule as `getLayoutClass` (height counts too, despite the name). */
+export function getWidthClass(width: number, height: number): WidthClass {
+  return getLayoutClass(width, height) === 'compact' ? 'compact' : 'regular'
 }
 
 /** Two-column tablets in portrait show the list over the dimmed conversation instead of beside it. */
