@@ -20,8 +20,11 @@ declare module 'react-native-key-command' {
     keyInputEnter: string
   }
 
-  /** `priority` comes from patches/react-native-key-command (iOS `wantsPriorityOverSystemBehavior`). */
-  export type KeyCommandInput = { input: string; modifierFlags?: number; priority?: boolean }
+  /**
+   * `priority` and `title` come from patches/react-native-key-command (iOS only):
+   * `wantsPriorityOverSystemBehavior`, and the `title` / `discoverabilityTitle` the system lists.
+   */
+  export type KeyCommandInput = { input: string; modifierFlags?: number; priority?: boolean; title?: string }
   export type KeyCommandEvent = { input: string; modifierFlags: number }
 
   /** Registers the shortcut and listens for it; returns the unsubscribe function. */

@@ -1312,6 +1312,17 @@ const enUS = {
     sendNow: 'Send now',
     blur: 'Leave the message field',
     newline: 'New line',
+    findInConversation: 'Find in the conversation',
+    findMatches: 'Older / newer match in the find bar',
+    /** Titles the system lists while ⌘ is held (iPadOS), one per shortcut (#654). */
+    sessionN: 'Session {{n}}',
+    previousSession: 'Previous session',
+    nextSession: 'Next session',
+    find: 'Find',
+    olderMatch: 'Older match',
+    newerMatch: 'Newer match',
+    allowOldest: 'Allow the oldest permission',
+    denyOldest: 'Deny the oldest permission',
   },
   subagents: {
     title: 'Subagents',

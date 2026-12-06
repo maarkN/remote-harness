@@ -18,6 +18,22 @@ export function comboId(combo: KeyCombo): string {
 /** What the native side should hold for a combination: nothing, or a command with or without priority. */
 export type NativeState = 'none' | 'normal' | 'priority'
 
+/** The native command of a combination: its priority and the title the system lists (iOS). */
+export type NativeCommand = { priority: boolean; title: string | null }
+
+/**
+ * What to register for a combination: priority when a live handler asks for it, and its title only
+ * while some handler is live, so the system lists just the shortcuts that do something (#654).
+ */
+export function nativeCommand(state: NativeState, title: string | undefined): NativeCommand {
+  return { priority: state === 'priority', title: state === 'none' ? null : (title ?? null) }
+}
+
+/** Whether the native command must be registered again to become `want`. */
+export function needsRegistration(current: NativeCommand | undefined, want: NativeCommand): boolean {
+  return !current || current.priority !== want.priority || current.title !== want.title
+}
+
 type Entry = { handler: KeyHandler; priority: boolean }
 
 /**

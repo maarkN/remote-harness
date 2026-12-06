@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Alert, Modal, Platform, Pressable, View } from 'react-native'
 import { useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
+import { keys, useKeyCommand } from '@/core/keyboard/key-commands'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
 import { agentLabel } from '@/features/sessions/agent'
 import { Button, Heading, PopupMenu, SheetFrame, Text } from '@/ui'
@@ -32,6 +33,14 @@ export function ModeSelector({
   const client = useDaemonClient()
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
+  // Esc closes the picker without leaving the screen (#654); while switching it only waits.
+  useKeyCommand(
+    { input: keys.keyInputEscape },
+    () => {
+      if (!busy) setOpen(false)
+    },
+    open,
+  )
 
   const apply = async (target: SelectableMode) => {
     if (!client) return
@@ -172,6 +181,14 @@ export function CodexPermissionsChip({
   const client = useDaemonClient()
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
+  // Esc closes the picker without leaving the screen (#654); while switching it only waits.
+  useKeyCommand(
+    { input: keys.keyInputEscape },
+    () => {
+      if (!busy) setOpen(false)
+    },
+    open,
+  )
   const tone = codexPermissionsTone(profile, policy)
   const color = tone === 'danger' ? colors.danger : tone === 'accent' ? colors.accentText : colors.textMuted
   const label = codexPermissionsLabel(profile, policy, t)

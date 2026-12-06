@@ -1,8 +1,12 @@
 import { MAX_TRANSCRIPT_SEARCH_QUERY } from '@remote-harness/protocol'
+import { useIsFocused } from 'expo-router'
 import { ChevronDown, ChevronUp, Search, X } from 'lucide-react-native'
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StyleSheet, TextInput, View } from 'react-native'
+import { keys, useKeyCommand } from '@/core/keyboard/key-commands'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
+import { useShortcutRequest } from '@/features/shortcuts/use-shortcut-request'
 import { IconButton, Text } from '@/ui'
 import { type FindState, findStatus } from '../find-search'
 
@@ -20,11 +24,34 @@ type Props = {
   autoFocus: boolean
 }
 
-/** Find in conversation: the field, where the current match is, previous (older), next (newer), close. */
+/**
+ * Find in conversation: the field, where the current match is, previous (older), next (newer), close.
+ * With a hardware keyboard (#654): ⌘F focuses the field, ⌘G / ⇧⌘G go to the older / newer match (⌘G
+ * as Return), and Esc closes the bar, also from its field (not from another one, like the composer).
+ */
 export function FindBar({ value, onChange, query, state, onOlder, onNewer, onClose, autoFocus }: Props) {
   const { t } = useTranslation()
   const { colors } = useTheme()
   const styles = useStyles()
+  const field = useRef<TextInput>(null)
+  // Phones keep other sessions mounted under this one: only the one on screen takes the keys.
+  const onScreen = useIsFocused()
+  useShortcutRequest('findFocus', () => field.current?.focus(), onScreen)
+  useKeyCommand({ input: 'g', modifierFlags: keys.keyModifierCommand }, onOlder, onScreen)
+  useKeyCommand(
+    { input: 'g', modifierFlags: keys.keyModifierCommand | keys.keyModifierShift },
+    onNewer,
+    onScreen,
+  )
+  useKeyCommand(
+    { input: keys.keyInputEscape },
+    () => {
+      const focused = TextInput.State.currentlyFocusedInput()
+      if (focused && !field.current?.isFocused()) return false
+      onClose()
+    },
+    onScreen,
+  )
   const status = findStatus(query, state)
   const label =
     status.kind === 'at'
@@ -44,6 +71,7 @@ export function FindBar({ value, onChange, query, state, onOlder, onNewer, onClo
       <View style={styles.field}>
         <Search size={16} color={colors.textDim} />
         <TextInput
+          ref={field}
           value={value}
           onChangeText={onChange}
           placeholder={t('find.placeholder')}
