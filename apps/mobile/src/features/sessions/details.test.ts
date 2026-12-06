@@ -59,7 +59,7 @@ describe('sessionDetails', () => {
     expect(value('configDir')).toBe('~/.claude-work')
     expect(value('state')).toBe('running')
     expect(value('mode')).toBe('accept edits')
-    expect(value('access')).toBe('controllable (tmux)')
+    expect(value('access')).toBe('controllable')
     expect(value('pane')).toBe('%12')
     expect(value('updated')).toMatch(/^5 min · /)
   })

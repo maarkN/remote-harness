@@ -61,11 +61,11 @@ describe('sessionMenu', () => {
       ['toggleFollow', false],
       ['close', false],
     ])
-    expect(hidden.items[1]?.label).toBe('Show keyboard shortcuts')
+    expect(hidden.items[1]?.label).toBe('Show Keyboard Shortcuts')
     expect(hidden.disabledReason).toBeUndefined()
     expect(
       sessionMenu({ controllable: true, keyBarVisible: true, following: true }, en).items[1]?.label,
-    ).toBe('Hide keyboard shortcuts')
+    ).toBe('Hide Keyboard Shortcuts')
   })
 
   test('hands-free appears when the binary can speak, after the key bar, labeled by the action', () => {
@@ -76,8 +76,8 @@ describe('sessionMenu', () => {
     expect(keys(false).slice(1, 3)).toEqual(['toggleKeyBar', 'toggleHandsFree'])
     const item = (handsFree: boolean, controllable = true) =>
       sessionMenu({ ...base, controllable, handsFree }, en).items.find((i) => i.key === 'toggleHandsFree')
-    expect(item(false)).toEqual({ key: 'toggleHandsFree', label: 'Hands-free', disabled: false })
-    expect(item(true)?.label).toBe('Turn off hands-free')
+    expect(item(false)).toEqual({ key: 'toggleHandsFree', label: 'Hands-Free', disabled: false })
+    expect(item(true)?.label).toBe('Turn Off Hands-Free')
     expect(item(false, false)?.disabled).toBe(true)
   })
 
@@ -86,8 +86,8 @@ describe('sessionMenu', () => {
       sessionMenu({ controllable: true, keyBarVisible: false, following }, en).items.find(
         (i) => i.key === 'toggleFollow',
       )?.label
-    expect(label(true)).toBe('Stop following output')
-    expect(label(false)).toBe('Follow output')
+    expect(label(true)).toBe('Stop Following Output')
+    expect(label(false)).toBe('Follow Output')
   })
 
   test('live status follow appears only when the daemon can follow, before Close', () => {
@@ -99,14 +99,14 @@ describe('sessionMenu', () => {
     const item = (liveFollow: boolean) =>
       sessionMenu({ ...base, liveFollow }, en).items.find((i) => i.key === 'toggleLiveFollow')
     // Following only involves the phone and the daemon: available for read-only sessions too.
-    expect(item(false)).toEqual({ key: 'toggleLiveFollow', label: 'Follow live status', disabled: false })
-    expect(item(true)?.label).toBe('Stop following live status')
+    expect(item(false)).toEqual({ key: 'toggleLiveFollow', label: 'Follow Live Status', disabled: false })
+    expect(item(true)?.label).toBe('Stop Following Live Status')
   })
 
-  test('a provider session offers "Change model…" after the terminal, disabled when read-only', () => {
+  test('a provider session offers "Change Model…" after the terminal, disabled when read-only', () => {
     const items = (controllable: boolean) =>
       sessionMenu({ controllable, keyBarVisible: false, following: true, provider: true }, en).items
-    expect(items(true)[1]).toEqual({ key: 'model', label: 'Change model…', disabled: false })
+    expect(items(true)[1]).toEqual({ key: 'model', label: 'Change Model…', disabled: false })
     expect(items(false)[1]?.disabled).toBe(true)
     const plain = sessionMenu({ controllable: true, keyBarVisible: false, following: true }, en).items
     expect(plain.some((i) => i.key === 'model')).toBe(false)
@@ -123,18 +123,18 @@ describe('sessionMenu', () => {
     expect(menu.disabledReason).toMatch(/read-only/i)
   })
 
-  test('"Schedule a prompt…" appears when the daemon keeps schedules, after the templates', () => {
+  test('"Schedule a Prompt…" appears when the daemon keeps schedules, after the templates', () => {
     const base = { controllable: true, keyBarVisible: false, following: false }
     expect(sessionMenu(base, en).items.some((i) => i.key === 'schedule')).toBe(false)
     const keys = sessionMenu({ ...base, schedules: true }, en).items.map((i) => i.key)
     expect(keys.indexOf('schedule')).toBe(keys.indexOf('templates') + 1)
     const item = (controllable: boolean) =>
       sessionMenu({ ...base, controllable, schedules: true }, en).items.find((i) => i.key === 'schedule')
-    expect(item(true)).toEqual({ key: 'schedule', label: 'Schedule a prompt…', disabled: false })
+    expect(item(true)).toEqual({ key: 'schedule', label: 'Schedule a Prompt…', disabled: false })
     expect(item(false)?.disabled).toBe(true)
   })
 
-  test('"Prompt templates…" sits right before find and the history and is disabled when read-only', () => {
+  test('"Prompt Templates…" sits right before find and the history and is disabled when read-only', () => {
     const items = (controllable: boolean) =>
       sessionMenu({ controllable, keyBarVisible: false, following: false }, en).items
     const keys = items(true).map((i) => i.key)
@@ -143,12 +143,12 @@ describe('sessionMenu', () => {
     // Find only reads the conversation: enabled in a read-only session too.
     expect(items(false).find((i) => i.key === 'find')).toEqual({
       key: 'find',
-      label: 'Find in conversation',
+      label: 'Find in Conversation',
       disabled: false,
     })
     expect(items(true).find((i) => i.key === 'templates')).toEqual({
       key: 'templates',
-      label: 'Prompt templates…',
+      label: 'Prompt Templates…',
       disabled: false,
     })
     expect(items(false).find((i) => i.key === 'templates')?.disabled).toBe(true)
@@ -166,16 +166,16 @@ describe('sessionMenu', () => {
     expect(readOnly.items.find((i) => i.key === 'subagents')?.disabled).toBe(false)
   })
 
-  test('"Run command…" after the terminal when the daemon accepts commands, even without a pane', () => {
+  test('"Run Command…" after the terminal when the daemon accepts commands, even without a pane', () => {
     const base = { controllable: false, keyBarVisible: false, following: false }
     expect(sessionMenu(base, en).items.map((i) => i.key)).not.toContain('runCommand')
     const items = sessionMenu({ ...base, commands: true }, en).items
-    expect(items[1]).toEqual({ key: 'runCommand', label: 'Run command…', disabled: false })
+    expect(items[1]).toEqual({ key: 'runCommand', label: 'Run Command…', disabled: false })
   })
 
-  test('close is the last item and reads "Close session"', () => {
+  test('close is the last item and reads "Close Session"', () => {
     const menu = sessionMenu({ controllable: true, keyBarVisible: false, following: false }, en)
-    expect(menu.items.at(-1)).toEqual({ key: 'close', label: 'Close session', disabled: false })
+    expect(menu.items.at(-1)).toEqual({ key: 'close', label: 'Close Session', disabled: false })
   })
 })
 
@@ -210,15 +210,15 @@ describe('sessionSheet (#563)', () => {
       'toggleFollow',
       'toggleLiveFollow',
     ])
-    expect(sheet.close).toMatchObject({ key: 'close', label: 'Close session', disabled: false })
+    expect(sheet.close).toMatchObject({ key: 'close', label: 'Close Session', disabled: false })
   })
 
   test('short labels under the icons, the full action as the label', () => {
     const cell = (key: string) => build().cells.find((c) => c.key === key)
-    expect(cell('toggleKeyBar')).toMatchObject({ short: 'Shortcuts', label: 'Hide keyboard shortcuts' })
+    expect(cell('toggleKeyBar')).toMatchObject({ short: 'Shortcuts', label: 'Hide Keyboard Shortcuts' })
     expect(cell('subagents')).toMatchObject({ short: 'Subagents', label: 'Subagents (2 · 1 running)' })
     expect(cell('runCommand')?.short).toBe('Command')
-    expect(cell('find')).toMatchObject({ short: 'Find', label: 'Find in conversation' })
+    expect(cell('find')).toMatchObject({ short: 'Find', label: 'Find in Conversation' })
   })
 
   test('toggles carry their state; actions do not', () => {

@@ -59,10 +59,10 @@ describe('startErrorMessage', () => {
     expect(startErrorMessage(new DaemonRequestError('invalid_cwd', 'x'), en)).toMatch(/outside your home/)
     expect(startErrorMessage(new DaemonRequestError('not_found', 'x'), en)).toMatch(/profile/)
     expect(startErrorMessage(new DaemonRequestError('internal', 'Claude Code exited'), en)).toBe(
-      'Could not open the agent in tmux: Claude Code exited',
+      "Couldn't open the agent on the computer: Claude Code exited",
     )
     expect(startErrorMessage(new DaemonRequestError('timeout', 'x'), en)).toBe(
-      'Your machine did not respond.',
+      'Your computer did not respond.',
     )
   })
 })
@@ -74,10 +74,10 @@ describe('resumeErrorMessage', () => {
       'Claude Code exited right after starting (pane %9 closed)',
     )
     expect(resumeErrorMessage(exited, en, 'claude')).toBe(
-      'Could not open Claude Code in tmux: Claude Code exited right after starting (pane %9 closed)',
+      "Couldn't open Claude Code on the computer: Claude Code exited right after starting (pane %9 closed)",
     )
     expect(resumeErrorMessage(new DaemonRequestError('internal', 'Codex exited'), en, 'codex')).toBe(
-      'Could not open Codex in tmux: Codex exited',
+      "Couldn't open Codex on the computer: Codex exited",
     )
     expect(resumeErrorMessage(new DaemonRequestError('invalid_cwd', 'x'), en, 'claude')).toMatch(
       /outside your home/,
@@ -87,7 +87,7 @@ describe('resumeErrorMessage', () => {
       /closed or removed/,
     )
     expect(resumeErrorMessage(new DaemonRequestError('timeout', 'x'), en, null)).toBe(
-      'Your machine did not respond.',
+      'Your computer did not respond.',
     )
   })
 })

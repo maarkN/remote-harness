@@ -31,6 +31,7 @@ describe('errorMessage', () => {
       'Wait',
     )
     expect(errorMessage(new DaemonRequestError('timeout', RAW), t)).not.toBe(RAW)
-    expect(errorMessage(new Error('plain'), t)).toBe('plain')
+    // A raw message (a library's, in English) never shows (#661).
+    expect(errorMessage(new Error('plain'), t)).toBe(t('errors.unexpected'))
   })
 })

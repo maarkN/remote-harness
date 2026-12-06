@@ -125,14 +125,14 @@ describe('DeviceRegistry', () => {
 describe('buildMulticast', () => {
   test('carries an APNs block and a high-priority Android block on the app channel', () => {
     const payload = buildMulticast(['a', 'b'], {
-      title: 'Permission pending',
+      title: 'Permission Pending',
       body: 'DoctorX',
       data: { sessionId: 's', requestId: 'r1' },
       category: PERMISSION_CATEGORY,
     })
     expect(payload).toEqual({
       tokens: ['a', 'b'],
-      notification: { title: 'Permission pending', body: 'DoctorX' },
+      notification: { title: 'Permission Pending', body: 'DoctorX' },
       data: { sessionId: 's', requestId: 'r1' },
       apns: { payload: { aps: { sound: 'default', category: PERMISSION_CATEGORY } } },
       android: { priority: 'high', notification: { channelId: ANDROID_CHANNEL_ID, sound: 'default' } },
@@ -147,7 +147,7 @@ describe('buildMulticast', () => {
 
   test('iOS thread, mutable content and interruption level (#662)', () => {
     const payload = buildMulticast(['a'], {
-      title: 'Permission pending',
+      title: 'Permission Pending',
       body: 'DoctorX',
       data: { sessionId: 's', requestId: 'r1' },
       category: PERMISSION_CATEGORY,
@@ -163,7 +163,7 @@ describe('buildMulticast', () => {
       mutableContent: true,
       'interruption-level': 'time-sensitive',
     })
-    expect(payload.notification).toEqual({ title: 'Permission pending', body: 'DoctorX' })
+    expect(payload.notification).toEqual({ title: 'Permission Pending', body: 'DoctorX' })
   })
 })
 
@@ -179,7 +179,7 @@ describe('PushService', () => {
     expect(sent[0]).toEqual({
       tokens: ['tok-1'],
       message: {
-        title: 'Session finished',
+        title: 'Session Finished',
         body: 'DoctorX',
         data: { sessionId: 's', profileId: 'drclaude', event: 'Stop' },
         // Grouped per session, rewritable on the iPhone, with the placeholder's category (#662).
@@ -201,7 +201,7 @@ describe('PushService', () => {
     )
     expect(service.messageForHook(busy)).toBeNull()
     const done = hookEvent('Stop', { session_id: 's', background_tasks: [] }, { profileId: 'drclaude' })
-    expect(service.messageForHook(done)?.title).toBe('Session finished')
+    expect(service.messageForHook(done)?.title).toBe('Session Finished')
   })
 
   test('permission requests carry the request id and action category, never the command', async () => {
@@ -220,7 +220,7 @@ describe('PushService', () => {
     })
     await service.notify(message)
     expect(sent[0]?.message).toMatchObject({
-      title: 'Permission pending',
+      title: 'Permission Pending',
       category: PERMISSION_CATEGORY,
       data: { requestId: 'r1' },
       interruptionLevel: 'time-sensitive',
@@ -248,11 +248,11 @@ describe('PushService', () => {
       ...base,
       interaction: { kind: 'question', title: null, questions: [] },
     })
-    expect(question.title).toBe('The agent is waiting for your answer')
+    expect(question.title).toBe('Waiting for Your Answer')
     expect(question.category).toBeUndefined()
     expect(question.interruptionLevel).toBe('time-sensitive')
     const plan = service.messageForPermission({ ...base, interaction: { kind: 'plan', plan: 'secret plan' } })
-    expect(plan.title).toBe('Plan ready for review')
+    expect(plan.title).toBe('Plan Ready for Review')
     expect(JSON.stringify(plan)).not.toContain('secret')
   })
 
@@ -273,7 +273,7 @@ describe('PushService', () => {
     expect(service.messageForReminder(base)).toBeNull()
     const plan = service.messageForReminder({ ...base, interaction: { kind: 'plan', plan: 'secret plan' } })
     expect(plan).toMatchObject({
-      title: 'Plan still waiting for review',
+      title: 'Plan Still Waiting for Review',
       data: { sessionId: 's', event: 'PermissionReminder' },
     })
     expect(plan?.category).toBeUndefined()
@@ -281,7 +281,7 @@ describe('PushService', () => {
     expect(
       service.messageForReminder({ ...base, interaction: { kind: 'question', title: null, questions: [] } })
         ?.title,
-    ).toBe('Still waiting for your answer')
+    ).toBe('Still Waiting for Your Answer')
   })
 
   test('permission_prompt notifications are left to the permission flow', async () => {
@@ -296,7 +296,7 @@ describe('PushService', () => {
         hookEvent('Notification', { session_id: 's', notification_type: 'idle_prompt' }),
       ),
     ).toMatchObject({
-      title: 'Session waiting for you',
+      title: 'Session Waiting for You',
     })
   })
 
@@ -452,7 +452,7 @@ describe('turn actions', () => {
         event: 'Stop',
         daemonId: 'D1',
         push: 'turn',
-        title: 'Session finished',
+        title: 'Session Finished',
         body: 'DoctorX',
         category: TURN_CATEGORY,
       },

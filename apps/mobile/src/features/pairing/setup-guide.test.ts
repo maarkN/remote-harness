@@ -33,8 +33,8 @@ describe('setup guide', () => {
       const command = installCommand(system)
       expect(install?.code).toBe(command)
       expect(install?.actions).toEqual([
-        { kind: 'copy', label: 'Copy the command', text: command },
-        { kind: 'share', label: 'Send the command to the computer', text: command },
+        { kind: 'copy', label: 'Copy the Command', text: command },
+        { kind: 'share', label: 'Send the Command to the Computer', text: command },
       ])
     }
   })
@@ -63,7 +63,7 @@ describe('setup guide', () => {
       const guide = buildSetupGuide(en, system)
       expect(guide.map((s) => s.id)).toEqual([...SETUP_STEPS])
       expect(guide.map((s) => s.title)).toEqual(['Remote Harness on the computer', 'Pair'])
-      expect(guide.at(-1)?.actions).toEqual([{ kind: 'scan', label: 'Scan the QR code' }])
+      expect(guide.at(-1)?.actions).toEqual([{ kind: 'scan', label: 'Scan the QR Code' }])
       for (const step of guide) {
         for (const action of step.actions) {
           if (action.kind === 'link') expect(action.url).toMatch(/^https:\/\//)

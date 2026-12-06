@@ -152,7 +152,7 @@ function AutoFollowRow({ profileId }: { profileId: string }) {
         value={enabled}
         onValueChange={(on) =>
           void setAutoFollow(profileId, on).catch((error: unknown) =>
-            showFailure(t('sessionActions.failed'), errorMessage(error, t)),
+            showFailure(t('liveFollow.changeFailed'), errorMessage(error, t)),
           )
         }
         accessibilityLabel={t('liveFollow.autoFollow')}

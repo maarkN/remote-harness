@@ -10,16 +10,16 @@ describe('promptErrorMessage', () => {
   test('maps daemon errors to friendly messages', () => {
     const t = createI18n('pt-BR').t
     expect(promptErrorMessage(new DaemonRequestError('not_controllable', 'x'), t)).toBe(
-      'Sessão sem painel tmux: somente leitura.',
+      'Sessão somente leitura: ela não roda mais em um terminal do computador.',
     )
     expect(promptErrorMessage(new DaemonRequestError('disconnected', 'x'), t)).toBe(
-      'Sem conexão com sua máquina.',
+      'Sem conexão com seu computador.',
     )
     // A known code is never shown with the daemon's English message (#545).
     expect(promptErrorMessage(new DaemonRequestError('internal', 'boom'), t)).toBe(
-      'Algo deu errado em sua máquina.',
+      'Algo deu errado em seu computador.',
     )
-    expect(promptErrorMessage(new Error('e'), t)).toBe('e')
+    expect(promptErrorMessage(new Error('e'), t)).toBe(t('errors.unexpected'))
   })
 
   test('follows the language', () => {
