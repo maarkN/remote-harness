@@ -4,7 +4,7 @@ import { Accelerometer } from 'expo-sensors'
 import { Bug } from 'lucide-react-native'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AppState, Pressable } from 'react-native'
+import { AppState, Pressable, TextInput } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { captureScreen } from 'react-native-view-shot'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
@@ -50,6 +50,8 @@ export function ShakeToReport() {
         Accelerometer.setUpdateInterval(SAMPLE_INTERVAL_MS)
         subscription = Accelerometer.addListener((sample) => {
           if (!shaken(sample, Date.now())) return
+          // Typing: the shake is the system's Undo there, not a report (#660).
+          if (TextInput.State.currentlyFocusedInput()) return
           void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)
           setVisible(true)
           clearTimeout(hide.current)

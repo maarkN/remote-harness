@@ -34,7 +34,8 @@ export type SettingsSnapshot = {
   sessions: { openAfterCreate: boolean; returnSends: boolean; templates: number }
   notifications: { push: boolean; live: boolean; muted: number }
   voice: VoiceLanguage
-  app: { version: string; channel: UpdateChannel; locale: Locale }
+  /** `channel` is a developer detail (#660): `null` when Settings → App does not show it. */
+  app: { version: string; channel: UpdateChannel | null; locale: Locale }
 }
 
 const ORDER: readonly SettingsSectionKey[] = [
@@ -103,7 +104,11 @@ export function sectionSummary(key: SettingsSectionKey, s: SettingsSnapshot, t: 
     case 'voice':
       return s.voice === 'app' ? t('voice.languageApp') : LOCALE_NAMES[s.voice]
     case 'app':
-      return join([s.app.version, t(`updates.channels.${s.app.channel}`), LOCALE_NAMES[s.app.locale]])
+      return join([
+        s.app.version,
+        s.app.channel ? t(`updates.channels.${s.app.channel}`) : null,
+        LOCALE_NAMES[s.app.locale],
+      ])
   }
 }
 

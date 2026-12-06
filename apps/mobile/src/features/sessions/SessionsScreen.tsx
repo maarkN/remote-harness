@@ -1,7 +1,7 @@
 import type { Session } from '@remote-harness/protocol'
 import { FlashList, type FlashListRef } from '@shopify/flash-list'
 import { router } from 'expo-router'
-import { Settings, SlidersHorizontal } from 'lucide-react-native'
+import { Plus, Settings, SlidersHorizontal } from 'lucide-react-native'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -600,6 +600,13 @@ export function SessionsScreen({
             </EmptyState>
           ) : loaded ? (
             <EmptyState title={t('sessions.emptyTitle')}>
+              {/* The app can start one itself (#660); the launchers stay as the other way. */}
+              <Button
+                label={t('nav.newSession')}
+                variant="primary"
+                icon={<Plus size={16} color={colors.accentInk} />}
+                onPress={() => router.push('/new')}
+              />
               <Text color="textMuted">{t('sessions.emptyBody')}</Text>
               <View style={styles.code}>
                 {(profiles.length > 0 ? profiles.map((p) => p.id) : ['claudin']).map((alias) => (

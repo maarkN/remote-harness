@@ -29,6 +29,7 @@ import { useTemplatesStore } from '@/features/templates/store'
 import { useVoiceLanguageStore } from '@/features/voice/voice-language-store'
 import { Screen, Text } from '@/ui'
 import { useAppIconStore } from './app-icon-store'
+import { useDeveloperDetails } from './developer-store'
 import { useMachineName } from './machine-store'
 import { type SettingsSectionKey, settingsSections } from './sections'
 
@@ -68,6 +69,7 @@ export function SettingsScreen() {
   const muted = useMuteStore((s) => s.profiles.length + s.sessions.length)
   const voice = useVoiceLanguageStore((s) => s.language)
   const channel = useUpdatesStore((s) => s.channel)
+  const developer = useDeveloperDetails()
   const locale = useLanguageStore((s) => currentAppLocale(s.preference))
   const version = Constants.expoConfig?.version ?? ''
   const sections = settingsSections(
@@ -79,7 +81,7 @@ export function SettingsScreen() {
       sessions: { openAfterCreate, returnSends, templates },
       notifications: { push, live, muted },
       voice,
-      app: { version, channel, locale },
+      app: { version, channel: developer ? channel : null, locale },
     },
     t,
   )

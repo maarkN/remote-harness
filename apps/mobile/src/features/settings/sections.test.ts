@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { createI18n } from '@/core/i18n/create'
-import { type SettingsSnapshot, settingsSections } from './sections'
+import { type SettingsSnapshot, sectionSummary, settingsSections } from './sections'
 
 const en = createI18n('en-US').t
 const pt = createI18n('pt-BR').t
@@ -43,6 +43,10 @@ describe('settingsSections', () => {
     expect(byKey.notifications).toBe('Push on · Live status off · 2 muted')
     expect(byKey.voice).toBe(en('voice.languageApp'))
     expect(byKey.app).toBe('1.1.0 · production · Português (Brasil)')
+    // Without developer details the channel is left out (#660).
+    expect(sectionSummary('app', { ...snapshot, app: { ...snapshot.app, channel: null } }, en)).toBe(
+      '1.1.0 · Português (Brasil)',
+    )
     for (const row of rows) {
       expect(row.title, row.key).not.toBe('')
       expect(row.summary, row.key).not.toMatch(/\n/)
