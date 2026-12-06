@@ -4,6 +4,7 @@ import type { Logger } from '../../core/logger.ts'
 import type { PushSender } from '../push/sender.ts'
 import {
   DONE_DISMISS_MS,
+  focusOf,
   initialLiveStatus,
   isFinal,
   type LiveEvent,
@@ -14,6 +15,7 @@ import {
   planSend,
   reduceLiveStatus,
   STALE_AFTER_MS,
+  summaryLine,
   type TaskCounts,
 } from './status.ts'
 
@@ -25,6 +27,8 @@ export type LiveRegistration = {
   relay?: PushRelay
   /** App theme colors, echoed in every update so remote updates never reset the widget colors. */
   palette?: LivePalette
+  /** The colors for the light system appearance (`palette` is the dark one), echoed the same way. */
+  paletteLight?: LivePalette
   /** Android: the app draws the notification from data messages. */
   androidDataMessages?: boolean
   /** The phone opted in to see the in-progress todo item on the lock screen. */
@@ -73,10 +77,23 @@ export type LiveStatusOptions = {
 }
 
 /**
+ * The Live Activity an entry is drawn in (#663): the iOS registrations of one phone that share an
+ * activity token are one activity. `null` = the entry is alone (Android, an activity started by push
+ * whose own token has not arrived yet).
+ */
+function activityKey(entry: LiveRegistration): string | null {
+  return entry.platform === 'ios' && entry.activityToken && !entry.awaitingActivity
+    ? `${entry.fcmToken}|${entry.activityToken}`
+    : null
+}
+
+/**
  * Keeps the live status of registered sessions up to date through FCM. One registration per
  * session, in memory. A finished turn is an update ("done") that stays registered for
  * DONE_DISMISS_MS, so the next turn updates the same activity; only then, or when the session
- * closes or is muted, the activity ends.
+ * closes or is muted, the activity ends. On iOS, sessions registered with the same activity token
+ * share that activity (one per computer, #663): each keeps its own status, and every update shows the
+ * one that needs the user first, with the others counted in `summary`; the activity ends with the last.
  */
 export class LiveStatusService {
   private readonly entries = new Map<string, Entry>()
@@ -109,6 +126,25 @@ export class LiveStatusService {
     )
   }
 
+  /**
+   * A Live Activity this service updates on the phone with this FCM token: its token and the relay
+   * grant that seals it. A followed session of this computer joins it instead of starting another.
+   */
+  activityOn(fcmToken: string): { activityToken: string; relay?: PushRelay } | null {
+    for (const entry of this.entries.values()) {
+      if (activityKey(entry) === null || entry.fcmToken !== fcmToken || !entry.activityToken) continue
+      return { activityToken: entry.activityToken, ...(entry.relay ? { relay: entry.relay } : {}) }
+    }
+    return null
+  }
+
+  /** The entries drawn in the same activity as this one (itself included while registered). */
+  private members(entry: LiveRegistration): Entry[] {
+    const key = activityKey(entry)
+    if (key === null) return this.entries.get(entry.sessionId) === entry ? [entry as Entry] : []
+    return [...this.entries.values()].filter((other) => activityKey(other) === key)
+  }
+
   /** Registers (or replaces) the live status of a session and sends its current state. */
   async register(registration: LiveRegistration): Promise<void> {
     const previous = this.entries.get(registration.sessionId)
@@ -116,9 +152,27 @@ export class LiveStatusService {
     // The activity of a turn in progress (or of a finished turn in its window) keeps what is known.
     const kept = previous && !isFinal(previous.status) ? previous.status : null
     const status = kept ?? initialLiveStatus(this.now())
+    // A new token for the same activity (iOS rotated it, or the app started a new one): the sessions
+    // that shared the old token move with it.
+    const oldToken = previous?.activityToken
+    if (
+      previous &&
+      oldToken &&
+      registration.activityToken &&
+      registration.activityToken !== oldToken &&
+      registration.fcmToken === previous.fcmToken
+    ) {
+      for (const other of this.entries.values()) {
+        if (other === previous || other.fcmToken !== previous.fcmToken || other.activityToken !== oldToken)
+          continue
+        other.activityToken = registration.activityToken
+        if (registration.relay) other.relay = registration.relay
+      }
+    }
     const entry: Entry = {
       // A registration without colors or the task choice (the app in the background) keeps them.
       ...(previous?.palette ? { palette: previous.palette } : {}),
+      ...(previous?.paletteLight ? { paletteLight: previous.paletteLight } : {}),
       ...(previous?.showTask !== undefined ? { showTask: previous.showTask } : {}),
       ...registration,
       status: { ...status, tasks: this.options.tasksOf?.(registration.sessionId) ?? status.tasks },
@@ -160,7 +214,10 @@ export class LiveStatusService {
   unregister(sessionId: string): void {
     const entry = this.entries.get(sessionId)
     if (!entry) return
+    const others = this.members(entry).filter((other) => other !== entry)
     this.drop(entry)
+    // The app keeps a shared activity for the others: it shows the next one.
+    void this.showFocus(others)
   }
 
   /** Stops the live status of every session registered with one of these FCM tokens. */
@@ -209,13 +266,24 @@ export class LiveStatusService {
     entry.endTimer.unref?.()
   }
 
-  /** The done window passed without a new turn: the activity ends and the registration goes. */
+  /**
+   * The done window passed without a new turn: the registration goes, and the activity ends, or
+   * shows the next session when others share it.
+   */
   private async endDone(sessionId: string): Promise<void> {
     const entry = this.entries.get(sessionId)
     if (entry?.status.state !== 'done') return
     entry.endTimer = null
+    const others = this.members(entry).filter((other) => other !== entry)
     this.drop(entry)
+    if (others.length > 0) return this.showFocus(others)
     await this.send(entry, 'end', this.now())
+  }
+
+  /** An update of a shared activity showing whichever of these members needs the user first. */
+  private async showFocus(members: readonly Entry[]): Promise<void> {
+    const focus = focusOf(members)
+    if (focus) await this.send(focus, 'update', this.now(), undefined, false, members)
   }
 
   private async flush(entry: Entry): Promise<void> {
@@ -226,16 +294,27 @@ export class LiveStatusService {
     const muted = this.options.isMuted(profileId, entry.sessionId)
     const now = this.now()
     const final = muted || isFinal(entry.status)
-    const alert =
-      !final &&
-      entry.platform === 'ios' &&
-      needsAttention(entry.sent, entry.status) &&
-      !this.options.hasForegroundClient?.()
+    const previous = entry.sent
+    const others = this.members(entry).filter((other) => other !== entry)
     entry.sent = entry.status
     entry.lastSentAt = now
     if (final) this.drop(entry)
     else this.trackDoneWindow(entry)
-    await this.send(entry, final ? 'end' : 'update', now, undefined, alert)
+    const attention =
+      !final &&
+      entry.platform === 'ios' &&
+      needsAttention(previous, entry.status) &&
+      !this.options.hasForegroundClient?.()
+    if (others.length === 0) {
+      await this.send(entry, final ? 'end' : 'update', now, undefined, attention)
+      return
+    }
+    // A shared activity shows the member that needs the user first; it ends only with the last one.
+    const members = final ? others : [entry, ...others]
+    const focus = focusOf(members) ?? entry
+    // A step of a session the activity does not show changes nothing on it.
+    if (!final && focus !== entry && previous?.state === entry.status.state) return
+    await this.send(focus, 'update', now, undefined, attention && focus === entry, members)
   }
 
   /**
@@ -248,6 +327,8 @@ export class LiveStatusService {
     now: number,
     start?: PushStart,
     alert = false,
+    /** The entries sharing the activity (this one included), for the summary of the others. */
+    members: readonly Entry[] = [entry],
   ): Promise<void> {
     if (!this.sender) return
     if (entry.awaitingActivity && !start) return
@@ -255,12 +336,15 @@ export class LiveStatusService {
     const activityToken = start ? start.startToken : entry.activityToken
     const relay = start ? start.startRelay : entry.relay
     const info = this.options.info(entry.sessionId, profileId)
+    const others = members.filter((member) => member !== entry).map((member) => member.status.state)
     const props = {
       ...liveProps(entry.status, info, this.options.messages, {
         showTask: entry.showTask ?? false,
         notifiedAt: now,
+        summary: summaryLine(others, this.options.messages),
       }),
       ...(entry.palette ? { palette: entry.palette } : {}),
+      ...(entry.paletteLight ? { paletteLight: entry.paletteLight } : {}),
     }
     try {
       const { invalid } = await this.sender.sendLive({

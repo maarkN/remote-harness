@@ -155,6 +155,8 @@ export const ClientMessageSchema = z.discriminatedUnion('type', [
     relay: PushRelaySchema.optional(),
     /** App theme colors for the live status, echoed by the daemon in every update. */
     palette: LivePaletteSchema.optional(),
+    /** Colors for the light system appearance (`palette` is the dark one), echoed the same way (#663). */
+    paletteLight: LivePaletteSchema.optional(),
     /**
      * Android: the app draws the live status itself from FCM data messages (with Allow / Deny);
      * absent = the system draws it from the push's notification block.

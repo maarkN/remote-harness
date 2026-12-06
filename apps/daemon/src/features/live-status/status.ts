@@ -396,6 +396,52 @@ export function isFinal(status: LiveStatus): boolean {
 }
 
 /**
+ * How much a session needs the user, for the one Live Activity several sessions share (#663):
+ * waiting first, then a finished turn (inside its done window), then working; closed last.
+ */
+export function liveRank(state: LiveState): number {
+  switch (state) {
+    case 'waiting':
+      return 3
+    case 'done':
+      return 2
+    case 'working':
+      return 1
+    case 'closed':
+      return 0
+  }
+}
+
+/** The member a shared activity shows: the highest rank, then the latest state change. */
+export function focusOf<T extends { status: Pick<LiveStatus, 'state' | 'changedAt'> }>(
+  members: readonly T[],
+): T | null {
+  let focus: T | null = null
+  for (const member of members) {
+    if (
+      !focus ||
+      liveRank(member.status.state) > liveRank(focus.status.state) ||
+      (liveRank(member.status.state) === liveRank(focus.status.state) &&
+        member.status.changedAt > focus.status.changedAt)
+    )
+      focus = member
+  }
+  return focus
+}
+
+/** The other members of a shared activity by state, translated: "2 working · 1 waiting"; empty when none. */
+export function summaryLine(others: readonly LiveState[], messages: Messages['live']): string {
+  const count = (state: LiveState) => others.filter((other) => other === state).length
+  return [
+    count('waiting') > 0 ? messages.summary.waiting(count('waiting')) : '',
+    count('working') > 0 ? messages.summary.working(count('working')) : '',
+    count('done') > 0 ? messages.summary.done(count('done')) : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+
+/**
  * Whether an update needs the user (#662): the state turned to waiting or done, or a new tool
  * permission waits. On iOS such an update alerts, since that iPhone gets no plain push for it. The
  * first update of a registration never does: the app registered it, the user saw it start.
@@ -455,7 +501,12 @@ export type LiveSessionInfo = {
 }
 
 /** How one registration wants its props: the opt-in task and when the update goes out. */
-export type LivePropsOptions = { showTask?: boolean; notifiedAt?: number }
+export type LivePropsOptions = {
+  showTask?: boolean
+  notifiedAt?: number
+  /** The other sessions sharing the activity, already translated (`summaryLine`). */
+  summary?: string
+}
 
 /** The translated phrase of what the session is doing: "Finished after 12 min" once done, none when closed. */
 export function activityText(status: LiveStatus, messages: Messages['live']): string {
@@ -542,6 +593,7 @@ export function liveProps(
     activity: activityText(status, messages),
     task: taskLine(status, options.showTask ?? false),
     notifiedAt: options.notifiedAt ?? 0,
+    summary: options.summary ?? '',
     link: info.link ?? '',
     labels: labelsOf(messages),
     ...(info.agent ? { agent: info.agent } : {}),

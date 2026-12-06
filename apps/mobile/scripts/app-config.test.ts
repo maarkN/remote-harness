@@ -10,6 +10,7 @@ import {
   appIntentFiles,
   copyMainActivityFiltersToAliases,
   KEPT_ANDROID_RESOURCES,
+  liveActivityImageSet,
   NOTIFICATION_SERVICE_TARGET,
   notificationServiceEntitlements,
   notificationServiceInfoPlist,
@@ -243,5 +244,14 @@ describe('Notification Service Extension (#662)', () => {
     const key = 'remoteHarness.notificationContext'
     expect(read('../modules/notification-context/extension/NotificationService.swift')).toContain(`"${key}"`)
     expect(read('../modules/notification-context/ios/NotificationContextModule.swift')).toContain(`"${key}"`)
+  })
+})
+
+describe('Live Activity images (#663)', () => {
+  it('marks the app mark as a template image and keeps the agent glyphs in color', () => {
+    expect(JSON.parse(liveActivityImageSet(true)).properties).toEqual({
+      'template-rendering-intent': 'template',
+    })
+    expect(JSON.parse(liveActivityImageSet())).not.toHaveProperty('properties')
   })
 })

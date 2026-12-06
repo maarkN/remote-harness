@@ -634,7 +634,7 @@ const enUS = {
   liveStatus: {
     states: { working: 'Working', waiting: 'Waiting for you', done: 'Done', closed: 'Session closed' },
     title: 'Live status',
-    hint: 'While a session works, follow it on the lock screen and in the Dynamic Island (iPhone) or in a silent notification (Android). It shows the computer, the session name and folder, the state, the current tool with the file name or program it is on, the task progress and the time, never the conversation itself.',
+    hint: 'While a session you follow works, see it on the lock screen and in the Dynamic Island (iPhone: one per computer, showing the session that needs you first) or in a silent notification (Android). It shows the computer, the session name and folder, the state, the current tool with the file name or program it is on, the task progress and the time, never the conversation itself.',
     /** The widget puts a live counter in `{time}` (single braces: not an i18next placeholder). */
     ago: '{time} ago',
     subagents_one: '{{count}} subagent',

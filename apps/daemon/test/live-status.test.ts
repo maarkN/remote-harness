@@ -8,15 +8,18 @@ import {
   applyTodo,
   DONE_DISMISS_MS,
   eventsForEntry,
+  focusOf,
   initialLiveStatus,
   type LiveEvent,
   liveProps,
+  liveRank,
   needsAttention,
   planSend,
   reduceLiveStatus,
   STEP_INTERVAL_MS,
   stepForEntry,
   stopEvent,
+  summaryLine,
   taskCounts,
   todoChange,
   todoProgress,
@@ -150,6 +153,7 @@ describe('live status reducer', () => {
       activity: '',
       task: '',
       notifiedAt: 0,
+      summary: '',
       link: '',
       labels: {
         working: 'working',
@@ -409,6 +413,32 @@ describe('needs attention', () => {
   })
 })
 
+describe('shared activity focus (#663)', () => {
+  test('waiting first, then done, then working; the latest change among equals', () => {
+    expect(['closed', 'working', 'done', 'waiting'].map((s) => liveRank(s as never))).toEqual([0, 1, 2, 3])
+    const member = (state: 'working' | 'waiting' | 'done' | 'closed', changedAt: number) => ({
+      status: { state, changedAt },
+    })
+    const a = member('working', 1)
+    const b = member('working', 5)
+    const c = member('done', 2)
+    const d = member('waiting', 0)
+    expect(focusOf([a, b])).toBe(b)
+    expect(focusOf([a, b, c])).toBe(c)
+    expect(focusOf([a, b, c, d])).toBe(d)
+    expect(focusOf([])).toBeNull()
+  })
+
+  test('the others by state, translated', () => {
+    expect(summaryLine([], en)).toBe('')
+    expect(summaryLine(['working', 'waiting', 'working'], en)).toBe('1 waiting · 2 working')
+    expect(summaryLine(['done', 'closed'], pt)).toBe('1 concluída')
+    expect(summaryLine(['done', 'done', 'working'], messagesFor('es-ES').live)).toBe(
+      '1 trabajando · 2 terminadas',
+    )
+  })
+})
+
 describe('buildLiveMessage', () => {
   const props = liveProps(
     initialLiveStatus(1_000_000),
@@ -583,7 +613,16 @@ describe('buildLiveMessage', () => {
   }
 
   test('iOS: a busy update stays under the APNs 4 KB payload limit', () => {
-    const built = buildLiveMessage({ ...message, props: { ...busyProps(), palette } })
+    const built = buildLiveMessage({
+      ...message,
+      props: {
+        ...busyProps(),
+        palette,
+        paletteLight: palette,
+        summary: '9 esperando · 9 trabalhando · 9 concluídas',
+      },
+      alert: { title: 'x'.repeat(120), body: 'Esperando você' },
+    })
     expect(Buffer.byteLength(JSON.stringify(built.apns?.payload), 'utf8')).toBeLessThan(4_096)
   })
 
@@ -666,7 +705,7 @@ describe('LiveStatusService', () => {
     service.handle('s1', { type: 'waiting', permission: true })
     expect(sent.map((m) => m.props.palette)).toEqual([palette, palette])
     // Older apps register without one: the widget then falls back to its dark colors.
-    await service.register({ ...register, sessionId: 's2' })
+    await service.register({ ...register, sessionId: 's2', activityToken: 'act-2' })
     expect(sent.at(-1)?.props.palette).toBeUndefined()
   })
 
@@ -712,6 +751,81 @@ describe('LiveStatusService', () => {
       { startToken: 'start', url: 'remoteharness://session/s3', alert: { title: 't', body: 'b' } },
     )
     expect(service.shows('s3', 'fcm')).toBe(false)
+  })
+
+  test('sessions sharing an activity token: one activity showing who needs the user (#663)', async () => {
+    vi.useFakeTimers()
+    const { service, sent, advance } = setup()
+    await service.register(register)
+    advance(1_000)
+    await service.register({ ...register, sessionId: 's2' })
+    // Both working: the latest change (s2) is shown, s1 counted.
+    expect(sent.at(-1)).toMatchObject({
+      sessionId: 's2',
+      activityToken: 'act',
+      props: { summary: '1 working' },
+    })
+    advance(1_000)
+    service.handle('s1', { type: 'waiting', permission: true, pending: { requestId: 'r1', tool: 'Bash' } })
+    expect(sent.at(-1)).toMatchObject({
+      sessionId: 's1',
+      props: { state: 'waiting', summary: '1 working', pending: { requestId: 'r1' } },
+      alert: { body: 'Waiting for you' },
+    })
+    // s2 finishes while s1 waits: the activity keeps s1, now counting s2 as done, without an alert.
+    advance(1_000)
+    service.handle('s2', { type: 'stop' })
+    expect(sent.at(-1)).toMatchObject({ sessionId: 's1', props: { summary: '1 done' } })
+    expect(sent.at(-1)?.alert).toBeUndefined()
+    // A step of a session the activity does not show sends nothing.
+    const count = sent.length
+    service.handle('s2', { type: 'step', step: 'command', tool: 'Bash' })
+    advance(STEP_INTERVAL_MS)
+    expect(sent).toHaveLength(count)
+    // s1 answered: s2's finished turn is shown now.
+    service.handle('s1', { type: 'resumed' })
+    expect(sent.at(-1)).toMatchObject({ sessionId: 's2', props: { state: 'done', summary: '1 working' } })
+    // s2's done window passes: the activity shows s1 instead of ending.
+    advance(DONE_DISMISS_MS)
+    await vi.runOnlyPendingTimersAsync()
+    expect(sent.at(-1)).toMatchObject({ event: 'update', sessionId: 's1', props: { summary: '' } })
+    expect(service.has('s2')).toBe(false)
+    // The last session closes: now the activity ends.
+    service.handle('s1', { type: 'end' })
+    await vi.runOnlyPendingTimersAsync()
+    expect(sent.at(-1)?.event).toBe('end')
+  })
+
+  test('a session leaving a shared activity hands it to the others; a new token moves them all', async () => {
+    const { service, sent } = setup()
+    const relay = { url: 'https://relay.example', grant: 'g' }
+    await service.register({ ...register, relay })
+    await service.register({ ...register, sessionId: 's2', relay })
+    expect(service.activityOn('fcm')).toEqual({ activityToken: 'act', relay })
+    expect(service.activityOn('other')).toBeNull()
+    service.unregister('s2')
+    expect(sent.at(-1)).toMatchObject({ event: 'update', sessionId: 's1', props: { summary: '' } })
+    await service.register({ ...register, sessionId: 's2', relay })
+    // iOS hands the activity a new token: every session that shared the old one follows it.
+    await service.register({ ...register, activityToken: 'act-2' })
+    service.handle('s2', { type: 'waiting', permission: true })
+    expect(sent.at(-1)).toMatchObject({ sessionId: 's2', activityToken: 'act-2' })
+    expect(service.shows('s2', 'fcm')).toBe(true)
+  })
+
+  test('the light palette is echoed like the dark one', async () => {
+    const { service, sent } = setup()
+    const light = {
+      background: '#F3F3F1',
+      text: '#1A1A1A',
+      textMuted: '#5C5A57',
+      accent: '#B26B00',
+      success: '#2E7D32',
+      warning: '#8A6D00',
+    }
+    await service.register({ ...register, paletteLight: light })
+    await service.register(register)
+    expect(sent.at(-1)?.props.paletteLight).toEqual(light)
   })
 
   test('the opt-in task follows the registration and survives a re-register without it', async () => {

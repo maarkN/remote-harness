@@ -645,8 +645,15 @@ export const LiveStatusPropsSchema = z.object({
   link: z.string().default(''),
   /** Translated labels of the card, `null` from older senders (the card then shows none). */
   labels: LiveLabelsSchema.nullable().default(null),
-  /** Theme colors of the app that registered; absent from older daemons (the widget uses dark). */
+  /** Theme colors of the app that registered, for the dark appearance; absent from older daemons (the widget uses dark). */
   palette: LivePaletteSchema.optional(),
+  /** The same for the light appearance (#663); absent from older daemons and apps (the widget uses light). */
+  paletteLight: LivePaletteSchema.optional(),
+  /**
+   * The other sessions sharing this Live Activity, counted by state and translated ("2 working · 1
+   * waiting"), empty when it shows one session (#663).
+   */
+  summary: z.string().default(''),
   /** The session's agent, so the card shows its badge; absent from older daemons, and an unknown id reads as absent (the app mark). */
   agent: wireAgentId,
 })
@@ -679,6 +686,8 @@ export const LiveFollowDeviceSchema = z.object({
   /** Relay grant sealing `startToken`, for daemons without a service account. */
   startRelay: PushRelaySchema.optional(),
   palette: LivePaletteSchema.optional(),
+  /** Colors for the light appearance (#663). */
+  paletteLight: LivePaletteSchema.optional(),
   /** Android: the app draws the live status itself from data messages. */
   androidDataMessages: z.boolean().optional(),
   /** Show the in-progress todo item on the lock screen (opt-in). */

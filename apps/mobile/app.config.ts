@@ -522,17 +522,31 @@ const LIVE_ACTIVITY_AGENTS = ['claude', 'codex', 'gemini', 'kimi', 'qwen']
  * Assets the Live Activity layout loads with `Image assetName` (see `SessionActivity.tsx`): the app
  * mark for the header and, since #471, one badge per agent.
  */
-const LIVE_ACTIVITY_IMAGES: { asset: string; file: string }[] = [
-  { asset: 'LiveActivityIcon', file: './assets/live-activity-icon.png' },
+const LIVE_ACTIVITY_IMAGES: { asset: string; file: string; template?: boolean }[] = [
+  // The transparent mark, drawn as a template image the layout tints (#663).
+  { asset: 'LiveActivityIcon', file: './assets/live-activity-icon.png', template: true },
   ...LIVE_ACTIVITY_AGENTS.map((id) => ({
     asset: `Agent-${id}`,
     file: `./assets/live-activity/agent-${id}.png`,
   })),
 ]
 
+/** `Contents.json` of one image set of the widget extension's catalog; a template image takes the tint. */
+export function liveActivityImageSet(template = false): string {
+  return JSON.stringify(
+    {
+      images: [{ filename: 'icon.png', idiom: 'universal' }],
+      info: { author: 'xcode', version: 1 },
+      ...(template ? { properties: { 'template-rendering-intent': 'template' } } : {}),
+    },
+    null,
+    2,
+  )
+}
+
 /**
  * The widget extension is its own bundle, without the app's asset catalog: give it one holding the
- * app icon and the agent badges for the Live Activity header. Applied before the `plugins` list, so
+ * app mark and the agent glyphs for the Live Activity header. Applied before the `plugins` list, so
  * its mods run after the `expo-widgets` ones that recreate the target directory and add the target.
  */
 const withLiveActivityIcon: ConfigPlugin = (config) => {
@@ -547,10 +561,7 @@ const withLiveActivityIcon: ConfigPlugin = (config) => {
         const imageSet = join(catalog, `${image.asset}.imageset`)
         mkdirSync(imageSet, { recursive: true })
         copyFileSync(join(config.modRequest.projectRoot, image.file), join(imageSet, 'icon.png'))
-        writeFileSync(
-          join(imageSet, 'Contents.json'),
-          JSON.stringify({ images: [{ filename: 'icon.png', idiom: 'universal' }], info }, null, 2),
-        )
+        writeFileSync(join(imageSet, 'Contents.json'), liveActivityImageSet(image.template))
       }
       return config
     },

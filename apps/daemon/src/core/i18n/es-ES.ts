@@ -588,6 +588,11 @@ export const esES = {
       permission: 'permiso pendiente',
     },
     tools: (count: number) => (count === 1 ? '1 herramienta' : `${count} herramientas`),
+    summary: {
+      working: (count: number) => `${count} trabajando`,
+      waiting: (count: number) => `${count} esperando`,
+      done: (count: number) => (count === 1 ? '1 terminada' : `${count} terminadas`),
+    },
     subagents: (count: number) => (count === 1 ? '1 subagente' : `${count} subagentes`),
     background: (count: number) =>
       count === 1 ? '1 tarea en segundo plano' : `${count} tareas en segundo plano`,
