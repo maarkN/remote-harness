@@ -3,9 +3,9 @@ import { ArrowUp, Pencil, X } from 'lucide-react-native'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TextInput, View } from 'react-native'
-import { useDaemonClient } from '@/core/connection'
+import { type DaemonClient, DaemonRequestError, useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
-import { showFailure } from '@/core/feedback/status-store'
+import { showFailure, showStatus } from '@/core/feedback/status-store'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { Button, IconButton, Sheet, Text } from '@/ui'
 import { selectQueueFor, useQueueStore } from '../store'
@@ -13,6 +13,7 @@ import { selectQueueFor, useQueueStore } from '../store'
 /**
  * Dashed `QUEUED · N` card above the composer: the session's queued prompts in delivery order,
  * each with Edit (a sheet, so attachments are kept), Send now and Remove, plus `Send all now`.
+ * Remove takes effect at once and offers Undo, which puts the prompt back in its place (#659).
  * A failed delivery shows its error on the row. Hidden when the queue is empty.
  */
 export function QueueCard({ sessionId }: { sessionId: string }) {
@@ -37,8 +38,32 @@ export function QueueCard({ sessionId }: { sessionId: string }) {
   }
   const sendNow = (itemId: string) =>
     client && run(() => client.request({ type: 'queue.sendNow', sessionId, itemId }, { timeoutMs: 30_000 }))
-  const remove = (itemId: string) =>
-    client && run(() => client.request({ type: 'queue.remove', sessionId, itemId }))
+  const remove = (item: QueuedMessage, index: number) =>
+    client &&
+    run(async () => {
+      await client.request({ type: 'queue.remove', sessionId, itemId: item.id })
+      showStatus({
+        message: t('queue.removed'),
+        action: { label: t('sessionActions.undo'), onPress: () => void restore(client, item, index) },
+      })
+    })
+  // Back in its place; a daemon from before `queue.restore` queues it again at the end instead.
+  const restore = async (on: DaemonClient, item: QueuedMessage, index: number) => {
+    try {
+      await on.request({ type: 'queue.restore', sessionId, item, index }).catch(async (error: unknown) => {
+        if (!(error instanceof DaemonRequestError) || error.code !== 'unknown_type') throw error
+        await on.request({
+          type: 'session.input',
+          sessionId,
+          text: item.text,
+          attachmentIds: item.attachmentIds,
+          mode: 'queue',
+        })
+      })
+    } catch (error) {
+      showFailure(t('queue.actionFailed'), errorMessage(error, t))
+    }
+  }
   const flush = () =>
     client && run(() => client.request({ type: 'queue.flush', sessionId }, { timeoutMs: 90_000 }))
   const save = (itemId: string, text: string) =>
@@ -86,7 +111,7 @@ export function QueueCard({ sessionId }: { sessionId: string }) {
               size={16}
               label={t('queue.remove')}
               disabled={busy}
-              onPress={() => void remove(item.id)}
+              onPress={() => void remove(item, index)}
             />
           </View>
           <View style={styles.rowBottom}>

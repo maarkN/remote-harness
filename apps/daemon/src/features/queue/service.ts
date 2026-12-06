@@ -118,6 +118,27 @@ export class QueueService {
     void this.maybeDeliver(sessionId)
   }
 
+  /**
+   * Puts a removed prompt back at `index` among the session's queued prompts (Undo in the app, #659),
+   * with its id, attachments and any delivery error. Restoring one that is already queued does
+   * nothing; the same limits as queueing apply.
+   */
+  async restore(sessionId: string, item: QueuedMessage, index: number): Promise<void> {
+    requireControllable(this.deps.store, sessionId)
+    if (this.items.some((i) => i.id === item.id)) return
+    if (!item.text.trim() && item.attachmentIds.length === 0)
+      throw new DaemonError('bad_request', 'empty prompt')
+    const mine = this.list(sessionId)
+    if (mine.length >= MAX_QUEUE) {
+      throw new DaemonError('bad_request', `the queue holds at most ${MAX_QUEUE} prompts`)
+    }
+    const at = Math.max(0, Math.min(index, mine.length))
+    const rest = this.items.filter((i) => i.sessionId !== sessionId)
+    this.items = [...rest, ...mine.slice(0, at), { ...item, sessionId }, ...mine.slice(at)]
+    await this.changed(sessionId)
+    void this.maybeDeliver(sessionId)
+  }
+
   /** Delivers one prompt right away, mid-turn or not; a failure puts it back at the head with the error. */
   async sendNow(sessionId: string, itemId: string): Promise<void> {
     const item = this.find(sessionId, itemId)

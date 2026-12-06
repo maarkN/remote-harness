@@ -246,6 +246,43 @@ describe('QueueService delivery', () => {
     expect(service.list('s')).toEqual([])
   })
 
+  test('restore puts a removed prompt back in its place, once, with its attachments and error', async () => {
+    const { service, queues } = setup()
+    await service.submit('s', 'one', [], 'queue')
+    await service.submit('s', 'two', ['img2'], 'queue')
+    await service.submit('s', 'three', [], 'queue')
+    const removed = { ...service.list('s')[1]!, error: 'boom' }
+    await service.remove('s', 'q2')
+    await service.restore('s', removed, 1)
+    expect(service.list('s').map((i) => [i.id, i.text, i.attachmentIds, i.error])).toEqual([
+      ['q1', 'one', [], null],
+      ['q2', 'two', ['img2'], 'boom'],
+      ['q3', 'three', [], null],
+    ])
+    expect(queues().at(-1)).toMatchObject({ sessionId: 's' })
+    // Undo tapped twice: the prompt is already back.
+    await service.restore('s', removed, 0)
+    expect(service.list('s').map((i) => i.id)).toEqual(['q1', 'q2', 'q3'])
+  })
+
+  test('restore clamps the place to the queue it finds and keeps the limits', async () => {
+    const { service, store } = setup()
+    await service.submit('s', 'one', [], 'queue')
+    const one = service.list('s')[0]!
+    await service.remove('s', 'q1')
+    await service.restore('s', one, 7)
+    expect(service.list('s').map((i) => i.id)).toEqual(['q1'])
+    await expect(service.restore('s', { ...one, id: 'x', text: ' ' }, 0)).rejects.toMatchObject({
+      code: 'bad_request',
+    })
+    for (let i = 0; i < 19; i++) await service.submit('s', `m${i}`, [], 'queue')
+    await expect(service.restore('s', { ...one, id: 'y' }, 0)).rejects.toMatchObject({ code: 'bad_request' })
+    store.upsert('s', { controllable: false })
+    await expect(service.restore('s', { ...one, id: 'z' }, 0)).rejects.toMatchObject({
+      code: 'not_controllable',
+    })
+  })
+
   test('an ended session loses its queue, with a broadcast of the empty list', async () => {
     const { service, store, queues } = setup()
     await service.submit('s', 'one', [], 'queue')

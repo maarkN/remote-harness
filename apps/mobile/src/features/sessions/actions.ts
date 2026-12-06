@@ -13,6 +13,7 @@ export type SessionAction =
   | 'cleanup'
   | 'copyPath'
   | 'hide'
+  | 'unhide'
   | 'followLive'
   | 'unfollowLive'
 
@@ -21,6 +22,8 @@ export type SessionActionItem = { key: SessionAction; label: string; detail?: st
 export type SessionFlags = {
   muted: boolean
   pinned: boolean
+  /** Hidden from the list (shown under the Hidden filter): offers Show in List instead of Hide. */
+  hidden?: boolean
   /** The session's linked worktree when the daemon already told us; `undefined` when not asked yet. */
   worktree?: WorktreeInfo | null
   /** This phone follows the session's live status; absent or `null` when the daemon cannot follow. */
@@ -56,7 +59,8 @@ export function sessionActions(
     )
   }
   items.push({ key: 'copyPath', label: t('sessionActions.copyPath') })
-  if (!live) items.push({ key: 'hide', label: t('sessionActions.hide') })
+  if (flags.hidden) items.push({ key: 'unhide', label: t('sessionActions.unhide') })
+  else if (!live) items.push({ key: 'hide', label: t('sessionActions.hide') })
   if (live) items.push({ key: 'close', label: t('sessionActions.close'), destructive: true })
   const worktree = flags.worktree
   if (!live && (worktree || isWorktreePath(session.cwd))) {
@@ -83,14 +87,17 @@ export type SwipeSides = {
   end: ['more', SessionAction]
 }
 
-/** Swipe left: More + Close (Hide for read-only); swipe right: Mute/Unmute + Pin/Unpin. */
+/**
+ * Swipe left: More + Close (Hide for read-only, Show for a hidden one); swipe right: Mute/Unmute +
+ * Pin/Unpin.
+ */
 export function swipeSides(
   session: Pick<Session, 'controllable'>,
-  flags: Pick<SessionFlags, 'muted' | 'pinned'>,
+  flags: Pick<SessionFlags, 'muted' | 'pinned' | 'hidden'>,
 ): SwipeSides {
   return {
     start: [flags.muted ? 'unmute' : 'mute', flags.pinned ? 'unpin' : 'pin'],
-    end: ['more', session.controllable ? 'close' : 'hide'],
+    end: ['more', flags.hidden ? 'unhide' : session.controllable ? 'close' : 'hide'],
   }
 }
 

@@ -1,6 +1,14 @@
 import type { Session } from '@remote-harness/protocol'
 import { describe, expect, test } from 'vitest'
-import { isFiltering, isHidden, listSessions, matchesFilter, NO_FILTER, normalizeSearch } from './filter'
+import {
+  countHidden,
+  isFiltering,
+  isHidden,
+  listSessions,
+  matchesFilter,
+  NO_FILTER,
+  normalizeSearch,
+} from './filter'
 
 function s(id: string, profileId: string, state: Session['state'], updatedAt: string): Session {
   return {
@@ -138,5 +146,15 @@ describe('pinned and hidden sessions', () => {
     // A live session cannot be hidden: it shows even when flagged.
     expect(isHidden(sessions[1]!, { pinned: [], hidden: ['b'] })).toBe(false)
     expect(isHidden(sessions[2]!, { pinned: [], hidden: ['c'] })).toBe(true)
+  })
+
+  test('the hidden filter lists only the hidden sessions, the way back to them (#659)', () => {
+    const prefs = { pinned: [], hidden: ['c', 'b'] }
+    expect(countHidden(sessions, prefs)).toBe(1)
+    expect(
+      listSessions(sessions, { ...NO_FILTER, state: 'hidden' }, 'recent', prefs).map((x) => x.id),
+    ).toEqual(['c'])
+    expect(countHidden(sessions, { pinned: [], hidden: [] })).toBe(0)
+    expect(isFiltering({ ...NO_FILTER, state: 'hidden' })).toBe(true)
   })
 })

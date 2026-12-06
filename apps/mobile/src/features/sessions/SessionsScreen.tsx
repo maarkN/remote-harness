@@ -24,7 +24,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import { selectProfiles, useConnectionStore, useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
-import { showFailure } from '@/core/feedback/status-store'
+import { showFailure, showStatus } from '@/core/feedback/status-store'
 import { keys, useKeyCommand } from '@/core/keyboard/key-commands'
 import { useWidthClass } from '@/core/layout'
 import { makeStyles, space, useLargeText, useTheme } from '@/core/theme'
@@ -73,7 +73,15 @@ import { SessionSearch } from './components/SessionSearch'
 import { closeOpenRow } from './components/SwipeableRow'
 import { UnreachableEmptyState } from './components/UnreachableEmptyState'
 import { UnreachableNotice } from './components/UnreachableNotice'
-import { isFiltering, listSessions, NO_FILTER, type SessionFilter, type StateFilter } from './filter'
+import {
+  countHidden,
+  isFiltering,
+  isHidden,
+  listSessions,
+  NO_FILTER,
+  type SessionFilter,
+  type StateFilter,
+} from './filter'
 import { useStateFilterRequest } from './filter-request'
 import { moveCursor } from './keyboard-nav'
 import { openSession } from './open-session'
@@ -138,6 +146,7 @@ export function SessionsScreen({
   const pinned = useSessionPrefsStore((s) => s.pinned)
   const hidden = useSessionPrefsStore((s) => s.hidden)
   const prefs = useMemo(() => ({ pinned, hidden }), [pinned, hidden])
+  const hiddenCount = useMemo(() => countHidden(Object.values(sessions), prefs), [sessions, prefs])
   const [filter, setFilter] = useState<SessionFilter>(NO_FILTER)
   // What the search field shows; the filter takes it once typing pauses.
   const [query, setQuery] = useState('')
@@ -341,6 +350,8 @@ export function SessionsScreen({
   const isMuted = (session: Session) =>
     mutedSessions.includes(session.id) || mutedProfiles.includes(session.profileId)
   const isPinned = (session: Session) => pinned.includes(session.id)
+  // Hidden sessions only show under the Hidden filter (#659), offering Show in List.
+  const isHiddenRow = (session: Session) => isHidden(session, prefs)
   // Follow needs a daemon that can follow, the live status on and a session that has not ended.
   const followSupported = useLiveFollowStore((s) => s.supported)
   const followed = useLiveFollowStore((s) => s.sessionIds)
@@ -376,6 +387,10 @@ export function SessionsScreen({
         void setHidden(session.id, true)
         // A full swipe hides at once: the bar offers the way back (#559).
         setUndoHide({ id: `${session.id}:${Date.now()}`, sessionId: session.id })
+        break
+      case 'unhide':
+        void setHidden(session.id, false)
+        showStatus({ message: t('sessionActions.shown') })
         break
       case 'copyPath':
         // A menu or swipe action: nothing on screen to turn into a check, so the status says it (#655).
@@ -420,6 +435,7 @@ export function SessionsScreen({
           profile={profilesById.get(session.profileId)}
           muted={mutedSessions.includes(session.id) || mutedProfiles.includes(session.profileId)}
           pinned={pinned.includes(session.id)}
+          hidden={isHidden(session, prefs)}
           following={following}
           followOffered={followOffered}
           pendingPermissions={pendingBySession[session.id] ?? 0}
@@ -445,6 +461,7 @@ export function SessionsScreen({
       mutedSessions,
       mutedProfiles,
       pinned,
+      prefs,
       pendingBySession,
       sharedCheckout,
       selectedSessionId,
@@ -452,8 +469,8 @@ export function SessionsScreen({
     ],
   )
   const extraData = useMemo(
-    () => [mutedSessions, mutedProfiles, pinned, followed],
-    [mutedSessions, mutedProfiles, pinned, followed],
+    () => [mutedSessions, mutedProfiles, pinned, prefs, followed],
+    [mutedSessions, mutedProfiles, pinned, prefs, followed],
   )
 
   const header = (
@@ -493,6 +510,7 @@ export function SessionsScreen({
             filter={filter}
             sort={sort}
             onChangeFilter={changeFilter}
+            hiddenCount={hiddenCount}
             onToggleState={toggleState}
             onChangeSort={changeSort}
           />
@@ -633,6 +651,7 @@ export function SessionsScreen({
                 {
                   muted: isMuted(actionsFor),
                   pinned: isPinned(actionsFor),
+                  hidden: isHiddenRow(actionsFor),
                   liveFollow: liveFollow(actionsFor),
                 },
                 t,
@@ -679,6 +698,7 @@ export function SessionsScreen({
         filter={filter}
         sort={sort}
         onChangeFilter={changeFilter}
+        hiddenCount={hiddenCount}
         onToggleState={toggleState}
         onChangeSort={changeSort}
         onClose={() => setFiltersSheetOpen(false)}

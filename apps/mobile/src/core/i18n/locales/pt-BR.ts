@@ -114,6 +114,8 @@ const ptBR = {
     forgetTitle: 'Esquecer {{name}}?',
     forgetBody:
       'As chaves deste aparelho para ele serão apagadas. Para usá-lo de novo, pareie com um código novo.',
+    forgetLastBody:
+      'As chaves deste aparelho para ele serão apagadas, junto com os rascunhos e os comandos recentes deste celular. Para usá-lo de novo, pareie com um código novo.',
     revokedTitle: 'Removido de um computador',
     revokedBody:
       'Este aparelho foi removido de {{name}} por outro aparelho. Pareie de novo com um código novo para usá-lo.',
@@ -427,9 +429,11 @@ const ptBR = {
     copyPath: 'Copiar caminho da pasta',
     pathCopied: 'Caminho da pasta copiado',
     hide: 'Ocultar da lista',
+    unhide: 'Mostrar na lista',
     /** Bar at the bottom of the list after hiding a session; the action brings it back. */
     hidden: 'Sessão oculta',
     undo: 'Desfazer',
+    shown: 'De volta à lista',
     followLive: 'Acompanhar status ao vivo',
     unfollowLive: 'Parar de acompanhar status ao vivo',
     failed: 'Não foi possível concluir a ação',
@@ -442,6 +446,7 @@ const ptBR = {
       pin: 'Fixar',
       unpin: 'Desafixar',
       hide: 'Ocultar',
+      unhide: 'Mostrar',
       followLive: 'Acompanhar',
       unfollowLive: 'Parar',
       resume: 'Retomar',
@@ -1145,6 +1150,7 @@ const ptBR = {
     all: 'todos',
     active: 'ativas',
     ended: 'encerradas',
+    hiddenFilter: 'ocultas ({{count}})',
     searchPlaceholder: 'Buscar sessões e conversas',
     clearSearch: 'Limpar busca',
     noMatch: 'Nenhuma sessão com esses filtros',
@@ -1227,6 +1233,7 @@ const ptBR = {
     queueLabel: 'Pôr na fila',
     failed: 'Não foi possível entregar',
     actionFailed: 'Não foi possível atualizar a fila',
+    removed: 'Mensagem removida',
     withPhotos_one: '+{{count}} foto',
     withPhotos_other: '+{{count}} fotos',
   },
@@ -1407,6 +1414,8 @@ const ptBR = {
     forgetButton: 'Esquecer esta máquina',
     forgetTitle: 'Esquecer esta máquina?',
     forgetBody: 'As chaves deste aparelho para o computador serão apagadas. Você precisará parear de novo.',
+    forgetLastBody:
+      'As chaves deste aparelho para o computador serão apagadas, junto com os rascunhos e os comandos recentes deste celular. Você precisará parear de novo.',
     forget: 'Esquecer',
     editName: 'Editar nome',
     nameTitle: 'Nome da máquina',

@@ -114,6 +114,8 @@ const esES = {
     forgetTitle: '¿Olvidar {{name}}?',
     forgetBody:
       'Se borrarán las claves de este dispositivo para él. Para usarlo de nuevo, vincúlalo con un código nuevo.',
+    forgetLastBody:
+      'Se borrarán las claves de este dispositivo para él, junto con los borradores y los comandos recientes de este teléfono. Para usarlo de nuevo, vincúlalo con un código nuevo.',
     revokedTitle: 'Eliminado de un ordenador',
     revokedBody:
       'Otro dispositivo eliminó este de {{name}}. Vuelve a vincularlo con un código nuevo para usarlo.',
@@ -427,9 +429,11 @@ const esES = {
     copyPath: 'Copiar ruta de la carpeta',
     pathCopied: 'Ruta de la carpeta copiada',
     hide: 'Ocultar de la lista',
+    unhide: 'Mostrar en la lista',
     /** Bar at the bottom of the list after hiding a session; the action brings it back. */
     hidden: 'Sesión oculta',
     undo: 'Deshacer',
+    shown: 'De vuelta en la lista',
     followLive: 'Seguir estado en vivo',
     unfollowLive: 'Dejar de seguir estado en vivo',
     failed: 'No se pudo completar la acción',
@@ -442,6 +446,7 @@ const esES = {
       pin: 'Fijar',
       unpin: 'Desfijar',
       hide: 'Ocultar',
+      unhide: 'Mostrar',
       followLive: 'Seguir',
       unfollowLive: 'Dejar',
       resume: 'Reanudar',
@@ -1142,6 +1147,7 @@ const esES = {
     all: 'todos',
     active: 'activas',
     ended: 'terminadas',
+    hiddenFilter: 'ocultas ({{count}})',
     searchPlaceholder: 'Buscar sesiones y conversaciones',
     clearSearch: 'Borrar búsqueda',
     noMatch: 'Ninguna sesión coincide con los filtros',
@@ -1225,6 +1231,7 @@ const esES = {
     queueLabel: 'Poner en cola',
     failed: 'No se pudo entregar',
     actionFailed: 'No se pudo actualizar la cola',
+    removed: 'Mensaje eliminado',
     withPhotos_one: '+{{count}} foto',
     withPhotos_other: '+{{count}} fotos',
   },
@@ -1406,6 +1413,8 @@ const esES = {
     forgetTitle: '¿Olvidar esta máquina?',
     forgetBody:
       'Se borrarán las claves de este dispositivo para el ordenador. Tendrás que volver a vincularlo.',
+    forgetLastBody:
+      'Se borrarán las claves de este dispositivo para el ordenador, junto con los borradores y los comandos recientes de este teléfono. Tendrás que volver a vincularlo.',
     forget: 'Olvidar',
     editName: 'Editar nombre',
     nameTitle: 'Nombre de la máquina',

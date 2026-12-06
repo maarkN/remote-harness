@@ -2,8 +2,11 @@ import { isLiveSession, type Session, type SessionState } from '@remote-harness/
 
 const STATE_ORDER: Record<SessionState, number> = { waiting: 0, running: 1, idle: 2, ended: 3 }
 
-/** `running` and `waiting` come from the machine line's counts; the chips offer `active` and `ended`. */
-export type StateFilter = 'all' | 'active' | 'ended' | 'running' | 'waiting'
+/**
+ * `running` and `waiting` come from the machine line's counts; the chips offer `active`, `ended` and,
+ * while some session is hidden, `hidden` (#659): the only way to see hidden sessions again.
+ */
+export type StateFilter = 'all' | 'active' | 'ended' | 'running' | 'waiting' | 'hidden'
 
 export type SessionFilter = {
   /** Only this profile; null for every profile. */
@@ -69,9 +72,16 @@ export function isHidden(session: Session, prefs: SessionPrefs): boolean {
   return prefs.hidden.includes(session.id) && !isLiveSession(session)
 }
 
+/** How many sessions the list leaves out because they are hidden. */
+export function countHidden(sessions: Iterable<Session>, prefs: SessionPrefs): number {
+  let count = 0
+  for (const session of sessions) if (isHidden(session, prefs)) count += 1
+  return count
+}
+
 /**
  * The sessions that match `filter`, as one flat list in the chosen order (profiles are filters, not
- * groups): pinned sessions first, hidden ones left out.
+ * groups): pinned sessions first, hidden ones left out — or only the hidden ones with `hidden`.
  */
 export function listSessions(
   sessions: Iterable<Session>,
@@ -82,6 +92,8 @@ export function listSessions(
   const compare = COMPARATORS[sort]
   const pinned = new Set(prefs.pinned)
   return [...sessions]
-    .filter((session) => matchesFilter(session, filter) && !isHidden(session, prefs))
+    .filter(
+      (session) => matchesFilter(session, filter) && isHidden(session, prefs) === (filter.state === 'hidden'),
+    )
     .sort((a, b) => Number(pinned.has(b.id)) - Number(pinned.has(a.id)) || compare(a, b))
 }
