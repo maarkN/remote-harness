@@ -1,6 +1,7 @@
 import { SESSION_NAME_MAX } from '@remote-harness/protocol'
 import { useQuery } from '@tanstack/react-query'
-import { router, useFocusEffect } from 'expo-router'
+import { router, Stack, useFocusEffect, useNavigation } from 'expo-router'
+import { usePreventRemove } from 'expo-router/react-navigation'
 import {
   ChevronRight,
   Folder,
@@ -40,7 +41,19 @@ import { appendToDraft } from '@/features/commands/logic'
 import { providerName } from '@/features/providers/logic'
 import { ProfileProviderChip } from '@/features/providers/ProfileProviderChip'
 import { useSessionsStore } from '@/features/sessions/store'
-import { AgentBadge, Button, Card, Chip, decorative, Screen, Text } from '@/ui'
+import {
+  AgentBadge,
+  BarButton,
+  Button,
+  Card,
+  Chip,
+  confirmDiscard,
+  decorative,
+  headerActions,
+  headerLeftAction,
+  Screen,
+  Text,
+} from '@/ui'
 import {
   completeDirectory,
   directoryToBrowse,
@@ -71,12 +84,14 @@ const MAX_SUGGESTIONS = 8
 /**
  * Agent & profile (radio list with the agent badge) → Model (only when the provider lists models,
  * #109) → Directory (field, Browse, suggestions, branch) → Recent (three rows, worktrees folded into
- * their repository, and "See all", #221) → worktree toggle; Start sits in a footer above the keyboard.
+ * their repository, and "See all", #221) → worktree toggle; Cancel and Start sit in the bar (#650).
  */
 export function NewSessionScreen() {
   const { t } = useTranslation()
-  const { colors } = useTheme()
+  const theme = useTheme()
+  const { colors } = theme
   const styles = useStyles()
+  const navigation = useNavigation()
   const client = useDaemonClient()
   const connected = useIsConnected()
   const profiles = useConnectionStore(selectProfiles)
@@ -270,8 +285,30 @@ export function NewSessionScreen() {
     )
   }
 
+  // Swiping the modal away, Cancel or Esc with something typed asks first (#650); starting does not.
+  const dirty = Boolean(cwd.trim() || name.trim() || firstPrompt.trim())
+  usePreventRemove(dirty && !busy, ({ data }) =>
+    confirmDiscard(t, theme, () => navigation.dispatch(data.action)),
+  )
+  const canStart = Boolean(cwd.trim() && profileId)
+
   return (
     <Screen>
+      {/* Cancel at the leading edge, Start at the trailing edge of the modal's bar (#650). */}
+      <Stack.Screen
+        options={{
+          ...headerLeftAction(<BarButton label={t('common.cancel')} onPress={() => router.back()} />),
+          ...headerActions(
+            <BarButton
+              label={t('newSession.start')}
+              prominent
+              disabled={!canStart}
+              loading={busy}
+              onPress={() => void start()}
+            />,
+          ),
+        }}
+      />
       <View
         ref={anchor}
         style={styles.flex}
@@ -584,23 +621,16 @@ export function NewSessionScreen() {
               </Card>
             ) : null}
           </ScrollView>
-          <View style={styles.footer}>
-            <Button
-              label={t('newSession.start')}
-              variant="primary"
-              loading={busy}
-              disabled={!cwd.trim() || !profileId}
-              onPress={() => void start()}
-            />
-            {startingPane ? (
+          {startingPane ? (
+            <View style={styles.footer}>
               <Text size="sm" color="textMuted">
                 {t('newSession.starting', {
                   agent: selectedProfile ? AGENT_NAMES[profileAgent(selectedProfile)] : '',
                   path: shortPath(cwd.trim()),
                 })}
               </Text>
-            ) : null}
-          </View>
+            </View>
+          ) : null}
         </KeyboardAvoidingView>
       </View>
     </Screen>

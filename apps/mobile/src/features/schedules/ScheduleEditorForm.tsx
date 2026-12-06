@@ -11,7 +11,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { selectProfiles, useConnectionStore, useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
-import { Button, Chip, Text } from '@/ui'
+import { Button, Chip, Text, useSheetActions } from '@/ui'
 import { useSessionsStore } from '../sessions/store'
 import { TemplatesPicker } from '../templates/TemplatesSheet'
 import {
@@ -80,6 +80,9 @@ export function ScheduleEditorForm({
       : { kind: 'new', profileId: profiles[0]?.id ?? '', cwd: '', worktree: false },
   )
   const [busy, setBusy] = useState(false)
+  // What the editor opened with: anything else is unsaved (#650).
+  const [initial] = useState(() => JSON.stringify({ form, mode, sessionId, draft }))
+  const dirty = JSON.stringify({ form, mode, sessionId, draft }) !== initial
   const sessionCwd = useSessionsStore((s) => (sessionId ? (s.sessions[sessionId]?.cwd ?? null) : null))
 
   const patch = (changes: Partial<ScheduleForm>) => setForm((current) => ({ ...current, ...changes }))
@@ -130,6 +133,19 @@ export function ScheduleEditorForm({
     </Text>
   )
   const sessionIds = Object.keys(openSessions)
+  // In its sheet, Cancel and Save sit in the top bar (#650); the templates page shows neither.
+  const inSheet = useSheetActions(
+    templatesOpen
+      ? null
+      : {
+          confirmLabel: t('schedules.save'),
+          canConfirm: check.ok && client !== null,
+          busy,
+          dirty,
+          onConfirm: () => void save(),
+          onCancel,
+        },
+  )
 
   if (templatesOpen) {
     return (
@@ -312,18 +328,24 @@ export function ScheduleEditorForm({
           {t(`schedules.errors.${error}`, { max: SCHEDULE_PROMPT_MAX })}
         </Text>
       ) : null}
-      <View style={styles.actions}>
-        {schedule ? <Button label={t('schedules.delete')} variant="danger" onPress={confirmDelete} /> : null}
-        <View style={styles.flex} />
-        <Button label={t('common.cancel')} variant="ghost" onPress={onCancel} />
-        <Button
-          label={t('schedules.save')}
-          variant="primary"
-          disabled={!check.ok || !client}
-          loading={busy}
-          onPress={() => void save()}
-        />
-      </View>
+      {inSheet && !schedule ? null : (
+        <View style={styles.actions}>
+          {schedule ? (
+            <Button label={t('schedules.delete')} variant="danger" onPress={confirmDelete} />
+          ) : null}
+          <View style={styles.flex} />
+          {inSheet ? null : <Button label={t('common.cancel')} variant="ghost" onPress={onCancel} />}
+          {inSheet ? null : (
+            <Button
+              label={t('schedules.save')}
+              variant="primary"
+              disabled={!check.ok || !client}
+              loading={busy}
+              onPress={() => void save()}
+            />
+          )}
+        </View>
+      )}
     </View>
   )
 }

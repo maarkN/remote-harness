@@ -1,5 +1,5 @@
 import { X } from 'lucide-react-native'
-import { type ReactNode, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   KeyboardAvoidingView,
@@ -15,10 +15,14 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { keys, useKeyCommand } from '@/core/keyboard/key-commands'
 import { useWidthClass } from '@/core/layout'
 import { keyboardOffset } from '@/core/platform/platform'
-import { makeStyles, radius, space } from '@/core/theme'
+import { makeStyles, radius, space, useTheme } from '@/core/theme'
+import { BarButton } from './BarButton'
+import { confirmDiscard } from './confirm-discard'
 import { Heading } from './Heading'
 import { IconButton } from './IconButton'
 import { SheetFrame } from './SheetFrame'
+import { type SheetActions, SheetActionsContext } from './sheet-actions'
+import { createActionsRegistry } from './sheet-actions-registry'
 import { useSheetSlot } from './use-sheet-slot'
 
 /** Widest an Android sheet gets on tablets; it is centered there. */
@@ -48,6 +52,11 @@ export type SheetProps = {
    * or close button closes it.
    */
   dismissible?: boolean
+  /**
+   * Cancel and the confirm action of an editor drawn by this sheet itself (#650); a form inside
+   * registers them with `useSheetActions` instead.
+   */
+  actions?: SheetActions | null
   /** Spacing of the content (padding, gap) when the default does not fit. */
   contentStyle?: StyleProp<ViewStyle>
   accessibilityLabel?: string
@@ -79,6 +88,7 @@ export function Sheet({
   dismissible = true,
   contentStyle,
   accessibilityLabel,
+  actions: ownActions = null,
 }: SheetProps) {
   const { t } = useTranslation()
   const insets = useSafeAreaInsets()
@@ -90,17 +100,56 @@ export function Sheet({
   // the footer above the keyboard on iPhone (iPad moves its form sheets itself).
   const frame = useRef<View>(null)
   const [windowY, setWindowY] = useState<number | null>(null)
-  const close = dismissible ? onClose : undefined
-  useKeyCommand({ input: keys.keyInputEscape }, onClose, slot.presented && dismissible)
+  const theme = useTheme()
+  // An editor inside registers its Cancel and confirm action (#650, `useSheetActions`): they take the
+  // top bar, and closing with unsaved text asks first. The latest callbacks live in the registry;
+  // `actions` only redraws when what the bar shows changes.
+  const [registry] = useState(() => createActionsRegistry<SheetActions>())
+  const [actions, setActions] = useState<SheetActions | null>(null)
+  const register = useCallback(
+    (id: string, next: SheetActions | null) => {
+      const active = registry.set(id, next)
+      setActions((shown) => (sameBar(shown, active) ? shown : active))
+    },
+    [registry],
+  )
+  useLayoutEffect(() => {
+    register('sheet', ownActions)
+  })
+  const dirty = actions?.dirty ?? false
+  const guarded = (leave: () => void) => () => {
+    if (registry.active()?.dirty) confirmDiscard(t, theme, leave)
+    else leave()
+  }
+  // Swipe, Esc, Android back, the backdrop and the close button.
+  const requestClose = guarded(onClose)
+  const close = dismissible ? requestClose : undefined
+  useKeyCommand({ input: keys.keyInputEscape }, requestClose, slot.presented && dismissible)
 
-  const top = (
+  const top = actions ? (
+    <View style={styles.bar}>
+      <BarButton
+        label={t('common.cancel')}
+        disabled={actions.busy}
+        onPress={guarded(() => registry.active()?.onCancel())}
+      />
+      <View style={styles.barTitle}>{title ? <Heading numberOfLines={1}>{title}</Heading> : null}</View>
+      <BarButton
+        label={actions.confirmLabel}
+        prominent
+        disabled={!actions.canConfirm}
+        loading={actions.busy}
+        onPress={() => registry.active()?.onConfirm()}
+      />
+    </View>
+  ) : (
     <View style={[styles.header, headerLeft ? styles.headerWithLeft : null]}>
       {headerLeft}
       <View style={styles.headerContent}>
         {title ? <Heading>{title}</Heading> : null}
         {header}
       </View>
-      {dismissible ? <IconButton icon={X} label={t('common.close')} onPress={onClose} /> : null}
+      {dismissible ? <IconButton icon={X} label={t('common.close')} onPress={requestClose} /> : null}
     </View>
   )
   const body = scroll ? (
@@ -116,6 +165,7 @@ export function Sheet({
   ) : (
     <View style={[styles.fill, styles.content, contentStyle]}>{children}</View>
   )
+  const provided = <SheetActionsContext.Provider value={register}>{body}</SheetActionsContext.Provider>
   const bottom = footer ? <View style={styles.footer}>{footer}</View> : null
 
   if (Platform.OS === 'ios') {
@@ -124,7 +174,8 @@ export function Sheet({
         visible={slot.presented}
         presentationStyle={size === 'page' ? 'pageSheet' : 'formSheet'}
         animationType="slide"
-        allowSwipeDismissal={dismissible}
+        // With unsaved text a swipe only asks (the system bounces the sheet back).
+        allowSwipeDismissal={dismissible && !dirty}
         // A swipe on a sheet that cannot be dismissed lands here too: it stays.
         onRequestClose={() => close?.()}
         onDismiss={slot.onDismiss}
@@ -145,7 +196,7 @@ export function Sheet({
             keyboardVerticalOffset={keyboardOffset(windowY)}
             style={styles.fill}
           >
-            {body}
+            {provided}
             {bottom}
           </KeyboardAvoidingView>
         </SafeAreaView>
@@ -172,7 +223,7 @@ export function Sheet({
         ]}
       >
         {top}
-        {body}
+        {provided}
         {bottom}
       </SheetFrame>
     </Modal>
@@ -209,9 +260,29 @@ const useStyles = makeStyles((theme) => ({
   },
   // A back button sits where the title's margin was.
   headerWithLeft: { paddingLeft: space.md },
+  // Cancel · title · confirm, as in the system's sheets (#650).
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    paddingHorizontal: space.md,
+    marginTop: -space.sm,
+  },
+  barTitle: { flex: 1, minWidth: 0, alignItems: 'center' },
   headerContent: { flex: 1, minWidth: 0, gap: space.xs },
   fill: { flex: 1 },
   body: { flexGrow: 0 },
   content: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: space.sm, gap: space.lg },
   footer: { paddingHorizontal: space.xl, paddingTop: space.sm },
 }))
+
+/** Whether the top bar would look the same (the callbacks are read when pressed). */
+function sameBar(a: SheetActions | null, b: SheetActions | null): boolean {
+  if (a === null || b === null) return a === b
+  return (
+    a.confirmLabel === b.confirmLabel &&
+    a.canConfirm === b.canConfirm &&
+    a.busy === b.busy &&
+    a.dirty === b.dirty
+  )
+}

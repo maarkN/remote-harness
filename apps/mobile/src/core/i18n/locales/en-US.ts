@@ -10,6 +10,10 @@ const enUS = {
     session: 'Session',
     readOnly: 'read-only',
     back: 'Back',
+    discardChanges: 'Discard Changes',
+    keepEditing: 'Keep Editing',
+    discardTitle: 'Discard your changes?',
+    done: 'Done',
   },
   demo: {
     tryTitle: 'Try the demo',
