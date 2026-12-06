@@ -21,6 +21,26 @@ export type PushMessage = {
   silent?: boolean
   /** Silent pushes: an offline phone gets only the latest one with this key (Android). */
   collapseKey?: string
+  /** iOS: the notifications of one session group under this thread (the session id). */
+  threadId?: string
+  /** iOS: the app's Notification Service Extension may rewrite it from the phone's own data. */
+  mutable?: boolean
+  /** iOS interruption level; absent = the default (`active`). */
+  interruptionLevel?: InterruptionLevel
+}
+
+/** How an iOS notification may interrupt: `time-sensitive` breaks through a Focus, `passive` stays quiet. */
+export type InterruptionLevel = 'passive' | 'active' | 'time-sensitive'
+
+/** The `aps` dictionary of a visible push (firebase-admin turns `threadId` / `mutableContent` into kebab case). */
+function visibleAps(message: PushMessage) {
+  return {
+    sound: 'default',
+    ...(message.category ? { category: message.category } : {}),
+    ...(message.threadId ? { threadId: message.threadId } : {}),
+    ...(message.mutable ? { mutableContent: true } : {}),
+    ...(message.interruptionLevel ? { 'interruption-level': message.interruptionLevel } : {}),
+  }
 }
 
 /** The FCM message of a push for these tokens, in the form the push asks for. */
@@ -70,7 +90,10 @@ export type LiveMessage = {
   event: 'update' | 'end' | 'start'
   /** `start`: the deep link the new activity opens (its static attributes). */
   url?: string
-  /** `start`: the alert iOS shows as the activity appears. */
+  /**
+   * `start`: the alert iOS shows as the activity appears. `update`: the change needs the user (waiting
+   * or done), so iOS lights the screen and plays the default sound with it.
+   */
   alert?: { title: string; body: string }
   /** Epoch ms of this update. */
   at: number
@@ -142,6 +165,9 @@ export function buildLiveMessage(message: LiveMessage) {
             ...(message.event === 'end'
               ? { 'dismissal-date': seconds(message.dismissAt ?? message.at) }
               : {}),
+            ...(message.event === 'update' && message.alert
+              ? { alert: message.alert, sound: 'default' }
+              : {}),
             ...(message.event === 'start'
               ? {
                   'attributes-type': LIVE_ACTIVITY_ATTRIBUTES,
@@ -179,16 +205,15 @@ export function buildLiveMessage(message: LiveMessage) {
 
 /**
  * FCM multicast payload. Both platform blocks go in every message: FCM applies `apns` to iPhones
- * and `android` to Android phones. Only the title, body and identifiers travel (no session content).
+ * and `android` to Android phones. Only the title, body and identifiers travel (no session content);
+ * a mutable push is rewritten on the iPhone from what the phone already knows (#662).
  */
 export function buildMulticast(tokens: readonly string[], message: PushMessage) {
   return {
     tokens: [...tokens],
     notification: { title: message.title, body: message.body },
     data: message.data,
-    apns: {
-      payload: { aps: { sound: 'default', ...(message.category ? { category: message.category } : {}) } },
-    },
+    apns: { payload: { aps: visibleAps(message) } },
     android: {
       priority: 'high' as const,
       notification: { channelId: ANDROID_CHANNEL_ID, sound: 'default' },

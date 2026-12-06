@@ -18,7 +18,8 @@ export const useAppIconStore = create<{
   /** Whether the saved preference has been read (saved or not); `preference` is a default until then. */
   restored: boolean
 }>(() => ({
-  preference: 'matchTheme',
+  // The default icon, which iOS shows in its light, dark and tinted variants by itself (#665).
+  preference: 'original',
   restored: false,
 }))
 
@@ -57,6 +58,7 @@ export function useApplyAppIcon(): void {
   const iconRestored = useAppIconStore((s) => s.restored)
   const themeRestored = useThemeStore((s) => s.restored)
   const resolvedTheme = useThemeStore((s) => resolveThemeName(s.preference, s.system))
+  const followsSystem = useThemeStore((s) => s.preference === 'system')
   const restored = iconRestored && themeRestored
   /** The icon this launch asked the system for. */
   const requested = useRef<string | null | undefined>(undefined)
@@ -68,6 +70,7 @@ export function useApplyAppIcon(): void {
       restored,
       preference,
       resolvedTheme,
+      followsSystem,
       current: getAppIconName(),
       requested: requested.current,
     })
@@ -79,7 +82,7 @@ export function useApplyAppIcon(): void {
     if (next === undefined) return
     requested.current = next
     void applyIcon(next)
-  }, [restored, preference, resolvedTheme])
+  }, [restored, preference, resolvedTheme, followsSystem])
 
   useEffect(() => {
     if (Platform.OS !== 'android') return

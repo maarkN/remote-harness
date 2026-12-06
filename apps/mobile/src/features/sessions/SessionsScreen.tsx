@@ -74,6 +74,7 @@ import { closeOpenRow } from './components/SwipeableRow'
 import { UnreachableEmptyState } from './components/UnreachableEmptyState'
 import { UnreachableNotice } from './components/UnreachableNotice'
 import { isFiltering, listSessions, NO_FILTER, type SessionFilter, type StateFilter } from './filter'
+import { useStateFilterRequest } from './filter-request'
 import { moveCursor } from './keyboard-nav'
 import { openSession } from './open-session'
 import { setHidden, setPinned, useSessionPrefsStore } from './prefs-store'
@@ -168,6 +169,14 @@ export function SessionsScreen({
   useEffect(() => {
     if (debouncedQuery !== filter.query) changeFilter({ query: debouncedQuery })
   }, [debouncedQuery])
+  // A state filter asked for from outside (the "Waiting for You" quick action): applied once.
+  const requestedState = useStateFilterRequest((s) => s.state)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `changeFilter` reads the latest state.
+  useEffect(() => {
+    if (!requestedState) return
+    changeFilter({ state: requestedState })
+    useStateFilterRequest.setState({ state: null })
+  }, [requestedState])
   const toggleState = (state: Exclude<StateFilter, 'all'>) =>
     changeFilter({ state: filter.state === state ? 'all' : state })
   const changeSort = () => {

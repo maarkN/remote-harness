@@ -8,15 +8,18 @@ import {
   applyTodo,
   DONE_DISMISS_MS,
   eventsForEntry,
+  focusOf,
   initialLiveStatus,
   type LiveEvent,
   liveProps,
+  liveRank,
+  needsAttention,
   planSend,
   reduceLiveStatus,
   STEP_INTERVAL_MS,
   stepForEntry,
-  stepTarget,
   stopEvent,
+  summaryLine,
   taskCounts,
   todoChange,
   todoProgress,
@@ -150,6 +153,7 @@ describe('live status reducer', () => {
       activity: '',
       task: '',
       notifiedAt: 0,
+      summary: '',
       link: '',
       labels: {
         working: 'working',
@@ -227,40 +231,6 @@ describe('live status reducer', () => {
 })
 
 describe('current step target', () => {
-  test('commands give only their program, with the subcommand for a few programs', () => {
-    const bash = (command: string) => stepTarget('Bash', { command })
-    expect(bash('pnpm test --filter daemon')).toBe('pnpm test')
-    expect(bash('git push origin secret-branch')).toBe('git push')
-    expect(bash('cd apps/daemon && FOO=1 sudo npm run build')).toBe('npm run')
-    expect(bash('/usr/local/bin/python3 script.py --token abc')).toBe('python3')
-    expect(bash('curl -H "Authorization: Bearer x" https://api')).toBe('curl')
-    expect(bash('echo hunter2')).toBe('echo')
-    // The subcommand must be a plain word: no flags, paths or values.
-    expect(bash('git -C /secret/path status')).toBe('git')
-    expect(bash('npm Secret')).toBe('npm')
-    expect(bash('"./my script.sh" arg')).toBeNull()
-    expect(bash('   ')).toBeNull()
-  })
-
-  test('files give their base name, web fetches their host, subagents their type', () => {
-    expect(stepTarget('Edit', { file_path: '/Users/me/project/src/app.ts' })).toBe('app.ts')
-    expect(stepTarget('Read', { file_path: 'C:\\Users\\me\\notes.md' })).toBe('notes.md')
-    expect(stepTarget('NotebookEdit', { notebook_path: '/x/analysis.ipynb' })).toBe('analysis.ipynb')
-    expect(stepTarget('WebFetch', { url: 'https://github.com/org/private-repo?token=1' })).toBe('github.com')
-    expect(stepTarget('WebFetch', { url: 'not a url' })).toBeNull()
-    expect(stepTarget('Agent', { subagent_type: 'Explore', prompt: 'secret' })).toBe('Explore')
-    expect(stepTarget('Task', { subagent_type: 'has spaces in it' })).toBeNull()
-    expect(stepTarget('Write', { file_path: `/x/${'a'.repeat(60)}.ts` })?.length).toBe(40)
-  })
-
-  test('tools with free text give no target', () => {
-    expect(stepTarget('Grep', { pattern: 'password', path: '/secret' })).toBeNull()
-    expect(stepTarget('Glob', { pattern: '**/*.env' })).toBeNull()
-    expect(stepTarget('WebSearch', { query: 'private question' })).toBeNull()
-    expect(stepTarget('mcp__github__create_issue', { title: 'x' })).toBeNull()
-    expect(stepTarget('Edit', {})).toBeNull()
-  })
-
   test('the current step shows in the props, and clears when the turn ends', () => {
     const info = { title: 'Work', host: 'mac', session: 'Fix login', path: '~/app' }
     let status = reduceLiveStatus(
@@ -422,6 +392,53 @@ describe('pending permission and glyphs', () => {
   })
 })
 
+describe('needs attention', () => {
+  test('a turn to waiting or done, or a new tool permission; never the first send', () => {
+    const working = initialLiveStatus(0)
+    const waiting = reduceLiveStatus(working, { type: 'waiting', permission: true }, 1)
+    const asking = reduceLiveStatus(
+      working,
+      { type: 'waiting', permission: true, pending: { requestId: 'r1', tool: 'Bash' } },
+      1,
+    )
+    const done = reduceLiveStatus(working, { type: 'stop' }, 2)
+    expect(needsAttention(null, waiting)).toBe(false)
+    expect(needsAttention(working, waiting)).toBe(true)
+    expect(needsAttention(working, done)).toBe(true)
+    expect(needsAttention(waiting, waiting)).toBe(false)
+    expect(needsAttention(waiting, asking)).toBe(true)
+    expect(needsAttention(asking, asking)).toBe(false)
+    expect(needsAttention(waiting, working)).toBe(false)
+    expect(needsAttention(done, reduceLiveStatus(done, { type: 'end' }, 3))).toBe(false)
+  })
+})
+
+describe('shared activity focus (#663)', () => {
+  test('waiting first, then done, then working; the latest change among equals', () => {
+    expect(['closed', 'working', 'done', 'waiting'].map((s) => liveRank(s as never))).toEqual([0, 1, 2, 3])
+    const member = (state: 'working' | 'waiting' | 'done' | 'closed', changedAt: number) => ({
+      status: { state, changedAt },
+    })
+    const a = member('working', 1)
+    const b = member('working', 5)
+    const c = member('done', 2)
+    const d = member('waiting', 0)
+    expect(focusOf([a, b])).toBe(b)
+    expect(focusOf([a, b, c])).toBe(c)
+    expect(focusOf([a, b, c, d])).toBe(d)
+    expect(focusOf([])).toBeNull()
+  })
+
+  test('the others by state, translated', () => {
+    expect(summaryLine([], en)).toBe('')
+    expect(summaryLine(['working', 'waiting', 'working'], en)).toBe('1 waiting · 2 working')
+    expect(summaryLine(['done', 'closed'], pt)).toBe('1 concluída')
+    expect(summaryLine(['done', 'done', 'working'], messagesFor('es-ES').live)).toBe(
+      '1 trabajando · 2 terminadas',
+    )
+  })
+})
+
 describe('buildLiveMessage', () => {
   const props = liveProps(
     initialLiveStatus(1_000_000),
@@ -459,6 +476,16 @@ describe('buildLiveMessage', () => {
     const ended = buildLiveMessage({ ...message, event: 'end', dismissAt: 2_900_000 })
     expect(ended.apns?.headers).toEqual({ 'apns-priority': '10' })
     expect(ended.apns?.payload.aps).toMatchObject({ event: 'end', 'dismissal-date': 2900 })
+  })
+
+  test('iOS: an update with an alert lights the screen with the default sound', () => {
+    const alerting = buildLiveMessage({ ...message, alert: { title: 'Fix login', body: 'Waiting for you' } })
+    expect(alerting.apns?.payload.aps).toMatchObject({
+      event: 'update',
+      alert: { title: 'Fix login', body: 'Waiting for you' },
+      sound: 'default',
+    })
+    expect(buildLiveMessage(message).apns?.payload.aps).not.toHaveProperty('sound')
   })
 
   /** The system-drawn notification of an Android message (absent for data messages). */
@@ -586,7 +613,16 @@ describe('buildLiveMessage', () => {
   }
 
   test('iOS: a busy update stays under the APNs 4 KB payload limit', () => {
-    const built = buildLiveMessage({ ...message, props: { ...busyProps(), palette } })
+    const built = buildLiveMessage({
+      ...message,
+      props: {
+        ...busyProps(),
+        palette,
+        paletteLight: palette,
+        summary: '9 esperando · 9 trabalhando · 9 concluídas',
+      },
+      alert: { title: 'x'.repeat(120), body: 'Esperando você' },
+    })
     expect(Buffer.byteLength(JSON.stringify(built.apns?.payload), 'utf8')).toBeLessThan(4_096)
   })
 
@@ -608,7 +644,12 @@ describe('LiveStatusService', () => {
   })
 
   function setup(
-    opts: { muted?: boolean; invalid?: boolean; tasks?: { subagents: number; background: number } } = {},
+    opts: {
+      muted?: boolean
+      invalid?: boolean
+      tasks?: { subagents: number; background: number }
+      foreground?: boolean
+    } = {},
   ) {
     let now = 1_000
     let onEvent: ((event: LiveEvent) => void) | null = null
@@ -628,6 +669,7 @@ describe('LiveStatusService', () => {
       profileOf: () => 'p1',
       info: () => ({ title: 'Work', host: 'mac', session: 'Fix login', path: '~/app' }),
       isMuted: () => opts.muted ?? false,
+      hasForegroundClient: () => opts.foreground ?? false,
       ...(opts.tasks ? { tasksOf: () => opts.tasks ?? { subagents: 0, background: 0 } } : {}),
       follow: async (_sessionId, listener) => {
         onEvent = listener
@@ -663,8 +705,127 @@ describe('LiveStatusService', () => {
     service.handle('s1', { type: 'waiting', permission: true })
     expect(sent.map((m) => m.props.palette)).toEqual([palette, palette])
     // Older apps register without one: the widget then falls back to its dark colors.
-    await service.register({ ...register, sessionId: 's2' })
+    await service.register({ ...register, sessionId: 's2', activityToken: 'act-2' })
     expect(sent.at(-1)?.props.palette).toBeUndefined()
+  })
+
+  test('iOS: the update that needs the user alerts, other updates do not (#662)', async () => {
+    const { service, sent } = setup()
+    await service.register(register)
+    service.handle('s1', { type: 'waiting', permission: true, pending: { requestId: 'r1', tool: 'Bash' } })
+    expect(sent.at(-1)?.alert).toEqual({ title: 'Fix login', body: 'Waiting for you' })
+    // Another tool permission while still waiting alerts again; the same one does not.
+    service.handle('s1', { type: 'waiting', permission: true, pending: { requestId: 'r2', tool: 'Edit' } })
+    expect(sent.at(-1)?.alert).toBeDefined()
+    service.handle('s1', { type: 'resumed' })
+    expect(sent.at(-1)?.alert).toBeUndefined()
+    service.handle('s1', { type: 'stop' })
+    expect(sent.at(-1)).toMatchObject({ props: { state: 'done' }, alert: { body: 'Done' } })
+    // The first update of a registration never alerts.
+    expect(sent[0]?.alert).toBeUndefined()
+  })
+
+  test('no alert with an app in the foreground, nor on Android', async () => {
+    const foreground = setup({ foreground: true })
+    await foreground.service.register(register)
+    foreground.service.handle('s1', { type: 'waiting', permission: true })
+    expect(foreground.sent.at(-1)?.alert).toBeUndefined()
+    const android = setup()
+    await android.service.register({ sessionId: 's1', platform: 'android', fcmToken: 'fcm' })
+    android.service.handle('s1', { type: 'stop' })
+    expect(android.sent.at(-1)?.alert).toBeUndefined()
+  })
+
+  test('shows a session only on the iPhone whose activity it updates', async () => {
+    const { service } = setup()
+    expect(service.shows('s1', 'fcm')).toBe(false)
+    await service.register(register)
+    expect(service.shows('s1', 'fcm')).toBe(true)
+    expect(service.shows('s1', 'other')).toBe(false)
+    expect(service.shows('s2', 'fcm')).toBe(false)
+    await service.register({ sessionId: 's2', platform: 'android', fcmToken: 'fcm' })
+    expect(service.shows('s2', 'fcm')).toBe(false)
+    // An activity started by push whose own token has not arrived yet shows nothing.
+    await service.startByPush(
+      { sessionId: 's3', platform: 'ios', fcmToken: 'fcm' },
+      { startToken: 'start', url: 'remoteharness://session/s3', alert: { title: 't', body: 'b' } },
+    )
+    expect(service.shows('s3', 'fcm')).toBe(false)
+  })
+
+  test('sessions sharing an activity token: one activity showing who needs the user (#663)', async () => {
+    vi.useFakeTimers()
+    const { service, sent, advance } = setup()
+    await service.register(register)
+    advance(1_000)
+    await service.register({ ...register, sessionId: 's2' })
+    // Both working: the latest change (s2) is shown, s1 counted.
+    expect(sent.at(-1)).toMatchObject({
+      sessionId: 's2',
+      activityToken: 'act',
+      props: { summary: '1 working' },
+    })
+    advance(1_000)
+    service.handle('s1', { type: 'waiting', permission: true, pending: { requestId: 'r1', tool: 'Bash' } })
+    expect(sent.at(-1)).toMatchObject({
+      sessionId: 's1',
+      props: { state: 'waiting', summary: '1 working', pending: { requestId: 'r1' } },
+      alert: { body: 'Waiting for you' },
+    })
+    // s2 finishes while s1 waits: the activity keeps s1, now counting s2 as done, without an alert.
+    advance(1_000)
+    service.handle('s2', { type: 'stop' })
+    expect(sent.at(-1)).toMatchObject({ sessionId: 's1', props: { summary: '1 done' } })
+    expect(sent.at(-1)?.alert).toBeUndefined()
+    // A step of a session the activity does not show sends nothing.
+    const count = sent.length
+    service.handle('s2', { type: 'step', step: 'command', tool: 'Bash' })
+    advance(STEP_INTERVAL_MS)
+    expect(sent).toHaveLength(count)
+    // s1 answered: s2's finished turn is shown now.
+    service.handle('s1', { type: 'resumed' })
+    expect(sent.at(-1)).toMatchObject({ sessionId: 's2', props: { state: 'done', summary: '1 working' } })
+    // s2's done window passes: the activity shows s1 instead of ending.
+    advance(DONE_DISMISS_MS)
+    await vi.runOnlyPendingTimersAsync()
+    expect(sent.at(-1)).toMatchObject({ event: 'update', sessionId: 's1', props: { summary: '' } })
+    expect(service.has('s2')).toBe(false)
+    // The last session closes: now the activity ends.
+    service.handle('s1', { type: 'end' })
+    await vi.runOnlyPendingTimersAsync()
+    expect(sent.at(-1)?.event).toBe('end')
+  })
+
+  test('a session leaving a shared activity hands it to the others; a new token moves them all', async () => {
+    const { service, sent } = setup()
+    const relay = { url: 'https://relay.example', grant: 'g' }
+    await service.register({ ...register, relay })
+    await service.register({ ...register, sessionId: 's2', relay })
+    expect(service.activityOn('fcm')).toEqual({ activityToken: 'act', relay })
+    expect(service.activityOn('other')).toBeNull()
+    service.unregister('s2')
+    expect(sent.at(-1)).toMatchObject({ event: 'update', sessionId: 's1', props: { summary: '' } })
+    await service.register({ ...register, sessionId: 's2', relay })
+    // iOS hands the activity a new token: every session that shared the old one follows it.
+    await service.register({ ...register, activityToken: 'act-2' })
+    service.handle('s2', { type: 'waiting', permission: true })
+    expect(sent.at(-1)).toMatchObject({ sessionId: 's2', activityToken: 'act-2' })
+    expect(service.shows('s2', 'fcm')).toBe(true)
+  })
+
+  test('the light palette is echoed like the dark one', async () => {
+    const { service, sent } = setup()
+    const light = {
+      background: '#F3F3F1',
+      text: '#1A1A1A',
+      textMuted: '#5C5A57',
+      accent: '#B26B00',
+      success: '#2E7D32',
+      warning: '#8A6D00',
+    }
+    await service.register({ ...register, paletteLight: light })
+    await service.register(register)
+    expect(sent.at(-1)?.props.paletteLight).toEqual(light)
   })
 
   test('the opt-in task follows the registration and survives a re-register without it', async () => {

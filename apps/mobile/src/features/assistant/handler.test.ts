@@ -89,6 +89,23 @@ describe('parseAssistantRequest', () => {
 })
 
 describe('reply', () => {
+  it('names the target before sending and sends nothing (#666)', async () => {
+    const { client, sent } = fakeClient([session('a'), session('b')])
+    const target = await handleAssistantRequest(
+      { action: 'replyTarget', sessionId: 'b', text: ' run it ' },
+      client,
+      t,
+    )
+    expect(target).toEqual({ ok: true, message: 'Send “run it” to “Session b”?', sessionId: 'b' })
+    expect(sent.some((m) => m.type === 'session.input')).toBe(false)
+    expect(parseAssistantRequest({ action: 'replyTarget', text: 'hi' })).toEqual({
+      action: 'replyTarget',
+      text: 'hi',
+    })
+    const empty = await handleAssistantRequest({ action: 'replyTarget', text: '  ' }, client, t)
+    expect(empty.ok).toBe(false)
+  })
+
   it('sends the text to the named session like the reply field', async () => {
     const { client, sent } = fakeClient([session('a'), session('b')])
     const reply = await handleAssistantRequest(

@@ -10,11 +10,20 @@ export type VoiceAssistantRequestEvent = {
 
 export type VoiceAssistantReply = { ok: boolean; message: string; requestId?: string; sessionId?: string }
 
-type Events = { onRequest: (event: VoiceAssistantRequestEvent) => void }
+/** A Home Screen quick action (iOS, #666): `newSession`, `waiting` or `session` with its `url`. */
+export type QuickActionEvent = { type: string; url: string }
+
+type Events = {
+  onRequest: (event: VoiceAssistantRequestEvent) => void
+  onQuickAction: (event: QuickActionEvent) => void
+}
 
 declare class VoiceAssistantModule extends NativeModule<Events> {
   complete(id: string, reply: VoiceAssistantReply): void
+  /** Sessions offered to Siri; iOS also shows the first two as quick actions, Android as launcher shortcuts. */
   setSessions(json: string): void
+  /** iOS: the quick action that launched the app, once; absent on Android and on older builds. */
+  takeQuickAction?(): QuickActionEvent | null
 }
 
 /**

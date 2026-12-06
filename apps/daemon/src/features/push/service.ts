@@ -16,6 +16,11 @@ export const PERMISSION_CATEGORY = 'PERMISSION'
 /** Turn pushes: Reply, Reply by voice and Interrupt; `TURN_QUEUE` adds Send next queued. */
 export const TURN_CATEGORY = 'TURN'
 export const TURN_QUEUE_CATEGORY = 'TURN_QUEUE'
+/** Any other push about a session: no actions, only the preview placeholder the app registers (#662). */
+export const SESSION_CATEGORY = 'SESSION'
+
+/** Events a session's Live Activity already shows on its iPhone: no plain push for them there. */
+const LIVE_ACTIVITY_EVENTS = new Set(['Stop', 'Notification', 'PermissionRequest'])
 
 /** What the category of a turn push depends on. */
 export type TurnInfo = { controllable: boolean; queued: number }
@@ -41,6 +46,11 @@ export type PushServiceOptions = {
   daemonId?: string
   /** Whether the session takes input and how many prompts it has queued (turn push actions). */
   turnInfo?: (sessionId: string) => TurnInfo | null
+  /**
+   * True when the phone with this FCM token shows the session in a Live Activity the daemon updates:
+   * that iPhone gets the change from the activity, not from a plain push.
+   */
+  liveShows?: (sessionId: string, fcmToken: string) => boolean
 }
 
 /** Decides which events become a push and builds content-free payloads. */
@@ -104,6 +114,8 @@ export class PushService {
       },
       // Questions and plans are answered in the app: no one-tap Allow/Deny.
       ...(kind ? {} : { category: PERMISSION_CATEGORY }),
+      // The session is blocked until someone answers: it may break through a Focus.
+      interruptionLevel: 'time-sensitive',
     }
   }
 
@@ -137,7 +149,13 @@ export class PushService {
           : messages.scheduleMissed
     const sessionId =
       schedule.lastRun?.sessionId ?? (schedule.target.kind === 'session' ? schedule.target.sessionId : '')
-    return { title, body: schedule.title, data: { sessionId, profileId: profileId ?? '', event } }
+    return {
+      title,
+      body: schedule.title,
+      data: { sessionId, profileId: profileId ?? '', event },
+      // A run that went as planned can wait in the list; a failed or missed one cannot.
+      ...(event === 'scheduleRan' ? { interruptionLevel: 'passive' as const } : {}),
+    }
   }
 
   testMessage(): PushMessage {
@@ -155,6 +173,16 @@ export class PushService {
   private tagged(message: PushMessage): PushMessage {
     const { daemonId } = this.options
     return daemonId ? { ...message, data: { ...message.data, daemonId } } : message
+  }
+
+  /**
+   * A push about a session: grouped by session on iOS, mutable so the app's extension can name the
+   * session from the phone's own data, and with the generic category when it has no other.
+   */
+  private forSession(message: PushMessage): PushMessage {
+    const sessionId = message.data.sessionId
+    if (!sessionId) return message
+    return { ...message, threadId: sessionId, mutable: true, category: message.category ?? SESSION_CATEGORY }
   }
 
   async sendTest(token?: string): Promise<{ result: PushTestResult; sent: number }> {
@@ -177,7 +205,13 @@ export class PushService {
     const sessionId = message.data.sessionId ?? ''
     if (this.options.hasForegroundClient()) return false
     if (this.options.isMuted(message.data.profileId || null, sessionId)) return false
-    const devices = this.devices.devices()
+    const event = message.data.event ?? ''
+    // Only iOS registrations with their own activity token count (see `LiveStatusService.shows`).
+    const shownByActivity = (d: { token: string }) =>
+      sessionId !== '' &&
+      LIVE_ACTIVITY_EVENTS.has(event) &&
+      this.options.liveShows?.(sessionId, d.token) === true
+    const devices = this.devices.devices().filter((d) => !shownByActivity(d))
     if (devices.length === 0) return false
     // Android builds that draw turn pushes get them as data messages, with the actions.
     const drawn = (d: (typeof devices)[number]) =>
@@ -187,7 +221,7 @@ export class PushService {
     const data = devices.filter(drawn)
     const plain = devices.filter((d) => !drawn(d))
     try {
-      const tagged = this.tagged(message)
+      const tagged = this.forSession(this.tagged(message))
       const sent = await Promise.all([
         plain.length > 0 ? this.sender.send(plain, tagged) : { invalidTokens: [] },
         data.length > 0 ? this.sender.send(data, { ...tagged, androidData: true }) : { invalidTokens: [] },

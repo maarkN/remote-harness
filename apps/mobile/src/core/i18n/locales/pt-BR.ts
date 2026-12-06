@@ -638,7 +638,7 @@ const ptBR = {
       closed: 'Sessão encerrada',
     },
     title: 'Status ao vivo',
-    hint: 'Enquanto uma sessão trabalha, acompanhe na tela bloqueada e na Dynamic Island (iPhone) ou numa notificação silenciosa (Android). Aparecem o computador, o nome e a pasta da sessão, o estado, a ferramenta atual com o nome do arquivo ou programa em que está, o progresso das tarefas e o tempo, nunca a conversa em si.',
+    hint: 'Enquanto uma sessão que você segue trabalha, acompanhe na tela bloqueada e na Dynamic Island (iPhone: uma por computador, com a sessão que mais precisa de você) ou numa notificação silenciosa (Android). Aparecem o computador, o nome e a pasta da sessão, o estado, a ferramenta atual com o nome do arquivo ou programa em que está, o progresso das tarefas e o tempo, nunca a conversa em si.',
     ago: 'há {time}',
     subagents_one: '{{count}} subagente',
     subagents_other: '{{count}} subagentes',
@@ -660,7 +660,8 @@ const ptBR = {
   },
   widgets: {
     galleryName: 'Sessões',
-    galleryDescription: 'Sessões esperando você, sessões trabalhando e seus limites de uso.',
+    galleryDescription:
+      'Veja as sessões que esperam por você ou trabalham, responda permissões e confira seus limites de uso.',
     smallName: 'Sessões (pequeno)',
     mediumName: 'Sessões (médio)',
     waiting: 'esperando',
@@ -993,6 +994,9 @@ const ptBR = {
     pushToTalkTitle: 'Pressionar e segurar para gravar',
     pushToTalkHint:
       'Segure o botão do microfone para gravar e solte para parar, em vez de tocar para alternar.',
+    siriTitle: 'Siri e Atalhos',
+    siriHint: 'Sem abrir o app, peça à Siri:',
+    siriOpenShortcuts: 'Abrir Atalhos',
     polishUnsupportedTitle: 'Aprimorar ditado indisponível',
     polishUnsupported:
       '{{Machine}} ainda não aprimora o ditado. No computador, rode `remote-harness update`. Usando a transcrição original.',
@@ -1392,6 +1396,7 @@ const ptBR = {
       title: 'Ícone do app',
       row: 'Ícone do app · {{icon}}',
       matchTheme: 'Seguir o tema',
+      matchThemeHint: 'Segue o tema escolhido em Aparência; com Sistema mantém o ícone original.',
       original: 'Original',
     },
     profiles: 'Perfis',
@@ -1642,6 +1647,10 @@ const ptBR = {
       interrupt: 'Interromper',
       sendNext: 'Enviar o próximo da fila',
     },
+    preview: {
+      permission: 'Pedido de permissão',
+      session: 'Atualização da sessão',
+    },
   },
   handsFree: {
     menu: 'Mãos livres',
@@ -1777,6 +1786,8 @@ const ptBR = {
     running_one: '{{count}} sessão está rodando.',
     running_other: '{{count}} sessões estão rodando.',
     unreachable: 'Não consegui falar com o seu computador. Veja se ele está ligado e conectado.',
+    /** Siri reads it before sending a reply (#666). */
+    confirmSend: 'Enviar “{{text}}” para “{{title}}”?',
     failed: 'Algo deu errado, então nada foi enviado.',
   },
   assistantLink: {

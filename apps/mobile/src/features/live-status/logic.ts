@@ -8,7 +8,7 @@ import type {
 } from '@remote-harness/protocol'
 import { liveTurnDuration } from '@remote-harness/protocol'
 import type { TFunction } from '../../core/i18n/create'
-import type { Palette } from '../../core/theme/palettes'
+import { dark as darkTheme, light as lightTheme, type Palette } from '../../core/theme/palettes'
 
 /**
  * A finished turn stays on the lock screen this long, as "done" (same window as the daemon); a new
@@ -35,16 +35,18 @@ export function isMutedSession(session: Pick<Session, 'id' | 'profileId'>, muted
 
 /**
  * Sessions whose live status should start now: they turned `running` since `previous` (unknown
- * sessions count as not running), are not muted, and the setting is on.
+ * sessions count as not running), are not muted, and the setting is on. With a daemon that keeps
+ * follows (`followed` given), only the sessions this phone follows (#663).
  */
 export function sessionsToStart(
   previous: Readonly<Record<string, Pick<Session, 'state'>>>,
   current: Readonly<Record<string, Session>>,
-  { enabled, muted }: { enabled: boolean; muted: MuteState },
+  { enabled, muted, followed }: { enabled: boolean; muted: MuteState; followed?: ReadonlySet<string> },
 ): string[] {
   if (!enabled) return []
   return Object.values(current)
     .filter((s) => s.state === 'running' && previous[s.id]?.state !== 'running' && !isMutedSession(s, muted))
+    .filter((s) => !followed || followed.has(s.id))
     .map((s) => s.id)
 }
 
@@ -56,10 +58,27 @@ export function shortenHome(path: string): string {
   return path.replace(/^\/(?:Users|home)\/[^/]+(?=\/|$)/, '~')
 }
 
-/** The theme colors the live status is drawn with (sent on register and in the app's own props). */
+/**
+ * The theme colors the live status is drawn with (sent on register and in the app's own props). The
+ * working color is drawn as text (the timer, the state pill), so it takes the theme's text-safe accent.
+ */
 export function livePalette(theme: Palette): LivePalette {
-  const { background, text, textMuted, accent, success, warning } = theme.colors
-  return { background, text, textMuted, accent, success, warning }
+  const { background, text, textMuted, accentText, success, warning } = theme.colors
+  return { background, text, textMuted, accent: accentText, success, warning }
+}
+
+/** The live status colors for each system appearance (`palette` dark, `paletteLight` light). */
+export type LivePalettes = { palette: LivePalette; paletteLight: LivePalette }
+
+/**
+ * The colors of the live status per system appearance (#663): the app's theme for the appearance it
+ * belongs to, the default dark or light theme for the other, so the Lock Screen card fits both.
+ */
+export function livePalettes(theme: Palette): LivePalettes {
+  return {
+    palette: livePalette(theme.scheme === 'dark' ? theme : darkTheme),
+    paletteLight: livePalette(theme.scheme === 'light' ? theme : lightTheme),
+  }
 }
 
 /** What the app knows about a live status besides the session itself. */
@@ -71,8 +90,10 @@ export type LocalLiveInfo = {
   startedAt: number
   changedAt: number
   endedAt: number | null
-  /** App theme colors when the status started. */
+  /** App theme colors when the status started (dark appearance). */
   palette?: LivePalette
+  /** The same for the light appearance. */
+  paletteLight?: LivePalette
 }
 
 /** Tasks a session runs in parallel: its running subagents and its background tasks. */
@@ -144,6 +165,8 @@ export function localLiveProps(
       open: t('liveStatus.labels.open'),
     },
     ...(info.palette ? { palette: info.palette } : {}),
+    ...(info.paletteLight ? { paletteLight: info.paletteLight } : {}),
+    summary: '',
     // The card shows the agent's badge; older daemons send no agent, which means Claude Code.
     agent: session.agent ?? 'claude',
   }
@@ -205,7 +228,8 @@ export type FollowedOrphans = {
  * its session exists and is running or waiting, or is idle inside the done window (from `doneAt`,
  * else the session's last change). An activity no record names is adopted when its deep link names
  * a followed session that is running or waiting and has none yet (the daemon started it by push).
- * Every other alive activity is ended: one live status per session.
+ * Every other alive activity is ended: one live status per session, or with `shared` (a daemon that
+ * keeps one activity per computer, #663) several sessions may keep the same activity.
  */
 export function reconcileActivities(
   map: Readonly<ActivityMap>,
@@ -213,13 +237,14 @@ export function reconcileActivities(
   sessions: Readonly<Record<string, Pick<Session, 'state' | 'updatedAt'>>>,
   now: number,
   orphans?: FollowedOrphans,
+  { shared = false }: { shared?: boolean } = {},
 ): Reconciled {
   const aliveIds = new Set(alive)
   const adopt: Record<string, string> = {}
   const kept: ActivityMap = {}
   const claimed = new Set<string>()
   for (const [sessionId, record] of Object.entries(map)) {
-    if (!aliveIds.has(record.activityId) || claimed.has(record.activityId)) continue
+    if (!aliveIds.has(record.activityId) || (!shared && claimed.has(record.activityId))) continue
     const session = sessions[sessionId]
     if (!session) continue
     const live = session.state === 'running' || session.state === 'waiting'

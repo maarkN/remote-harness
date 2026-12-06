@@ -31,11 +31,18 @@ const ICON_NAMES: Record<ThemeName, string> = {
 
 /**
  * The native icon name a preference resolves to, given the currently resolved theme; `null` means
- * the default icon ("Original"), passed to `resetAppIcon`/`setAlternateAppIcon(null)`.
+ * the default icon ("Original"), passed to `resetAppIcon`/`setAlternateAppIcon(null)`. "Match theme"
+ * follows only a theme the user picked: with the System theme (`followsSystem`) it keeps the
+ * original icon, which has its own light, dark and tinted variants, so the phone's light/dark switch
+ * never changes the icon nor shows iOS's icon alert (#665).
  */
-export function resolveAppIconName(preference: AppIconPreference, resolvedTheme: ThemeName): string | null {
+export function resolveAppIconName(
+  preference: AppIconPreference,
+  resolvedTheme: ThemeName,
+  followsSystem = false,
+): string | null {
   if (preference === 'original') return null
-  if (preference === 'matchTheme') return ICON_NAMES[resolvedTheme]
+  if (preference === 'matchTheme') return followsSystem ? null : ICON_NAMES[resolvedTheme]
   return ICON_NAMES[preference]
 }
 
@@ -44,6 +51,8 @@ export type IconApplyInput = {
   restored: boolean
   preference: AppIconPreference
   resolvedTheme: ThemeName
+  /** The theme follows the phone's appearance (the System theme). */
+  followsSystem: boolean
   /** The icon the system shows now (`getAppIconName()`), `null` for the default icon. */
   current: string | null
   /** The icon this launch already asked for, `undefined` when none. */
@@ -57,7 +66,7 @@ export type IconApplyInput = {
  */
 export function iconToApply(input: IconApplyInput): string | null | undefined {
   if (!input.restored) return undefined
-  const target = resolveAppIconName(input.preference, input.resolvedTheme)
+  const target = resolveAppIconName(input.preference, input.resolvedTheme, input.followsSystem)
   if (target === input.current || target === input.requested) return undefined
   return target
 }

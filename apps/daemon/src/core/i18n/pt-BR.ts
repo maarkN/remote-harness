@@ -589,6 +589,11 @@ export const ptBR = {
       permission: 'permissão pendente',
     },
     tools: (count: number) => (count === 1 ? '1 ferramenta' : `${count} ferramentas`),
+    summary: {
+      working: (count: number) => `${count} trabalhando`,
+      waiting: (count: number) => `${count} esperando`,
+      done: (count: number) => (count === 1 ? '1 concluída' : `${count} concluídas`),
+    },
     subagents: (count: number) => (count === 1 ? '1 subagente' : `${count} subagentes`),
     background: (count: number) =>
       count === 1 ? '1 tarefa em segundo plano' : `${count} tarefas em segundo plano`,

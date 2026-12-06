@@ -634,7 +634,7 @@ const esES = {
   liveStatus: {
     states: { working: 'Trabajando', waiting: 'Esperándote', done: 'Terminada', closed: 'Sesión cerrada' },
     title: 'Estado en vivo',
-    hint: 'Mientras una sesión trabaja, síguela en la pantalla de bloqueo y en la Dynamic Island (iPhone) o en una notificación silenciosa (Android). Muestra el ordenador, el nombre y la carpeta de la sesión, el estado, la herramienta actual con el nombre del archivo o programa en el que está, el progreso de las tareas y el tiempo, nunca la conversación en sí.',
+    hint: 'Mientras una sesión que sigues trabaja, mírala en la pantalla de bloqueo y en la Dynamic Island (iPhone: una por ordenador, con la sesión que más te necesita) o en una notificación silenciosa (Android). Muestra el ordenador, el nombre y la carpeta de la sesión, el estado, la herramienta actual con el nombre del archivo o programa en el que está, el progreso de las tareas y el tiempo, nunca la conversación en sí.',
     ago: 'hace {time}',
     subagents_one: '{{count}} subagente',
     subagents_other: '{{count}} subagentes',
@@ -656,7 +656,8 @@ const esES = {
   },
   widgets: {
     galleryName: 'Sesiones',
-    galleryDescription: 'Sesiones que te esperan, sesiones trabajando y tus límites de uso.',
+    galleryDescription:
+      'Mira qué sesiones te esperan o trabajan, responde permisos y consulta tus límites de uso.',
     smallName: 'Sesiones (pequeño)',
     mediumName: 'Sesiones (mediano)',
     waiting: 'esperando',
@@ -990,6 +991,9 @@ const esES = {
     pushToTalkTitle: 'Mantener pulsado para grabar',
     pushToTalkHint:
       'Mantén pulsado el micrófono para grabar y suéltalo para detener, en vez de tocar para alternar.',
+    siriTitle: 'Siri y Atajos',
+    siriHint: 'Sin abrir la app, pídele a Siri:',
+    siriOpenShortcuts: 'Abrir Atajos',
     polishUnsupportedTitle: 'Mejorar dictado no disponible',
     polishUnsupported:
       '{{Machine}} aún no mejora el dictado. En el ordenador, ejecuta `remote-harness update`. Usando la transcripción original.',
@@ -1390,6 +1394,7 @@ const esES = {
       title: 'Icono de la app',
       row: 'Icono de la app · {{icon}}',
       matchTheme: 'Seguir el tema',
+      matchThemeHint: 'Sigue el tema elegido en Apariencia; con Sistema mantiene el icono original.',
       original: 'Original',
     },
     profiles: 'Perfiles',
@@ -1647,6 +1652,10 @@ const esES = {
       interrupt: 'Interrumpir',
       sendNext: 'Enviar el siguiente de la cola',
     },
+    preview: {
+      permission: 'Solicitud de permiso',
+      session: 'Actualización de la sesión',
+    },
   },
   handsFree: {
     menu: 'Manos libres',
@@ -1782,6 +1791,8 @@ const esES = {
     running_one: '{{count}} sesión está en marcha.',
     running_other: '{{count}} sesiones están en marcha.',
     unreachable: 'No pude contactar con tu ordenador. Comprueba que está encendido y conectado.',
+    /** Siri reads it before sending a reply (#666). */
+    confirmSend: '¿Enviar “{{text}}” a “{{title}}”?',
     failed: 'Algo salió mal, así que no se envió nada.',
   },
   assistantLink: {

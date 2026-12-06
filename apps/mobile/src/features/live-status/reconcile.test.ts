@@ -79,6 +79,19 @@ describe('one live status per session', () => {
     })
   })
 
+  test('one activity per computer: sessions sharing it all keep it (#663)', () => {
+    const map = {
+      a: { activityId: 'act-1', doneAt: null },
+      b: { activityId: 'act-1', doneAt: null },
+    }
+    const sessions = { a: live('running'), b: live('waiting') }
+    const shared = reconcileActivities(map, ['act-1'], sessions, now, undefined, { shared: true })
+    expect(shared.adopt).toEqual({ a: 'act-1', b: 'act-1' })
+    expect(shared.end).toEqual([])
+    // Without the daemon's support the activity stays with one session only.
+    expect(reconcileActivities(map, ['act-1'], sessions, now).adopt).toEqual({ a: 'act-1' })
+  })
+
   test('the duplicates of the bug: three activities of one session, only the saved one stays', () => {
     const result = reconcileActivities(
       { a: { activityId: 'act-3', doneAt: null } },

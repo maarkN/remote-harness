@@ -6,6 +6,8 @@ import { defaultSession } from './sessions'
 /** What a voice assistant asks the app to do (iOS App Intents, Android App Actions). */
 export type AssistantRequest =
   | { action: 'reply'; sessionId?: string; text: string }
+  /** Which session a reply would go to, without sending it: the confirmation Siri reads first (#666). */
+  | { action: 'replyTarget'; sessionId?: string; text: string }
   | { action: 'pending'; decision: 'allow' | 'deny' }
   | { action: 'answer'; requestId: string; decision: 'allow' | 'deny' }
   | { action: 'waiting' }
@@ -31,9 +33,10 @@ export function parseAssistantRequest(source: unknown): AssistantRequest | null 
   const decision = r.decision === 'allow' || r.decision === 'deny' ? r.decision : null
   switch (r.action) {
     case 'reply':
+    case 'replyTarget':
       return typeof r.text === 'string'
         ? {
-            action: 'reply',
+            action: r.action,
             text: r.text,
             ...(typeof r.sessionId === 'string' && r.sessionId ? { sessionId: r.sessionId } : {}),
           }
@@ -65,11 +68,14 @@ function byAge(a: PermissionRequestInfo, b: PermissionRequestInfo): number {
   return a.createdAt.localeCompare(b.createdAt)
 }
 
-async function reply(
+type ReplyRequest = Extract<AssistantRequest, { action: 'reply' | 'replyTarget' }>
+
+/** The session a reply goes to, or why there is none (a failed reply). */
+async function replySession(
   client: AssistantClient,
-  request: Extract<AssistantRequest, { action: 'reply' }>,
+  request: ReplyRequest,
   t: TFunction,
-): Promise<AssistantReply> {
+): Promise<{ text: string; session: Session } | AssistantReply> {
   const text = request.text.trim()
   if (!text) return { ok: false, message: t('assistant.emptyText') }
   const sessions = await sessionsOf(client)
@@ -86,8 +92,30 @@ async function reply(
   if (!session.controllable) {
     return { ok: false, message: t('assistant.readOnly', { title: session.title }) }
   }
+  return { text, session }
+}
+
+async function reply(client: AssistantClient, request: ReplyRequest, t: TFunction): Promise<AssistantReply> {
+  const target = await replySession(client, request, t)
+  if ('ok' in target) return target
+  const { text, session } = target
   await client.request({ type: 'session.input', sessionId: session.id, text, mode: 'auto' })
   return { ok: true, message: t('assistant.sent', { title: session.title }), sessionId: session.id }
+}
+
+/** "Send “…” to “…”?": what Siri asks before sending; nothing is sent. */
+async function replyTarget(
+  client: AssistantClient,
+  request: ReplyRequest,
+  t: TFunction,
+): Promise<AssistantReply> {
+  const target = await replySession(client, request, t)
+  if ('ok' in target) return target
+  return {
+    ok: true,
+    message: t('assistant.confirmSend', { text: target.text, title: target.session.title }),
+    sessionId: target.session.id,
+  }
 }
 
 async function pending(
@@ -160,6 +188,8 @@ export async function handleAssistantRequest(
     switch (request.action) {
       case 'reply':
         return await reply(client, request, t)
+      case 'replyTarget':
+        return await replyTarget(client, request, t)
       case 'pending':
         return await pending(client, request.decision, t)
       case 'answer':

@@ -22,11 +22,12 @@ struct AssistantReply {
   }
 
   static var timedOut: AssistantReply {
-    .native(String(localized: "assistant.timeout", defaultValue: "Remote Harness didn’t answer in time. Try again."))
+    // Without the app's name: Siri already says which app answers (#666).
+    .native(String(localized: "assistant.timeout", defaultValue: "Couldn’t get an answer in time. Try again."))
   }
 
   static var openApp: AssistantReply {
-    .native(String(localized: "assistant.openApp", defaultValue: "Open Remote Harness once, then try again."))
+    .native(String(localized: "assistant.openApp", defaultValue: "Open the app once, then try again."))
   }
 }
 

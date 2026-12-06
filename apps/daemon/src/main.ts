@@ -264,7 +264,8 @@ export async function startDaemon(options: DaemonOptions): Promise<RunningDaemon
       muted: features.mute.get(),
       push: { mode: features.pushMode() },
       update: { channel: features.updateChannel() },
-      live: { follow: true },
+      // `shared`: one Live Activity per computer on iOS (#663).
+      live: { follow: true, shared: true },
       commands: { enabled: features.commandsEnabled() },
       schedules: true,
       paths: connectivity.paths(),
@@ -395,19 +396,28 @@ async function registerFeatures(
       ? { controllable: session.controllable, queued: queue.service.list(sessionId).length }
       : null
   }
-  const push = await registerPushFeature(ctx, { isMuted, isEnded, turnInfo, sender: ctx.pushSender })
+  // The live status is registered after push (it sends through push's sender): bound once it exists.
+  let liveShows = (_sessionId: string, _fcmToken: string) => false
+  const push = await registerPushFeature(ctx, {
+    isMuted,
+    isEnded,
+    turnInfo,
+    liveShows: (sessionId, fcmToken) => liveShows(sessionId, fcmToken),
+    sender: ctx.pushSender,
+  })
   const schedules = registerSchedulesFeature(ctx, {
     queue: queue.service,
     lifecycle: lifecycle.service,
     push: push.service,
     profileOf: (sessionId) => sessions.store.get(sessionId)?.profileId ?? null,
   })
-  await registerLiveStatusFeature(ctx, {
+  const live = await registerLiveStatusFeature(ctx, {
     store: sessions.store,
     sender: push.sender,
     isMuted,
     follow: transcript.follow,
   })
+  liveShows = (sessionId, fcmToken) => live.service.shows(sessionId, fcmToken)
   registerWidgetsFeature(ctx, {
     store: sessions.store,
     pending: () => permissions.broker.list(),

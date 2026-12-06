@@ -1,4 +1,4 @@
-import type { LivePalette, LiveStatusProps, Session, SessionState } from '@remote-harness/protocol'
+import type { LiveStatusProps, Session, SessionState } from '@remote-harness/protocol'
 import type { LiveActivity } from 'expo-widgets'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -18,8 +18,9 @@ import {
   type ActivityMap,
   DONE_DISMISS_MS,
   isMutedSession,
+  type LivePalettes,
   type LocalLiveInfo,
-  livePalette,
+  livePalettes,
   localLiveProps,
   reconcileActivities,
   sessionsToStart,
@@ -66,8 +67,10 @@ function aliveActivities(): LiveActivity<LiveStatusProps>[] {
 }
 
 /**
- * The live status of working sessions: one per session, whatever restarts in between. Sessions
- * that begin working while the app is open get one (reusing the session's activity when it still
+ * The live status of working sessions: one per session, whatever restarts in between, and on iOS,
+ * with a daemon that shares activities (`live.shared`), one Live Activity per computer that every
+ * session of it joins (#663). Sessions that begin working while the app is open get one (only the
+ * followed ones with a daemon that keeps follows; reusing the session's activity when it still
  * exists), registered with the daemon, which keeps it updated through FCM. On iOS the app also
  * updates it locally while it is in front and the daemon does not. The activity each session has is
  * saved, so after a restart, a reconnect or an over-the-air reload the app adopts it again and ends
@@ -92,6 +95,35 @@ export function useLiveStatus() {
     let disposed = false
     // Daemons older than the live status answer `unknown_type`: then keep only the local updates.
     let daemonSupportsLive = true
+    // The daemon shows several sessions in one activity (one per computer, #663).
+    const shared = Platform.OS === 'ios' && client.hello?.live?.shared === true
+
+    /** The followed sessions, or `undefined` with a daemon that keeps no follows (then any session starts). */
+    const followedSessions = (): ReadonlySet<string> | undefined => {
+      const follows = useLiveFollowStore.getState()
+      return follows.supported ? new Set(follows.sessionIds) : undefined
+    }
+    /** How many tracked sessions show in this activity. */
+    const sharing = (instance: LiveActivity<LiveStatusProps>) =>
+      [...tracked.values()].filter((entry) => entry.instance === instance).length
+    /** The activity this computer already has on the phone, when sessions may share one. */
+    const computerActivity = (): LiveActivity<LiveStatusProps> | null => {
+      if (!shared) return null
+      for (const entry of tracked.values()) if (entry.instance) return entry.instance
+      return null
+    }
+    /** Local updates only for an activity no other session shares (the daemon draws a shared one). */
+    const updateLocally = (entry: Tracked, props: LiveStatusProps) => {
+      if (entry.remote || !entry.instance || sharing(entry.instance) > 1) return
+      void entry.instance.update(props).catch(() => undefined)
+    }
+    const palettesOf = (entry: Pick<Tracked, 'palette' | 'paletteLight'>): LivePalettes => {
+      const current = livePalettes(currentTheme())
+      return {
+        palette: entry.palette ?? current.palette,
+        paletteLight: entry.paletteLight ?? current.paletteLight,
+      }
+    }
 
     const profileName = (profileId: string) =>
       client.hello?.profiles.find((p) => p.id === profileId)?.name ?? profileId
@@ -105,7 +137,7 @@ export function useLiveStatus() {
       void saveActivityMap(map)
     }
 
-    const register = async (sessionId: string, palette: LivePalette, activityToken?: string) => {
+    const register = async (sessionId: string, palettes: LivePalettes, activityToken?: string) => {
       const messaging = loadMessaging()
       if (!daemonSupportsLive || !messaging || !platform) return
       try {
@@ -116,7 +148,7 @@ export function useLiveStatus() {
           sessionId,
           platform,
           fcmToken,
-          palette,
+          ...palettes,
           showTask: useLiveStatusSettings.getState().showTask,
           ...(activityToken ? { activityToken } : {}),
           ...(relay ? { relay } : {}),
@@ -133,14 +165,15 @@ export function useLiveStatus() {
 
     /** Registers an iOS activity with its push token, now and whenever the token changes. */
     const registerActivity = (sessionId: string, entry: Tracked) => {
-      const { instance, palette } = entry
-      if (!instance || !palette) return
+      const { instance } = entry
+      if (!instance) return
+      const palettes = palettesOf(entry)
       entry.subscription?.remove()
       entry.subscription = instance.addPushTokenListener(
-        ({ pushToken }) => void register(sessionId, palette, pushToken),
+        ({ pushToken }) => void register(sessionId, palettes, pushToken),
       )
       void instance.getPushToken().then((token) => {
-        if (token) void register(sessionId, palette, token)
+        if (token) void register(sessionId, palettes, token)
       })
     }
 
@@ -158,6 +191,8 @@ export function useLiveStatus() {
       clearEndTimer(entry)
       persist()
       if (leaveToDaemon && entry.remote) return
+      // A shared activity stays for the other sessions: the daemon shows the next one.
+      if (entry.instance && sharing(entry.instance) > 0) return
       void entry.instance?.end('immediate', props).catch(() => undefined)
     }
 
@@ -191,16 +226,12 @@ export function useLiveStatus() {
           state: session.state,
         })
         persist()
-        if (!existing.remote) {
-          void existing.instance
-            ?.update(localLiveProps(session, existing, tRef.current))
-            .catch(() => undefined)
-        }
+        updateLocally(existing, localLiveProps(session, existing, tRef.current))
         if (existing.instance) registerActivity(session.id, existing)
-        else void register(session.id, existing.palette ?? livePalette(currentTheme()))
+        else void register(session.id, palettesOf(existing))
         return
       }
-      const palette = livePalette(currentTheme())
+      const palettes = livePalettes(currentTheme())
       const entry: Tracked = {
         instance: null,
         title: profileName(session.profileId),
@@ -208,12 +239,21 @@ export function useLiveStatus() {
         startedAt: now,
         changedAt: now,
         endedAt: null,
-        palette,
+        ...palettes,
         state: session.state,
         remote: false,
         subscription: null,
         doneAt: null,
         endTimer: null,
+      }
+      // The computer already shows an activity: the session joins it.
+      const joined = computerActivity()
+      if (joined) {
+        entry.instance = joined
+        tracked.set(session.id, entry)
+        persist()
+        registerActivity(session.id, entry)
+        return
       }
       if (Platform.OS === 'ios') {
         try {
@@ -230,7 +270,7 @@ export function useLiveStatus() {
         registerActivity(session.id, entry)
       } else {
         tracked.set(session.id, entry)
-        void register(session.id, palette)
+        void register(session.id, palettes)
       }
     }
 
@@ -256,7 +296,14 @@ export function useLiveStatus() {
       // Activities no record names may be ones the daemon started by push for a followed session.
       const urls = Object.fromEntries(alive.map((instance) => [instance.getId(), activityUrl(instance)]))
       const followed = new Set(useLiveFollowStore.getState().sessionIds)
-      const result = reconcileActivities(record, [...byId.keys()], sessions, Date.now(), { urls, followed })
+      const result = reconcileActivities(
+        record,
+        [...byId.keys()],
+        sessions,
+        Date.now(),
+        { urls, followed },
+        { shared },
+      )
       for (const id of result.end)
         void byId
           .get(id)
@@ -270,12 +317,14 @@ export function useLiveStatus() {
           tracked.delete(sessionId)
         }
       }
+      // Activities a session that must not keep it adopted: ended unless another session keeps them.
+      const unwanted = new Set<string>()
       for (const [sessionId, activityId] of Object.entries(result.adopt)) {
         const session = sessions[sessionId]
         const instance = byId.get(activityId)
         if (!session || !instance || tracked.has(sessionId)) continue
         if (!enabled || isMutedSession(session, muted)) {
-          void instance.end('immediate').catch(() => undefined)
+          unwanted.add(activityId)
           continue
         }
         const now = Date.now()
@@ -287,7 +336,7 @@ export function useLiveStatus() {
           startedAt: now,
           changedAt: now,
           endedAt: doneAt,
-          palette: livePalette(currentTheme()),
+          ...livePalettes(currentTheme()),
           state: session.state,
           remote: false,
           subscription: null,
@@ -302,6 +351,10 @@ export function useLiveStatus() {
         } else {
           scheduleEnd(sessionId, entry)
         }
+      }
+      for (const activityId of unwanted) {
+        const instance = byId.get(activityId)
+        if (instance && sharing(instance) === 0) void instance.end('immediate').catch(() => undefined)
       }
       persist()
     }
@@ -331,7 +384,7 @@ export function useLiveStatus() {
           entry.doneAt = now
           persist()
           scheduleEnd(id, entry)
-          if (!entry.remote) void entry.instance?.update({ ...props, endedAt: now }).catch(() => undefined)
+          updateLocally(entry, { ...props, endedAt: now })
           continue
         }
         if (entry.doneAt !== null) {
@@ -339,10 +392,10 @@ export function useLiveStatus() {
           clearEndTimer(entry)
           persist()
         }
-        if (!entry.remote) void entry.instance?.update(props).catch(() => undefined)
+        updateLocally(entry, props)
       }
       if (AppState.currentState !== 'active') return
-      for (const id of sessionsToStart(previous, current, { enabled, muted })) {
+      for (const id of sessionsToStart(previous, current, { enabled, muted, followed: followedSessions() })) {
         const session = current[id]
         if (session) start(session)
       }
@@ -380,7 +433,7 @@ export function useLiveStatus() {
       // The current task opt-in changed: the daemon learns it with a new registration.
       for (const [sessionId, entry] of tracked) {
         if (entry.instance) registerActivity(sessionId, entry)
-        else void register(sessionId, entry.palette ?? livePalette(currentTheme()))
+        else void register(sessionId, palettesOf(entry))
       }
     })
     const appState = AppState.addEventListener('change', (state) => {

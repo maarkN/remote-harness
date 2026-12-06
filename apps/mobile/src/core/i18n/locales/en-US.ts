@@ -634,7 +634,7 @@ const enUS = {
   liveStatus: {
     states: { working: 'Working', waiting: 'Waiting for you', done: 'Done', closed: 'Session closed' },
     title: 'Live status',
-    hint: 'While a session works, follow it on the lock screen and in the Dynamic Island (iPhone) or in a silent notification (Android). It shows the computer, the session name and folder, the state, the current tool with the file name or program it is on, the task progress and the time, never the conversation itself.',
+    hint: 'While a session you follow works, see it on the lock screen and in the Dynamic Island (iPhone: one per computer, showing the session that needs you first) or in a silent notification (Android). It shows the computer, the session name and folder, the state, the current tool with the file name or program it is on, the task progress and the time, never the conversation itself.',
     /** The widget puts a live counter in `{time}` (single braces: not an i18next placeholder). */
     ago: '{time} ago',
     subagents_one: '{{count}} subagent',
@@ -659,7 +659,8 @@ const enUS = {
   widgets: {
     /** Widget gallery (iOS) and widget picker (Android). */
     galleryName: 'Sessions',
-    galleryDescription: 'Sessions waiting for you, sessions working and your usage limits.',
+    galleryDescription:
+      'See which sessions wait for you or work, answer permissions and check your usage limits.',
     smallName: 'Sessions (small)',
     mediumName: 'Sessions (medium)',
     waiting: 'waiting',
@@ -993,6 +994,10 @@ const enUS = {
       'Rewrites the transcript into a clean prompt before inserting it. Claude Code and Codex sessions only.',
     pushToTalkTitle: 'Press and hold to record',
     pushToTalkHint: 'Hold the microphone button to record, release to stop, instead of tapping to toggle.',
+    /** Settings → Voice tip (iOS, #666): the App Shortcuts phrases follow. */
+    siriTitle: 'Siri and Shortcuts',
+    siriHint: 'Without opening the app, ask Siri:',
+    siriOpenShortcuts: 'Open Shortcuts',
     polishUnsupportedTitle: 'Polish dictation unavailable',
     polishUnsupported:
       "{{Machine}} can't polish dictation yet. On the computer, run `remote-harness update`. Using the original transcript.",
@@ -1398,6 +1403,7 @@ const enUS = {
       title: 'App icon',
       row: 'App icon · {{icon}}',
       matchTheme: 'Match theme',
+      matchThemeHint: 'Follows the theme picked in Appearance; with System it keeps the original icon.',
       original: 'Original',
     },
     profiles: 'Profiles',
@@ -1647,6 +1653,11 @@ const enUS = {
       interrupt: 'Interrupt',
       sendNext: 'Send next queued',
     },
+    /** Shown instead of a notification's text when previews are hidden (#662). */
+    preview: {
+      permission: 'Permission request',
+      session: 'Session update',
+    },
   },
   /** Hands-free mode (#416): spoken sentences (plain text, read aloud) and the bar's labels. */
   handsFree: {
@@ -1788,6 +1799,8 @@ const enUS = {
     running_one: '{{count}} session is running.',
     running_other: '{{count}} sessions are running.',
     unreachable: 'Couldn’t reach your computer. Check that it is on and connected.',
+    /** Siri reads it before sending a reply (#666). */
+    confirmSend: 'Send “{{text}}” to “{{title}}”?',
     failed: 'Something went wrong, so nothing was sent.',
   },
   /** Screen opened by Google Assistant and the launcher shortcuts (`remoteharness://assistant/…`). */

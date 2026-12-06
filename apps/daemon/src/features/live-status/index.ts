@@ -62,6 +62,7 @@ export async function registerLiveStatusFeature(
       }
     },
     isMuted: options.isMuted,
+    hasForegroundClient: () => ctx.hub.hasForegroundClient(),
     tasksOf: (sessionId) => {
       const session = options.store.get(sessionId)
       return session ? taskCounts(session) : { subagents: 0, background: 0 }
@@ -80,6 +81,7 @@ export async function registerLiveStatusFeature(
       ...(msg.activityToken ? { activityToken: msg.activityToken } : {}),
       ...(msg.relay ? { relay: msg.relay } : {}),
       ...(msg.palette ? { palette: msg.palette } : {}),
+      ...(msg.paletteLight ? { paletteLight: msg.paletteLight } : {}),
       ...(msg.androidDataMessages ? { androidDataMessages: true } : {}),
       ...(msg.showTask !== undefined ? { showTask: msg.showTask } : {}),
     })
@@ -139,6 +141,7 @@ export async function registerLiveStatusFeature(
     fcmToken: device.fcmToken,
     ...(device.relay ? { relay: device.relay } : {}),
     ...(device.palette ? { palette: device.palette } : {}),
+    ...(device.paletteLight ? { paletteLight: device.paletteLight } : {}),
     ...(device.androidDataMessages ? { androidDataMessages: true } : {}),
     ...(device.showTask !== undefined ? { showTask: device.showTask } : {}),
   })
@@ -148,7 +151,11 @@ export async function registerLiveStatusFeature(
     const session = options.store.get(sessionId)
     const profileId = session?.profileId ?? null
     const profileName = ctx.profiles.find((p) => p.id === profileId)?.name ?? profileId ?? 'Claude'
-    switch (startPlan(device)) {
+    const activity = device.platform === 'ios' ? service.activityOn(device.fcmToken) : null
+    switch (startPlan(device, activity !== null)) {
+      case 'join':
+        // The phone already shows an activity of this computer: the session joins it (#663).
+        return service.register({ ...registrationFor(sessionId, device), ...activity })
       case 'android':
         return service.register(registrationFor(sessionId, device))
       case 'push-to-start':

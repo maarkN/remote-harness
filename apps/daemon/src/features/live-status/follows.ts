@@ -36,11 +36,16 @@ export function shouldStartFollowed(state: {
   return !state.registered && !state.foreground && !state.muted
 }
 
-/** How the daemon starts a followed session's live status on a phone. */
+/**
+ * How the daemon starts a followed session's live status on a phone: an iPhone that already shows a
+ * Live Activity of this computer gets the session in it (`join`, #663).
+ */
 export function startPlan(
   device: Pick<LiveFollowDevice, 'platform' | 'startToken'>,
-): 'android' | 'push-to-start' | 'push' {
+  hasActivity = false,
+): 'join' | 'android' | 'push-to-start' | 'push' {
   if (device.platform === 'android') return 'android'
+  if (hasActivity) return 'join'
   return device.startToken ? 'push-to-start' : 'push'
 }
 

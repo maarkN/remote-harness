@@ -7,7 +7,13 @@ import type {
   Session,
   TranscriptEntry,
 } from '@remote-harness/protocol'
-import { LIVE_TASK_MAX, liveTurnDuration } from '@remote-harness/protocol'
+import {
+  LIVE_TASK_MAX,
+  liveTurnDuration,
+  shortToolName,
+  toolLine,
+  toolTarget,
+} from '@remote-harness/protocol'
 import type { Messages } from '../../core/i18n/index.ts'
 import { agentWorkInFlight } from '../sessions/state.ts'
 import { type ActivityKind, activityKind } from './activity.ts'
@@ -20,7 +26,7 @@ export type RecentStep = { step: LiveStep; tool: string | null; count: number }
 /** The tool permission the session waits for: only its id and the tool name, never the input. */
 export type LivePendingRequest = { requestId: string; tool: string }
 
-/** The step running now: the tool and its sanitized target (see `stepTarget`), never the input. */
+/** The step running now: the tool and its sanitized target (see `toolTarget`), never the input. */
 export type CurrentStep = { tool: string; target: string | null }
 
 /** Tasks running in parallel in the session. */
@@ -148,99 +154,6 @@ export function toolStep(name: string): LiveStep {
   return TOOL_STEPS[name] ?? 'tool'
 }
 
-/** Longest target shown after the tool name. */
-export const TARGET_MAX = 40
-
-const FILE_TOOLS = new Set(['Read', 'Edit', 'MultiEdit', 'Write', 'NotebookEdit'])
-/** Programs whose next word is a subcommand worth showing (`pnpm test`, `git push`). */
-const SUBCOMMAND_PROGRAMS = new Set([
-  'git',
-  'pnpm',
-  'npm',
-  'yarn',
-  'bun',
-  'npx',
-  'pnpx',
-  'bunx',
-  'cargo',
-  'go',
-  'make',
-  'docker',
-  'gh',
-  'kubectl',
-  'turbo',
-  'uv',
-  'pip',
-  'brew',
-])
-/** Words that run the next one (`sudo make`, `env FOO=1 pnpm`). */
-const WRAPPERS = new Set(['sudo', 'env', 'time', 'nohup', 'exec', 'command'])
-const PLAIN_WORD = /^[a-z][a-z0-9._-]{0,23}$/
-const IDENTIFIER = /^[A-Za-z][A-Za-z0-9_-]{0,39}$/
-
-function clip(text: string): string {
-  return text.length > TARGET_MAX ? `${text.slice(0, TARGET_MAX - 1)}…` : text
-}
-
-function baseName(path: string): string {
-  return (
-    path
-      .replace(/[\\/]+$/, '')
-      .split(/[\\/]/)
-      .at(-1) ?? ''
-  )
-}
-
-/** `pnpm test` from `cd app && FOO=1 pnpm test --filter x`: the program and maybe its subcommand. */
-function commandTarget(command: string): string | null {
-  for (const segment of command.split(/&&|\|\||;|\||\n/)) {
-    const words = segment.trim().split(/\s+/).filter(Boolean)
-    let index = 0
-    while (WRAPPERS.has(words[index] ?? '') || /^\w+=/.test(words[index] ?? '')) index++
-    const program = words[index]
-    if (!program || program === 'cd') continue
-    // A quoted or expanded program (`"./my script.sh"`, `$(…)`) is not shown.
-    if (!/^[\w.+~/\\-]+$/.test(program)) return null
-    const name = baseName(program)
-    if (!name) return null
-    const next = words[index + 1]
-    return next && SUBCOMMAND_PROGRAMS.has(name) && PLAIN_WORD.test(next) ? `${name} ${next}` : name
-  }
-  return null
-}
-
-function hostOf(url: string): string | null {
-  try {
-    return new URL(url).hostname || null
-  } catch {
-    return null
-  }
-}
-
-/**
- * A short target for a tool call, from a fixed table: a file's base name, a command's program (with
- * its subcommand for a few programs), a URL's host name, a subagent type. Nothing else of the input
- * (command arguments, directories, patterns, queries) ever leaves the daemon.
- */
-export function stepTarget(name: string, input: Readonly<Record<string, unknown>>): string | null {
-  const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : null)
-  let target: string | null = null
-  if (FILE_TOOLS.has(name)) {
-    const path = text(input.file_path) ?? text(input.notebook_path)
-    target = path ? baseName(path) || null : null
-  } else if (name === 'Bash') {
-    const command = text(input.command)
-    target = command ? commandTarget(command) : null
-  } else if (name === 'WebFetch') {
-    const url = text(input.url)
-    target = url ? hostOf(url) : null
-  } else if (name === 'Task' || name === 'Agent') {
-    const type = text(input.subagent_type)
-    target = type && IDENTIFIER.test(type) ? type : null
-  }
-  return target ? clip(target) : null
-}
-
 /** A todo item's text on one line, clipped to LIVE_TASK_MAX; `null` when empty. */
 export function taskText(value: unknown): string | null {
   if (typeof value !== 'string') return null
@@ -359,7 +272,7 @@ export function stepForEntry(entry: TranscriptEntry): LiveEvent | null {
         type: 'step',
         step: toolStep(entry.name),
         tool: entry.name,
-        target: stepTarget(entry.name, entry.input),
+        target: toolTarget(entry.name, entry.input),
         activity: activityKind(entry.name, entry.input),
       }
     case 'thinking':
@@ -483,6 +396,63 @@ export function isFinal(status: LiveStatus): boolean {
 }
 
 /**
+ * How much a session needs the user, for the one Live Activity several sessions share (#663):
+ * waiting first, then a finished turn (inside its done window), then working; closed last.
+ */
+export function liveRank(state: LiveState): number {
+  switch (state) {
+    case 'waiting':
+      return 3
+    case 'done':
+      return 2
+    case 'working':
+      return 1
+    case 'closed':
+      return 0
+  }
+}
+
+/** The member a shared activity shows: the highest rank, then the latest state change. */
+export function focusOf<T extends { status: Pick<LiveStatus, 'state' | 'changedAt'> }>(
+  members: readonly T[],
+): T | null {
+  let focus: T | null = null
+  for (const member of members) {
+    if (
+      !focus ||
+      liveRank(member.status.state) > liveRank(focus.status.state) ||
+      (liveRank(member.status.state) === liveRank(focus.status.state) &&
+        member.status.changedAt > focus.status.changedAt)
+    )
+      focus = member
+  }
+  return focus
+}
+
+/** The other members of a shared activity by state, translated: "2 working · 1 waiting"; empty when none. */
+export function summaryLine(others: readonly LiveState[], messages: Messages['live']): string {
+  const count = (state: LiveState) => others.filter((other) => other === state).length
+  return [
+    count('waiting') > 0 ? messages.summary.waiting(count('waiting')) : '',
+    count('working') > 0 ? messages.summary.working(count('working')) : '',
+    count('done') > 0 ? messages.summary.done(count('done')) : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+
+/**
+ * Whether an update needs the user (#662): the state turned to waiting or done, or a new tool
+ * permission waits. On iOS such an update alerts, since that iPhone gets no plain push for it. The
+ * first update of a registration never does: the app registered it, the user saw it start.
+ */
+export function needsAttention(previous: LiveStatus | null, next: LiveStatus): boolean {
+  if (!previous || (next.state !== 'waiting' && next.state !== 'done')) return false
+  if (previous.state !== next.state) return true
+  return next.pending !== null && previous.pending?.requestId !== next.pending.requestId
+}
+
+/**
  * When to send `next`: `now` for a state or pending change (or the first send), `later` (after the
  * delay) for a step-only change inside the throttle window, `never` when nothing visible changed.
  */
@@ -531,7 +501,12 @@ export type LiveSessionInfo = {
 }
 
 /** How one registration wants its props: the opt-in task and when the update goes out. */
-export type LivePropsOptions = { showTask?: boolean; notifiedAt?: number }
+export type LivePropsOptions = {
+  showTask?: boolean
+  notifiedAt?: number
+  /** The other sessions sharing the activity, already translated (`summaryLine`). */
+  summary?: string
+}
 
 /** The translated phrase of what the session is doing: "Finished after 12 min" once done, none when closed. */
 export function activityText(status: LiveStatus, messages: Messages['live']): string {
@@ -557,24 +532,18 @@ function labelsOf(messages: Messages['live']): LiveLabels {
 }
 
 /** Short tool name: MCP tools (`mcp__server__tool`) keep only the tool. */
-function shortTool(name: string): string {
-  return name.startsWith('mcp__') ? (name.split('__').at(-1) ?? name) : name
-}
-
 /** One translated line of the latest steps: "Bash · running a command ×2". */
 export function recentLine(recent: RecentStep, messages: Messages['live']): string {
   const step = messages.steps[recent.step]
   const text = recent.tool
-    ? `${shortTool(recent.tool)} · ${step}`
+    ? `${shortToolName(recent.tool)} · ${step}`
     : step.charAt(0).toUpperCase() + step.slice(1)
   return recent.count > 1 ? `${text} ×${recent.count}` : text
 }
 
 /** The current step as one line: "Bash · pnpm test", or the tool alone without a target. */
 export function currentLine(current: CurrentStep | null): string {
-  if (!current) return ''
-  const tool = shortTool(current.tool)
-  return current.target ? `${tool} · ${current.target}` : tool
+  return current ? toolLine(current.tool, current.target) : ''
 }
 
 /** The translated counts of tasks in parallel: "2 subagents · 1 background task", empty when none. */
@@ -612,7 +581,7 @@ export function liveProps(
     pending: status.pending
       ? {
           ...status.pending,
-          tool: shortTool(status.pending.tool),
+          tool: shortToolName(status.pending.tool),
           allow: messages.allow,
           deny: messages.deny,
         }
@@ -624,6 +593,7 @@ export function liveProps(
     activity: activityText(status, messages),
     task: taskLine(status, options.showTask ?? false),
     notifiedAt: options.notifiedAt ?? 0,
+    summary: options.summary ?? '',
     link: info.link ?? '',
     labels: labelsOf(messages),
     ...(info.agent ? { agent: info.agent } : {}),

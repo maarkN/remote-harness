@@ -23,6 +23,11 @@ export const INTENT_STRINGS: Record<string, Texts> = {
   Answer: { 'pt-BR': 'Resposta', es: 'Respuesta' },
   Allow: { 'pt-BR': 'Permitir', es: 'Permitir' },
   Deny: { 'pt-BR': 'Negar', es: 'Denegar' },
+  /** The confirmation's other button (#666). */
+  Cancel: { 'pt-BR': 'Cancelar', es: 'Cancelar' },
+  /** App Shortcuts short titles (#666); "What’s waiting" is also the intent's title. */
+  Reply: { 'pt-BR': 'Responder', es: 'Responder' },
+  'Answer permission': { 'pt-BR': 'Responder permissão', es: 'Responder permiso' },
   'Answer the pending permission': {
     'pt-BR': 'Responder à permissão pendente',
     es: 'Responder al permiso pendiente',
@@ -41,15 +46,16 @@ export const INTENT_STRINGS: Record<string, Texts> = {
     'pt-BR': 'Diz quais sessões no seu computador estão esperando por você.',
     es: 'Dice qué sesiones en tu ordenador te están esperando.',
   },
+  // Answers without the app's name (#666; HIG: Siri already says which app answers).
   'assistant.timeout': {
-    en: 'Remote Harness didn’t answer in time. Try again.',
-    'pt-BR': 'O Remote Harness não respondeu a tempo. Tente de novo.',
-    es: 'Remote Harness no respondió a tiempo. Inténtalo de nuevo.',
+    en: 'Couldn’t get an answer in time. Try again.',
+    'pt-BR': 'Não veio resposta a tempo. Tente de novo.',
+    es: 'No llegó una respuesta a tiempo. Inténtalo de nuevo.',
   },
   'assistant.openApp': {
-    en: 'Open Remote Harness once, then try again.',
-    'pt-BR': 'Abra o Remote Harness uma vez e tente de novo.',
-    es: 'Abre Remote Harness una vez y vuelve a intentarlo.',
+    en: 'Open the app once, then try again.',
+    'pt-BR': 'Abra o app uma vez e tente de novo.',
+    es: 'Abre la app una vez y vuelve a intentarlo.',
   },
 }
 

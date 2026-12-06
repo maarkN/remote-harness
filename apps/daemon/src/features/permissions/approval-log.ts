@@ -6,9 +6,9 @@ import {
   type ApprovalAction,
   type ApprovalEntry,
   ApprovalEntrySchema,
+  toolTarget,
 } from '@remote-harness/protocol'
 import { writeFileAtomic } from '../../infra/fs.ts'
-import { stepTarget } from '../live-status/status.ts'
 import { parseRule } from './rules.ts'
 
 /** How long the approval log keeps an entry. */
@@ -28,7 +28,7 @@ export type ApprovalEvent = {
 }
 
 /**
- * The log entry of an event: the short target from `stepTarget` (base file name, command program,
+ * The log entry of an event: the short target from `toolTarget` (base file name, command program,
  * URL host) and the folder's base name. Nothing else of the input is kept. Rule actions take the
  * tool from the rule.
  */
@@ -44,7 +44,7 @@ export function approvalEntry(event: ApprovalEvent, at: Date, id: string = rando
     sessionId: event.sessionId,
     folder: event.cwd ? basename(event.cwd) || null : null,
     tool,
-    target: tool && event.input ? stepTarget(tool, event.input) : null,
+    target: tool && event.input ? toolTarget(tool, event.input) : null,
     rule,
     ruleId: event.ruleId ?? null,
   }
