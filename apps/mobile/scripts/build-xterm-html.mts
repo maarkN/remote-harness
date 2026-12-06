@@ -2,12 +2,15 @@
  * Embeds xterm.js (UMD build + CSS) into a self-contained HTML string for the WebView, so the
  * terminal works offline. The page carries no colors: the app injects the theme as `window.__theme`
  * before the page loads (`injectedJavaScriptBeforeContentLoaded`) and calls `window.setTheme` on a
- * theme switch. Run: pnpm --filter @remote-harness/mobile xterm
+ * theme switch. The app also picks the font size (`terminalFontSize`) and says whether a screen
+ * reader runs (`window.setScreenReader`, called once the page is ready and on every change). Run:
+ * pnpm --filter @remote-harness/mobile xterm
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { TERMINAL_FONT_MIN, TERMINAL_PADDING } from '../src/features/terminal/font-size.ts'
 
 const require = createRequire(import.meta.url)
 const pkgDir = dirname(require.resolve('@xterm/xterm/package.json'))
@@ -16,10 +19,11 @@ const css = readFileSync(join(pkgDir, 'css', 'xterm.css'), 'utf8')
 
 const html = `<!doctype html>
 <html><head>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=0.25, maximum-scale=4, user-scalable=yes">
 <style>${css}
-html,body{margin:0;padding:0;height:100%;overflow:hidden}
-#term{padding:4px}
+html,body{margin:0;padding:0;min-height:100%}
+#term{padding:${TERMINAL_PADDING}px}
+.xterm .live-region{display:none}
 </style>
 </head><body><div id="term"></div>
 <script>${js}</script>
@@ -34,7 +38,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden}
     if (viewport) viewport.style.background = background;
   }
   var term = new Terminal({
-    disableStdin: true, cursorBlink: false, convertEol: true, scrollback: 0, fontSize: 11,
+    disableStdin: true, cursorBlink: false, convertEol: true, scrollback: 0, fontSize: ${TERMINAL_FONT_MIN},
     fontFamily: 'Menlo, monospace',
     theme: theme
   });
@@ -45,17 +49,17 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden}
     term.options.theme = theme;
     paint();
   };
-  // Pick the font size that fits the pane width on the phone screen.
-  function fit(cols){
-    var width = window.innerWidth - 8;
-    var size = Math.max(6, Math.min(14, Math.floor(width / (cols * 0.6) * 10) / 10));
-    if (term.options.fontSize !== size) term.options.fontSize = size;
-  }
+  // With a screen reader the rows become text it reads row by row. The live region stays hidden
+  // (CSS above): a pane redraws with cursor moves, so its characters would be read out as noise.
+  window.setScreenReader = function(on){
+    term.options.screenReaderMode = !!on;
+  };
   // The app computes what to write (frame-write.ts): the whole screen after a resize, otherwise only
-  // the rows that changed, so most frames redraw a line or two instead of resetting the terminal.
+  // the rows that changed, so most frames redraw a line or two instead of resetting the terminal. A
+  // full write carries the font size that fits the mirror's width (font-size.ts).
   window.writeFrame = function(write){
     if (write.full) {
-      fit(write.cols);
+      if (write.fontSize && term.options.fontSize !== write.fontSize) term.options.fontSize = write.fontSize;
       if (term.cols !== write.cols || term.rows !== write.rows) term.resize(write.cols, write.rows);
       term.reset();
     }
