@@ -1,9 +1,9 @@
 import type { Key } from '@remote-harness/protocol'
 import { Command, KeyboardOff } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next'
-import { Keyboard, Pressable, StyleSheet, View } from 'react-native'
+import { Keyboard, StyleSheet, View } from 'react-native'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
-import { IconButton, Text } from '@/ui'
+import { IconButton, Pressable, Text } from '@/ui'
 import { setKeyboardToolbarExpanded, useKeyboardToolbarStore } from '../keyboard-toolbar-store'
 import { KeyBar } from './KeyBar'
 

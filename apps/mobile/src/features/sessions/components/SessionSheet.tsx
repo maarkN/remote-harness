@@ -18,7 +18,7 @@ import {
 } from 'lucide-react-native'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 import { keys, useKeyCommand } from '@/core/keyboard/key-commands'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
 import { shortPath } from '@/core/utils/time'
@@ -27,7 +27,7 @@ import type {
   SessionMenuItem,
   SessionSheetCell,
 } from '@/features/conversation/session-menu'
-import { AgentBadge, Button, ProfileTag, Sheet, Text } from '@/ui'
+import { AgentBadge, Button, Pressable, ProfileTag, Sheet, Text } from '@/ui'
 import { nextEnabled } from '@/ui/menu-nav'
 import { sessionAgent } from '../agent'
 import { SessionDetailsList } from './SessionDetailsList'

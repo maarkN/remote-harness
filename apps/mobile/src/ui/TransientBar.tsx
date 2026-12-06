@@ -1,11 +1,12 @@
 import { CircleAlert, CircleCheck, Info, X } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 import Animated, { FadeInDown, FadeOutDown, ReduceMotion } from 'react-native-reanimated'
 import type { StatusAction, StatusTone } from '@/core/feedback/status-store'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
 import { decorative } from './a11y'
 import { IconButton } from './IconButton'
+import { Pressable } from './Pressable'
 import { Text } from './Text'
 import { useAutoDismiss } from './use-auto-dismiss'
 
@@ -20,7 +21,8 @@ const ICONS = { success: CircleCheck, error: CircleAlert, info: Info } as const
  * A short-lived bar at the bottom of its host (#655): how something just went ("Branch pushed ·
  * Open", "Session hidden · Undo"). It leaves after `ms`, once the action is tapped or with Dismiss,
  * and is announced to screen readers; while one runs there is no timer and Dismiss shows instead.
- * Give each occurrence its own `id`: a new one restarts the timer. `inset` keeps room on the right.
+ * Give each occurrence its own `id`: a new one restarts the timer. `inset` keeps room on the right;
+ * `sides` keeps a window-wide bar inside the safe area on the sides (#668).
  */
 export function TransientBar({
   id,
@@ -31,6 +33,7 @@ export function TransientBar({
   ms,
   onDismiss,
   inset,
+  sides,
   bottom = space.lg,
 }: {
   id: string
@@ -44,6 +47,8 @@ export function TransientBar({
   onDismiss: () => void
   /** Room kept on the right (a floating button), in points. */
   inset?: number
+  /** The safe area on the sides, for a bar over the whole window (a screen already keeps it). */
+  sides?: { left: number; right: number }
   /** Distance from the bottom of the host, in points (the safe area for a screen-wide bar). */
   bottom?: number
 }) {
@@ -61,7 +66,10 @@ export function TransientBar({
       exiting={exiting}
       pointerEvents="box-none"
       accessibilityLiveRegion="polite"
-      style={[styles.host, { bottom }, inset ? { right: inset } : null]}
+      style={[
+        styles.host,
+        { bottom, left: space.lg + (sides?.left ?? 0), right: (inset || space.lg) + (sides?.right ?? 0) },
+      ]}
     >
       <View style={styles.bar}>
         {Icon ? (
@@ -102,7 +110,7 @@ export function TransientBar({
 }
 
 const useStyles = makeStyles((theme) => ({
-  host: { position: 'absolute', left: space.lg, right: space.lg, alignItems: 'center' },
+  host: { position: 'absolute', alignItems: 'center' },
   bar: {
     flexDirection: 'row',
     alignItems: 'center',

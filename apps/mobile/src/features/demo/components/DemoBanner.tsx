@@ -1,9 +1,9 @@
 import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { useConnectionStore } from '@/core/connection'
 import { space, useTheme } from '@/core/theme'
-import { Text } from '@/ui'
+import { Pressable, Text } from '@/ui'
 import { isScreenshotBuild, leaveDemo } from '../demo-mode'
 
 /** Leaves the offline demo and shows the pairing screen. */

@@ -2,11 +2,11 @@ import type { PermissionAnswer, Question } from '@remote-harness/protocol'
 import { Check, MessageCircleQuestionMark } from 'lucide-react-native'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Keyboard, Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native'
+import { Keyboard, ScrollView, TextInput, useWindowDimensions, View } from 'react-native'
 import { useKeyboardHeight } from '@/core/platform/use-keyboard-height'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { agentLabel } from '@/features/sessions/agent'
-import { Button, Heading, Text } from '@/ui'
+import { Button, Heading, Pressable, Text } from '@/ui'
 import {
   buildAnswers,
   EMPTY_SELECTION,

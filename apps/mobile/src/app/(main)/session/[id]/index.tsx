@@ -2,7 +2,7 @@ import { router, Stack, useIsFocused, useLocalSearchParams } from 'expo-router'
 import { ChevronDown, Ellipsis, EllipsisVertical, PanelRight, Radio, Terminal } from 'lucide-react-native'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Keyboard, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native'
+import { Keyboard, Platform, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { useConnectionStore, useDaemonClient } from '@/core/connection'
 import { showFailure } from '@/core/feedback/status-store'
 import { inspectorMode, paneShown, useLayout } from '@/core/layout'
@@ -48,7 +48,7 @@ import { useShortcutRequest } from '@/features/shortcuts/use-shortcut-request'
 import { SubagentsSheet } from '@/features/subagents/SubagentsSheet'
 import { subagentCounts } from '@/features/subagents/sort'
 import { TemplatesSheet } from '@/features/templates/TemplatesSheet'
-import { AgentBadge, headerActions, IconButton, ProfileTag, Text } from '@/ui'
+import { AgentBadge, headerActions, IconButton, Pressable, ProfileTag, Text } from '@/ui'
 
 export default function SessionRoute() {
   const { t } = useTranslation()

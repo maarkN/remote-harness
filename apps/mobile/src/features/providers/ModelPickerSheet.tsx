@@ -1,10 +1,10 @@
 import type { ModelInfo } from '@remote-harness/protocol'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ActivityIndicator, FlatList, Pressable, TextInput, View } from 'react-native'
+import { ActivityIndicator, FlatList, TextInput, View } from 'react-native'
 import { fontSize, makeStyles, radius, space, useTheme } from '@/core/theme'
 import { relativeTime } from '@/core/utils/time'
-import { Button, Sheet, Text } from '@/ui'
+import { Button, Pressable, Sheet, Text } from '@/ui'
 import {
   creditsLeft,
   filterModels,

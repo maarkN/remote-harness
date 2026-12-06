@@ -11,9 +11,10 @@ import { TransientBar } from './TransientBar'
 export const STATUS_MS = 4_000
 
 /**
- * Draws the transient status (#655) over every screen, above the home indicator, with a success or
- * error haptic when one appears. On iOS it sits in a full-window overlay, so it also shows over
- * modals and sheets. Mounted once in the root layout; `showStatus` decides what it shows.
+ * Draws the transient status (#655) over every screen, above the home indicator and inside the safe
+ * area on the sides (an iPhone in landscape, #668), with a success or error haptic when one appears.
+ * On iOS it sits in a full-window overlay, so it also shows over modals and sheets. Mounted once in
+ * the root layout; `showStatus` decides what it shows.
  */
 export function StatusHost() {
   const status = useStatusStore((s) => s.current)
@@ -39,6 +40,7 @@ export function StatusHost() {
       ms={STATUS_MS}
       onDismiss={() => dismiss(status.id)}
       bottom={insets.bottom + space.md}
+      sides={{ left: insets.left, right: insets.right }}
     />
   )
   return Platform.OS === 'ios' ? <FullWindowOverlay>{bar}</FullWindowOverlay> : bar

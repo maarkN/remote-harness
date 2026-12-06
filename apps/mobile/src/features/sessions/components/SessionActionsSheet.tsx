@@ -15,9 +15,9 @@ import {
   RadioOff,
 } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
-import { AgentBadge, Heading, ProfileTag, Sheet, Text } from '@/ui'
+import { AgentBadge, Heading, Pressable, ProfileTag, Sheet, Text } from '@/ui'
 import type { SessionAction, SessionActionItem } from '../actions'
 import { sessionAgent } from '../agent'
 

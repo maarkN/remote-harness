@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import type { PaneMode } from '@/core/layout'
 import { useTheme } from '@/core/theme'
 import { OverlaySidebar, SIDEBAR_WIDTH } from './OverlaySidebar'
+import { noPointer, Pressable } from './Pressable'
 
 export { SIDEBAR_WIDTH }
 
@@ -93,7 +94,7 @@ export function MasterDetailLayout({
             accessibilityRole="button"
             accessibilityLabel={t('a11y.hideInspector')}
             onPress={onCloseInspector}
-            style={[styles.backdrop, { backgroundColor: colors.backdrop }]}
+            style={[styles.backdrop, { backgroundColor: colors.backdrop }, noPointer]}
           />
           <SafeAreaView
             edges={['top', 'right', 'bottom']}

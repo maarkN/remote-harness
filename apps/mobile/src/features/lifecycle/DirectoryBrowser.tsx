@@ -1,9 +1,9 @@
 import { ChevronRight, CornerLeftUp, Folder, FolderGit2 } from 'lucide-react-native'
 import { type ReactNode, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ActivityIndicator, FlatList, Pressable, Switch, View } from 'react-native'
+import { ActivityIndicator, FlatList, Switch, View } from 'react-native'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
-import { Button, Text } from '@/ui'
+import { Button, Pressable, Text } from '@/ui'
 import { tildify } from './directory-input'
 import { useDirectories } from './use-directories'
 

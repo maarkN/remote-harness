@@ -1,7 +1,8 @@
 import * as Haptics from 'expo-haptics'
 import type { ReactNode } from 'react'
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native'
+import { ActivityIndicator, StyleSheet, View } from 'react-native'
 import { type ColorName, radius, space, type TextColorName, type ThemeColors, useTheme } from '@/core/theme'
+import { Pressable } from './Pressable'
 import { Text } from './Text'
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'success' | 'ghost'

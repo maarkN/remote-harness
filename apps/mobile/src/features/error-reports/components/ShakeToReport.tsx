@@ -4,11 +4,11 @@ import { Accelerometer } from 'expo-sensors'
 import { Bug } from 'lucide-react-native'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AppState, Pressable, TextInput } from 'react-native'
+import { AppState, TextInput } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { captureScreen } from 'react-native-view-shot'
 import { makeStyles, radius, space, useTheme } from '@/core/theme'
-import { Text } from '@/ui'
+import { Pressable, Text } from '@/ui'
 import { addAttachment } from '../draft-store'
 import { createShakeDetector } from '../shake'
 import { useShakeSettings } from '../shake-store'
@@ -93,7 +93,10 @@ function ReportButton({ onPress }: { onPress: () => void }) {
       accessibilityRole="button"
       accessibilityLabel={t('errorReports.shake.button')}
       onPress={onPress}
-      style={({ pressed }) => [styles.fab, { bottom: insets.bottom + space.lg, opacity: pressed ? 0.85 : 1 }]}
+      style={({ pressed }) => [
+        styles.fab,
+        { bottom: insets.bottom + space.lg, left: insets.left + space.lg, opacity: pressed ? 0.85 : 1 },
+      ]}
     >
       <Bug size={18} color={colors.accentInk} strokeWidth={2.25} />
       <Text size="sm" weight="bold" color="accentInk">
@@ -106,7 +109,6 @@ function ReportButton({ onPress }: { onPress: () => void }) {
 const useStyles = makeStyles((theme) => ({
   fab: {
     position: 'absolute',
-    left: space.lg,
     minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
