@@ -100,7 +100,7 @@ export const SessionRow = memo(function SessionRow({
         <Text weight="medium" numberOfLines={1} style={styles.title}>
           {session.title || t('common.session')}
         </Text>
-        <Text size="xs" color="textDim" numberOfLines={1}>
+        <Text size="xs" color="textMuted" numberOfLines={1}>
           {relativeTime(session.updatedAt, t)}
         </Text>
       </View>
@@ -179,7 +179,7 @@ function ActivityLine({ activity }: { activity: LastActivity }) {
       <Text size="xs" color="textMuted" numberOfLines={2} style={styles.activityText}>
         {activity.text}
       </Text>
-      <Text size="xs" color="textDim" numberOfLines={1}>
+      <Text size="xs" color="textMuted" numberOfLines={1}>
         {relativeTime(activity.at, t)}
       </Text>
     </View>

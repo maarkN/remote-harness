@@ -127,7 +127,7 @@ function RenameSheet(props: {
           autoFocus
           autoCorrect={false}
           placeholder={props.value?.placeholder ?? ''}
-          placeholderTextColor={colors.textDim}
+          placeholderTextColor={colors.textMuted}
           style={styles.input}
         />
         <View style={layout.actions}>

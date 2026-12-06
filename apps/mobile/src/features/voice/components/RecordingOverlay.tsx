@@ -72,7 +72,7 @@ export function RecordingOverlay({
         <Text size="sm" style={styles.messageText}>
           {review.polished}
         </Text>
-        <Text size="xs" color="textDim" style={styles.messageText}>
+        <Text size="xs" color="textMuted" style={styles.messageText}>
           {review.original}
         </Text>
         <View style={styles.row}>

@@ -10,7 +10,7 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
 } from 'react-native-reanimated'
-import { type ColorName, radius, space, useTheme } from '@/core/theme'
+import { type ColorName, radius, space, type TextColorName, useTheme } from '@/core/theme'
 import { Text } from '@/ui'
 import {
   ACTION_WIDTH,
@@ -39,7 +39,7 @@ export type SwipeAction = {
 /** The revealed panel keeps the row's outer margin, so it reads as a card behind the row. */
 const PANEL_MARGIN = space.lg
 
-const TONES: Record<SwipeTone, { bg: ColorName; fg: ColorName }> = {
+const TONES: Record<SwipeTone, { bg: ColorName; fg: TextColorName }> = {
   danger: { bg: 'dangerSoft', fg: 'danger' },
   accent: { bg: 'accentSoft', fg: 'accentText' },
   info: { bg: 'infoSoft', fg: 'info' },

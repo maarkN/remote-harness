@@ -112,7 +112,7 @@ export function SettingsScreen() {
             )
           })}
         </View>
-        <Text size="xs" color="textDim" style={styles.center}>
+        <Text size="xs" color="textMuted" style={styles.center}>
           Remote Harness {version}
         </Text>
       </ScrollView>

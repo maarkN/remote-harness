@@ -112,13 +112,13 @@ export function DirectoryPickerSheet({
               />
             )}
             ListEmptyComponent={
-              <Text size="sm" color="textDim" style={styles.centerText}>
+              <Text size="sm" color="textMuted" style={styles.centerText}>
                 {t('newSession.picker.empty')}
               </Text>
             }
             ListFooterComponent={
               data.truncated ? (
-                <Text size="xs" color="textDim" style={styles.centerText}>
+                <Text size="xs" color="textMuted" style={styles.centerText}>
                   {t('newSession.picker.truncated', { count: data.items.length })}
                 </Text>
               ) : null

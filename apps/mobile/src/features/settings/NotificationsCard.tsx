@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useShallow } from 'zustand/react/shallow'
 import { selectProfiles, useConnectionStore, useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
-import { makeStyles, radius, space, useTheme } from '@/core/theme'
+import { makeStyles, radius, readableTextColor, space, useTheme } from '@/core/theme'
 import {
   setLiveStatusEnabled,
   setLiveStatusShowTask,
@@ -220,7 +220,7 @@ function MutedSheet({ visible, onClose }: { visible: boolean; onClose: () => voi
             const muted = mutedProfiles.includes(p.id)
             return (
               <View key={p.id} style={layout.between}>
-                <Text size="sm" style={{ color: p.color || colors.text }}>
+                <Text size="sm" style={{ color: readableTextColor(p.color, colors, false) ?? colors.text }}>
                   {p.name}
                 </Text>
                 <Switch

@@ -1,9 +1,9 @@
 import { Text as RNText, type TextProps as RNTextProps, StyleSheet } from 'react-native'
-import { type ColorName, fontSize, fonts, useTheme } from '@/core/theme'
+import { fontSize, fonts, type TextColorName, useTheme } from '@/core/theme'
 
 export type TextProps = RNTextProps & {
   size?: keyof typeof fontSize
-  color?: ColorName
+  color?: TextColorName
   weight?: 'regular' | 'medium' | 'bold'
 }
 

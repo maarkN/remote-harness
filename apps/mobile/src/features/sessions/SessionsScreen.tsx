@@ -532,7 +532,7 @@ export function SessionsScreen({
                   </Text>
                 ))}
               </View>
-              <Text size="sm" color="textDim">
+              <Text size="sm" color="textMuted">
                 {t('sessions.emptyHint')}
               </Text>
             </EmptyState>

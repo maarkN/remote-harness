@@ -204,7 +204,7 @@ function RenameDeviceSheet(props: {
             returnKeyType="done"
             onSubmitEditing={save}
             selectTextOnFocus
-            placeholderTextColor={colors.textDim}
+            placeholderTextColor={colors.textMuted}
             style={styles.input}
           />
           {error ? <Text color="danger">{error}</Text> : null}

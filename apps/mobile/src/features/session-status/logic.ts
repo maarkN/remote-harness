@@ -1,5 +1,5 @@
 import type { AccountLimits, SessionStatus, UsageWindow } from '@remote-harness/protocol'
-import type { ColorName } from '@/core/theme'
+import type { TextColorName } from '@/core/theme'
 
 /** Percentages from here are shown in the warning color… */
 export const WARNING_PERCENT = 70
@@ -9,7 +9,7 @@ export const CRITICAL_PERCENT = 90
 export type StatusLevel = 'normal' | 'warning' | 'critical'
 
 /** Secondary text, warning yellow, red (the accent is the brand color, not a warning). */
-export const LEVEL_COLORS: Record<StatusLevel, ColorName> = {
+export const LEVEL_COLORS: Record<StatusLevel, TextColorName> = {
   normal: 'textMuted',
   warning: 'warning',
   critical: 'danger',

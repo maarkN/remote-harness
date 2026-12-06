@@ -6,7 +6,7 @@ import { Alert, Modal, Pressable, StyleSheet, Switch, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { selectProfiles, useConnectionStore, useDaemonClient } from '@/core/connection'
 import { errorMessage } from '@/core/connection/error-message'
-import { makeStyles, radius, space, useTheme } from '@/core/theme'
+import { makeStyles, radius, readableTextColor, space, useTheme } from '@/core/theme'
 import { AGENT_NAMES } from '@/core/theme/agents'
 import { shortPath } from '@/core/utils/time'
 import { profileAgent, profileDetail } from '@/features/lifecycle/new-session'
@@ -44,7 +44,7 @@ export function ProfilesCard() {
                 <Text
                   weight="medium"
                   numberOfLines={1}
-                  style={[layout.shrink, { color: p.color || colors.text }]}
+                  style={[layout.shrink, { color: readableTextColor(p.color, colors, false) ?? colors.text }]}
                 >
                   {p.name}
                 </Text>
@@ -95,7 +95,10 @@ function ProfileDetailsSheet({ profile, onClose }: { profile: Profile | null; on
               <Text
                 weight="bold"
                 numberOfLines={1}
-                style={[layout.flex, { color: profile.color || colors.text }]}
+                style={[
+                  layout.flex,
+                  { color: readableTextColor(profile.color, colors, true) ?? colors.text },
+                ]}
               >
                 {profile.name}
               </Text>

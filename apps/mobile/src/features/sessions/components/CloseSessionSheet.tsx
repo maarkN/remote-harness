@@ -218,7 +218,7 @@ export function CloseSessionSheet({
           )}
         </Text>
         {loading ? (
-          <Text size="xs" color="textDim">
+          <Text size="xs" color="textMuted">
             {t('closeSession.inspecting')}
           </Text>
         ) : info ? (

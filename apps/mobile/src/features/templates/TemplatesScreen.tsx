@@ -50,7 +50,7 @@ export function TemplatesScreen() {
                 {templatePreview(template.text)}
               </Text>
               {template.updatedAt > 0 ? (
-                <Text size="xs" color="textDim">
+                <Text size="xs" color="textMuted">
                   {t('templates.updated', {
                     when: relativeTime(new Date(template.updatedAt).toISOString(), t),
                   })}

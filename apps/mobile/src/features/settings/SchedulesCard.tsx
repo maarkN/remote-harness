@@ -27,7 +27,7 @@ export function SchedulesCard() {
             {t('settings.schedulesHint')}
           </Text>
           {count > 0 ? (
-            <Text size="xs" color="textDim">
+            <Text size="xs" color="textMuted">
               {t('schedules.count', { count })}
             </Text>
           ) : null}

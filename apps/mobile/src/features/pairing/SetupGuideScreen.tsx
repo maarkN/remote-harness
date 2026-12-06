@@ -106,7 +106,7 @@ export function SetupGuideScreen() {
           )
         })}
 
-        <Text size="sm" color="textDim" style={styles.footer}>
+        <Text size="sm" color="textMuted" style={styles.footer}>
           {t('setupGuide.help', { url: REPO_URL })}
         </Text>
       </ScrollView>

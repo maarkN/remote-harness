@@ -113,7 +113,7 @@ export const PromptComposer = forwardRef<TextInput, Props>(function PromptCompos
       ) : null}
       {props.attachments}
       {props.hint && hasText ? (
-        <Text size="xs" color="textDim" style={styles.hint}>
+        <Text size="xs" color="textMuted" style={styles.hint}>
           {props.hint}
         </Text>
       ) : null}
@@ -151,7 +151,7 @@ export const PromptComposer = forwardRef<TextInput, Props>(function PromptCompos
           {/* A multiline input wraps its native placeholder; this one stays on one line. */}
           {props.value ? null : (
             <Text
-              color="textDim"
+              color="textMuted"
               numberOfLines={1}
               importantForAccessibility="no"
               accessibilityElementsHidden

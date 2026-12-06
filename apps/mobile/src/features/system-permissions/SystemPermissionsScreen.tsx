@@ -181,7 +181,7 @@ function PermissionRow({
           {reason}
         </Text>
         {hint ? (
-          <Text size="xs" color="textDim">
+          <Text size="xs" color="textMuted">
             {hint}
           </Text>
         ) : null}

@@ -169,7 +169,7 @@ export function SessionSheet({
                 </View>
                 <Text
                   size="xs"
-                  color={cell.disabled ? 'textDim' : on ? 'accentText' : 'textMuted'}
+                  color={cell.disabled ? 'textMuted' : on ? 'accentText' : 'textMuted'}
                   numberOfLines={2}
                   style={styles.label}
                 >
