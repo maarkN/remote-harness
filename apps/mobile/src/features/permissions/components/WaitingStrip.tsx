@@ -36,6 +36,7 @@ import {
   stripSessionId,
   swipeDelta,
 } from '../strip'
+import { useAnswersLayout } from '../use-answers-layout'
 import { useRespond } from '../use-respond'
 import { AlwaysAllowSheet } from './AlwaysAllowSheet'
 
@@ -82,8 +83,7 @@ export function WaitingStrip() {
 function Deck({ strip }: { strip: StripModel }) {
   const { t } = useTranslation()
   const styles = useStyles()
-  // Large text (#645): the answers stack at full width so each label reads in full, and the header
-  // wraps instead of cutting its title.
+  // Large text (#645): the header wraps instead of cutting its title (the answers stack then too).
   const stacked = useLargeText()
   const profiles = useConnectionStore(selectProfiles)
   const now = useNow(1000)
@@ -152,6 +152,11 @@ function Deck({ strip }: { strip: StripModel }) {
         : t('permissions.strip.waiting')
   const detail = request ? describePermission(request, t) : null
   const title = session?.title || t('common.session')
+  // The answers stack when their labels don't fit in a row (the iPad sidebar in pt and es).
+  const answers = answerable
+    ? [t('permissions.deny'), ...(request?.rules ? [t('permissions.always')] : []), t('permissions.allow')]
+    : [t('permissions.strip.open')]
+  const { stacked: answersStacked, onLayout: onAnswersLayout } = useAnswersLayout(answers)
   // The deck counter and the time waiting; under the title in large text mode.
   const headerMeta = (
     <>
@@ -226,7 +231,7 @@ function Deck({ strip }: { strip: StripModel }) {
                 {status}
               </Text>
             )}
-            <View style={stacked ? styles.stacked : styles.actions}>
+            <View style={answersStacked ? styles.stacked : styles.actions} onLayout={onAnswersLayout}>
               {answerable ? (
                 <>
                   <Button
@@ -234,7 +239,7 @@ function Deck({ strip }: { strip: StripModel }) {
                     variant="danger"
                     compact
                     tall
-                    flex={!stacked}
+                    flex={!answersStacked}
                     disabled={busy !== null}
                     onPress={() => void respond(request.requestId, 'deny')}
                   />
@@ -243,7 +248,7 @@ function Deck({ strip }: { strip: StripModel }) {
                       label={t('permissions.always')}
                       compact
                       tall
-                      flex={!stacked}
+                      flex={!answersStacked}
                       disabled={busy !== null}
                       onPress={() => setAlways(request)}
                     />
@@ -253,7 +258,7 @@ function Deck({ strip }: { strip: StripModel }) {
                     variant="success"
                     compact
                     tall
-                    flex={!stacked}
+                    flex={!answersStacked}
                     loading={busy === request.requestId}
                     onPress={() => void respond(request.requestId, 'allow')}
                   />
@@ -263,7 +268,7 @@ function Deck({ strip }: { strip: StripModel }) {
                   label={t('permissions.strip.open')}
                   compact
                   tall
-                  flex={!stacked}
+                  flex={!answersStacked}
                   onPress={() => openSession(sessionId)}
                 />
               )}

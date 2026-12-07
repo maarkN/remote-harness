@@ -2,11 +2,12 @@ import type { PermissionRequestInfo } from '@remote-harness/protocol'
 import { ShieldAlert } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next'
 import { ScrollView, View } from 'react-native'
-import { makeStyles, radius, space, useLargeText, useTheme } from '@/core/theme'
+import { makeStyles, radius, space, useTheme } from '@/core/theme'
 import { formatElapsed } from '@/core/utils/time'
 import { useNow } from '@/core/utils/use-now'
 import { Button, Heading, Text } from '@/ui'
 import { describePermission, permissionTimer } from '../describe'
+import { useAnswersLayout } from '../use-answers-layout'
 
 type Props = {
   request: PermissionRequestInfo
@@ -18,9 +19,9 @@ type Props = {
 
 /**
  * Agent-neutral permission card: shield · `Tool(arguments)` · time waiting (red when about to
- * expire), the detail label and box, then Deny / Always / Allow (stacked in large text mode). The
- * strip, the tray and the lock screen show the same content in the same order. Agents that take no
- * rules (`rules: false`) get no Always, and a note saying so.
+ * expire), the detail label and box, then Deny / Always / Allow (stacked in large text mode or when
+ * they don't fit in a row). The strip, the tray and the lock screen show the same content in the same
+ * order. Agents that take no rules (`rules: false`) get no Always, and a note saying so.
  */
 export function PermissionCard({ request, busy, onAllow, onAlways, onDeny }: Props) {
   const { t } = useTranslation()
@@ -29,8 +30,14 @@ export function PermissionCard({ request, busy, onAllow, onAlways, onDeny }: Pro
   const d = describePermission(request, t)
   const now = useNow(1_000)
   const timer = permissionTimer(request.createdAt, request.expiresAt, now)
-  // Large text (#645): the answers stack at full width so each label reads in full.
-  const stacked = useLargeText()
+  // Large text (#645), or a row too narrow for the labels: the answers stack at full width so each
+  // label reads in full.
+  const answers = [
+    t('permissions.deny'),
+    ...(request.rules ? [t('permissions.always')] : []),
+    t('permissions.allow'),
+  ]
+  const { stacked, onLayout } = useAnswersLayout(answers)
   return (
     <View style={styles.card}>
       <View style={styles.header}>
@@ -55,7 +62,7 @@ export function PermissionCard({ request, busy, onAllow, onAlways, onDeny }: Pro
           {t('permissions.noRules')}
         </Text>
       )}
-      <View style={stacked ? styles.stacked : styles.actions}>
+      <View style={stacked ? styles.stacked : styles.actions} onLayout={onLayout}>
         <Button
           label={t('permissions.deny')}
           variant="danger"
