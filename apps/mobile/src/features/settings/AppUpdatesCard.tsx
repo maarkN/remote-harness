@@ -1,3 +1,4 @@
+import { resolveLocale } from '@remote-harness/protocol'
 import Constants from 'expo-constants'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -18,8 +19,7 @@ import {
 import { Button, Card, Heading, Pressable, Text } from '@/ui'
 import { setDeveloperMode, useDeveloperDetails, useDeveloperMode } from './developer-store'
 import { countTap, type TapCount } from './developer-unlock'
-
-const DOCS_URL = 'https://remoteharness.app/docs'
+import { DOCS_URL, privacyPolicyUrl } from './links'
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -161,6 +161,12 @@ export function AppUpdatesCard() {
             variant="ghost"
             compact
             onPress={() => void Linking.openURL(DOCS_URL)}
+          />
+          <Button
+            label={t('settings.privacyPolicy')}
+            variant="ghost"
+            compact
+            onPress={() => void Linking.openURL(privacyPolicyUrl(resolveLocale(i18n.language)))}
           />
         </View>
       </View>

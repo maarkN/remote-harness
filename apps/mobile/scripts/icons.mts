@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import opentype, { type Font } from 'opentype.js'
 import sharp from 'sharp'
-import { CLAUDE_PATH } from '../src/ui/agent-icons/paths.ts'
+import { CLAUDE_PATH, CLAUDE_STROKE_WIDTH } from '../src/ui/agent-icons/paths.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const assets = join(here, '..', 'assets')
@@ -387,11 +387,15 @@ for (const [theme, { bg, accent }] of Object.entries(ICON_THEMES)) {
 
 /**
  * Each agent's fixed color (duplicated from `src/core/theme/agents.ts`, like the colors above) and
- * the app's 24-box icon for it (`src/ui/agent-icons`; the non-Claude ones are the same neutral
- * placeholders, see its README), drawn in that color.
+ * the app's 24-box icon for it (`src/ui/agent-icons`, all neutral placeholders, never a company's
+ * mark: see its README), drawn in that color.
  */
 const AGENT_BADGES: Record<string, { color: string; icon: (fill: string) => string }> = {
-  claude: { color: '#D97757', icon: (fill) => `<path d="${CLAUDE_PATH}" fill="${fill}"/>` },
+  claude: {
+    color: '#D97757',
+    icon: (fill) =>
+      `<path d="${CLAUDE_PATH}" fill="none" stroke="${fill}" stroke-width="${CLAUDE_STROKE_WIDTH}" stroke-linecap="round"/>`,
+  },
   codex: { color: '#2FBF8F', icon: (fill) => `<path d="M12 4 L20 12 L12 20 L4 12 Z" fill="${fill}"/>` },
   gemini: {
     color: '#E3729E',

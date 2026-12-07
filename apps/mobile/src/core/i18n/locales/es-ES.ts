@@ -646,7 +646,6 @@ const esES = {
   liveStatus: {
     states: { working: 'Trabajando', waiting: 'Esperándote', done: 'Terminada', closed: 'Sesión cerrada' },
     title: 'Estado en vivo',
-    hint: 'Mientras una sesión que sigues trabaja, mírala en la pantalla de bloqueo y en la Dynamic Island (iPhone: una por ordenador, con la sesión que más te necesita) o en una notificación silenciosa (Android). Muestra el ordenador, el nombre y la carpeta de la sesión, el estado, la herramienta actual con el nombre del archivo o programa en el que está, el progreso de las tareas y el tiempo, nunca la conversación en sí.',
     ago: 'hace {time}',
     subagents_one: '{{count}} subagente',
     subagents_other: '{{count}} subagentes',
@@ -1302,7 +1301,8 @@ const esES = {
   },
   shortcuts: {
     title: 'Atajos de teclado',
-    hint: 'Con teclado físico. En Android, Ctrl hace de ⌘.',
+    hint: 'Con teclado físico.',
+    hintAndroid: 'Con teclado físico. Ctrl hace de ⌘.',
     navigation: 'Navegación',
     session: 'Sesión',
     composer: 'Mensaje',
@@ -1498,6 +1498,7 @@ const esES = {
       returnSends: 'Return envía',
     },
     documentation: 'Documentación',
+    privacyPolicy: 'Política de privacidad',
     reportProblem: 'Informar de un problema',
   },
   errorReports: {

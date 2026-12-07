@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { View } from 'react-native'
+import { Platform, View } from 'react-native'
 import { makeStyles, space } from '@/core/theme'
 import { Sheet, Text } from '@/ui'
 import { shortcutSheet } from './logic'
@@ -21,7 +21,8 @@ export function KeyboardShortcutsSheet() {
       title={t('shortcuts.title')}
       header={
         <Text size="xs" color="textMuted">
-          {t('shortcuts.hint')}
+          {/* No other platform's name on iOS (App Review 2.3.10, #724). */}
+          {t(Platform.OS === 'android' ? 'shortcuts.hintAndroid' : 'shortcuts.hint')}
         </Text>
       }
     >

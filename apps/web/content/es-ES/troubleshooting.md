@@ -89,4 +89,4 @@ Un bloqueo que termina con el sistema cerrando la app pierde su última traza `j
 
 ## Pedir ayuda
 
-Abre una issue con la salida de `remote-harness doctor`, las versiones (sistema, Node, Claude Code, app) y los registros del daemon de `~/.remote-harness/logs`, tras quitar tokens y contenido de sesiones. Los problemas de seguridad van a [Seguridad y privacidad](/es/docs/security/#informar-de-una-vulnerabilidad), nunca a issues públicas.
+[Abre una issue](https://github.com/maarkN/remote-harness/issues) con la salida de `remote-harness doctor`, las versiones (sistema, Node, Claude Code, app) y los registros del daemon de `~/.remote-harness/logs`, tras quitar tokens y contenido de sesiones. Los problemas de seguridad van a [Seguridad y privacidad](/es/docs/security/#informar-de-una-vulnerabilidad), nunca a issues públicas.

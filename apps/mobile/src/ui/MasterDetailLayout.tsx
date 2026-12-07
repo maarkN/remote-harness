@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { createContext, type ReactNode, useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -8,6 +8,17 @@ import { OverlaySidebar, SIDEBAR_WIDTH } from './OverlaySidebar'
 import { noPointer, Pressable } from './Pressable'
 
 export { SIDEBAR_WIDTH }
+
+const DetailCoveredContext = createContext(0)
+
+/**
+ * How much of the detail pane's leading edge the session list covers: its width while it slides over
+ * the conversation (tablet portrait), else 0. Content that stays put under it, such as the empty
+ * pane's hint, starts after it instead of behind it.
+ */
+export function useDetailCoveredWidth(): number {
+  return useContext(DetailCoveredContext)
+}
 
 /**
  * Columns of the shell: the session list (inline beside the detail, or sliding over it in tablet
@@ -69,7 +80,11 @@ export function MasterDetailLayout({
           {sidebar}
         </SafeAreaView>
       ) : null}
-      <View style={styles.detail}>{children}</View>
+      <View style={styles.detail}>
+        <DetailCoveredContext.Provider value={showOverlaySidebar && sidebarOpen ? SIDEBAR_WIDTH : 0}>
+          {children}
+        </DetailCoveredContext.Provider>
+      </View>
       {showInlineInspector ? (
         <SafeAreaView
           edges={['top', 'right']}

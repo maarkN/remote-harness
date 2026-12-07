@@ -36,6 +36,24 @@ describe('catalogs', () => {
     const t = createI18n(locale).t
     for (const key of reference) expect(t(key as 'common.cancel').trim(), key).not.toBe('')
   })
+
+  // App Review 2.3.10 (#724): no other mobile platform or store in a text iOS can show. A key that
+  // only Android shows goes in this list, and its caller must pick it on Android only.
+  const ANDROID_ONLY = new Set(['shortcuts.hintAndroid'])
+  const OTHER_PLATFORM =
+    /\bandroid\b|google play|play store|google assist|assistente do google|asistente de google/i
+
+  test.each(LOCALES)('%s names Android or Google Play only in Android-only texts', (locale) => {
+    const t = createI18n(locale).t
+    const offending = reference.filter(
+      (key) => !ANDROID_ONLY.has(key) && OTHER_PLATFORM.test(t(key as 'common.cancel')),
+    )
+    expect(offending).toEqual([])
+  })
+
+  test('every Android-only key exists', () => {
+    for (const key of ANDROID_ONLY) expect(reference).toContain(key)
+  })
 })
 
 describe('createI18n', () => {

@@ -89,4 +89,4 @@ A freeze that ends with the system closing the app loses its last `js_responsive
 
 ## Getting help
 
-Open an issue with the output of `remote-harness doctor`, the versions (OS, Node, Claude Code, the app) and the daemon logs from `~/.remote-harness/logs`, after removing tokens and session content. Security problems go to [Security & privacy](/en/docs/security/#reporting-a-vulnerability), never to public issues.
+[Open an issue](https://github.com/maarkN/remote-harness/issues) with the output of `remote-harness doctor`, the versions (OS, Node, Claude Code, the app) and the daemon logs from `~/.remote-harness/logs`, after removing tokens and session content. Security problems go to [Security & privacy](/en/docs/security/#reporting-a-vulnerability), never to public issues.

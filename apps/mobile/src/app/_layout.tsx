@@ -8,16 +8,23 @@ import {
   useFonts,
 } from '@expo-google-fonts/jetbrains-mono'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { type ErrorBoundaryProps, Stack, useSegments } from 'expo-router'
+import {
+  DarkTheme,
+  DefaultTheme,
+  type ErrorBoundaryProps,
+  ThemeProvider as NavigationThemeProvider,
+  Stack,
+  useSegments,
+} from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { ConnectionProvider, useConnectionStore } from '@/core/connection'
 import { restoreLanguagePreference, useLanguageStore } from '@/core/i18n'
 import { restorePanes } from '@/core/layout/panes-store'
-import { restoreThemePreference, ThemeProvider, useTheme } from '@/core/theme'
+import { navigationTheme, restoreThemePreference, ThemeProvider, useTheme } from '@/core/theme'
 import { useBackgroundUpdates } from '@/core/updates'
 import { restoreCommandRecents } from '@/features/autocomplete/recents-store'
 import { restoreAutocorrectSetting } from '@/features/conversation/autocorrect-store'
@@ -132,6 +139,8 @@ export default function RootLayout() {
 function Shell({ ready }: { ready: boolean }) {
   const { t } = useTranslation()
   const theme = useTheme()
+  // The navigators' own background (behind the transparent iOS 26 header) follows the app theme.
+  const navTheme = useMemo(() => navigationTheme(theme, { dark: DarkTheme, light: DefaultTheme }), [theme])
   const segments = useSegments()
   useMachineNameSync()
   useApplyAppIcon()
@@ -142,24 +151,26 @@ function Shell({ ready }: { ready: boolean }) {
         <QueryClientProvider client={queryClient}>
           <ConnectionProvider>
             {ready ? (
-              <Stack screenOptions={stackScreenOptions(theme)}>
-                <Stack.Screen name="(main)" options={{ headerShown: false }} />
-                <Stack.Screen name="pair" options={{ title: t('nav.pair'), presentation: 'modal' }} />
-                {/* Right after pairing: the name the computer lists this device by (#592). */}
-                <Stack.Screen
-                  name="name-device"
-                  options={{ title: t('nav.nameDevice'), presentation: 'modal' }}
-                />
-                {/* After the name, when this phone was never asked for notifications (#656). */}
-                <Stack.Screen
-                  name="notifications-intro"
-                  options={{ title: t('nav.notifications'), presentation: 'modal' }}
-                />
-                <Stack.Screen
-                  name="setup-guide"
-                  options={{ title: t('nav.setupGuide'), presentation: 'modal' }}
-                />
-              </Stack>
+              <NavigationThemeProvider value={navTheme}>
+                <Stack screenOptions={stackScreenOptions(theme)}>
+                  <Stack.Screen name="(main)" options={{ headerShown: false }} />
+                  <Stack.Screen name="pair" options={{ title: t('nav.pair'), presentation: 'modal' }} />
+                  {/* Right after pairing: the name the computer lists this device by (#592). */}
+                  <Stack.Screen
+                    name="name-device"
+                    options={{ title: t('nav.nameDevice'), presentation: 'modal' }}
+                  />
+                  {/* After the name, when this phone was never asked for notifications (#656). */}
+                  <Stack.Screen
+                    name="notifications-intro"
+                    options={{ title: t('nav.notifications'), presentation: 'modal' }}
+                  />
+                  <Stack.Screen
+                    name="setup-guide"
+                    options={{ title: t('nav.setupGuide'), presentation: 'modal' }}
+                  />
+                </Stack>
+              </NavigationThemeProvider>
             ) : null}
             <CrashPromptSheet />
             {/* How a quick action went (#655), over every screen. */}
