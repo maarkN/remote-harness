@@ -1,13 +1,13 @@
 import { Stack, usePathname } from 'expo-router'
 import { useTranslation } from 'react-i18next'
-import { Platform } from 'react-native'
+import { Platform, StyleSheet, View } from 'react-native'
 import { useShallow } from 'zustand/react/shallow'
 import { useConnectionStore } from '@/core/connection'
 import { useWidthClass } from '@/core/layout'
 import { selectPendingCounts, usePermissionsStore } from '@/features/permissions/store'
 import { UnreachableEmptyState } from '@/features/sessions/components/UnreachableEmptyState'
 import { SessionsScreen } from '@/features/sessions/SessionsScreen'
-import { EmptyState, Text } from '@/ui'
+import { EmptyState, Text, useDetailCoveredWidth } from '@/ui'
 
 export default function SessionsRoute() {
   const { t } = useTranslation()
@@ -17,18 +17,22 @@ export default function SessionsRoute() {
   const unreachable = useConnectionStore((s) => s.unreachable)
   // The stack keeps the list mounted under a session: the arrows only move it while it is shown.
   const visible = usePathname() === '/'
+  // Tablet portrait: the list slides over this pane while no session is open; the hint starts after it.
+  const covered = useDetailCoveredWidth()
   // In regular width the list is already visible in the master pane; this route is the detail pane.
   if (widthClass === 'regular') {
     return (
       <>
         <Stack.Screen options={{ title: '' }} />
-        {connectionStatus === 'reconnecting' && unreachable ? (
-          <UnreachableEmptyState />
-        ) : (
-          <EmptyState title={t('sessions.detailEmptyTitle')}>
-            <Text color="textMuted">{t('sessions.detailEmptyBody')}</Text>
-          </EmptyState>
-        )}
+        <View style={[styles.pane, { paddingLeft: covered }]}>
+          {connectionStatus === 'reconnecting' && unreachable ? (
+            <UnreachableEmptyState />
+          ) : (
+            <EmptyState title={t('sessions.detailEmptyTitle')}>
+              <Text color="textMuted">{t('sessions.detailEmptyBody')}</Text>
+            </EmptyState>
+          )}
+        </View>
       </>
     )
   }
@@ -44,3 +48,5 @@ export default function SessionsRoute() {
     </>
   )
 }
+
+const styles = StyleSheet.create({ pane: { flex: 1 } })
