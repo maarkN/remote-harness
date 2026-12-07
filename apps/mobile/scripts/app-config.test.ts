@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
   ANDROID_BLOCKED_PERMISSIONS,
+  ANDROID_NDK_VERSION,
   ANDROID_PROGUARD_RULES,
   APP_LOCALES,
   addShortcutsMetaData,
@@ -19,6 +20,7 @@ import {
   NOTIFICATION_SERVICE_TARGET,
   notificationServiceEntitlements,
   notificationServiceInfoPlist,
+  pinNdkVersion,
   quickActionItems,
   resourceKeepXml,
   SPLASH,
@@ -346,5 +348,36 @@ describe('orientations (#668)', () => {
       'UIInterfaceOrientationPortrait',
       'UIInterfaceOrientationPortraitUpsideDown',
     ])
+  })
+})
+
+describe('pinNdkVersion', () => {
+  const ROOT_GRADLE = [
+    'allprojects {',
+    '  repositories { google() }',
+    '}',
+    '',
+    'apply plugin: "expo-root-project"',
+    'apply plugin: "com.facebook.react.rootproject"',
+    '',
+  ].join('\n')
+
+  it("sets ext.ndkVersion before Expo's root project plugin reads it", () => {
+    const out = pinNdkVersion(ROOT_GRADLE, ANDROID_NDK_VERSION)
+    const pin = out.indexOf(`ext.ndkVersion = '${ANDROID_NDK_VERSION}'`)
+    expect(pin).toBeGreaterThan(-1)
+    expect(pin).toBeLessThan(out.indexOf('apply plugin: "expo-root-project"'))
+  })
+
+  it('is idempotent and moves an earlier pin to the new version', () => {
+    const once = pinNdkVersion(ROOT_GRADLE, '29.0.14206865')
+    expect(pinNdkVersion(once, '29.0.14206865')).toBe(once)
+    const moved = pinNdkVersion(once, '30.0.1')
+    expect(moved.match(/ext\.ndkVersion/g)).toHaveLength(1)
+    expect(moved).toContain("ext.ndkVersion = '30.0.1'")
+  })
+
+  it('fails the prebuild when the template no longer applies the plugin', () => {
+    expect(() => pinNdkVersion('allprojects {}\n', ANDROID_NDK_VERSION)).toThrow(/expo-root-project/)
   })
 })
