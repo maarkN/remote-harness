@@ -308,7 +308,9 @@ function android(wait: number): Driver {
 
 // --------------------------------------------------------------------------------------------- Main
 
-const wait = Number(arg('wait') ?? (flag('android') ? 6000 : 2500))
+// iOS: on a headless iOS 26 simulator the demo takes several seconds to connect after launch, and
+// links opened before that land inside the pairing sheet; 8 s per step was measured to be enough.
+const wait = Number(arg('wait') ?? (flag('android') ? 6000 : 8000))
 const driver = flag('android') ? android(wait) : ios(wait)
 const name = arg('name') ?? driver.name
 const out = resolve(arg('out') ?? join(here, '..', 'store', 'screenshots', driver.platform))
