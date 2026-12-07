@@ -1,6 +1,7 @@
 export * from './agents'
 export * from './contrast'
 export * from './high-contrast'
+export * from './navigation'
 export * from './palettes'
 export * from './resolve'
 export * from './store'
