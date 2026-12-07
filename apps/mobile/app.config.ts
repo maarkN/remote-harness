@@ -14,6 +14,7 @@ import {
   withMainActivity,
   withPlugins,
   withPodfile,
+  withProjectBuildGradle,
   withXcodeProject,
 } from 'expo/config-plugins'
 // The helper `expo-widgets` builds its own extension target with (same Embed Foundation Extensions phase).
@@ -974,6 +975,37 @@ const withIosOnlyLocaleStrings: ConfigPlugin = (config) =>
     return mod
   })
 
+/**
+ * The Android NDK, the same baseline as every app on the machine (maarkn:setup-android-versions).
+ * React Native 0.86.3 defaults to 27.1.12297006 (its `libs.versions.toml`).
+ */
+export const ANDROID_NDK_VERSION = '29.0.14206865'
+
+const NDK_MARKER = '// remote-harness: NDK version'
+
+/**
+ * Sets `ext.ndkVersion` in the root `build.gradle`, before Expo's root project plugin is applied: the
+ * plugin keeps an `ndkVersion` already set and otherwise takes React Native's. `expo-build-properties`
+ * has no NDK option (it ignored the `ndkVersion` #726 gave it, so 1.5.1 still built with 27.1).
+ * Throws when the apply line is missing, so a template change fails the prebuild instead of silently
+ * dropping the pin.
+ */
+export function pinNdkVersion(contents: string, version: string): string {
+  const line = `ext.ndkVersion = '${version}'`
+  if (contents.includes(NDK_MARKER)) {
+    return contents.replace(/(\/\/ remote-harness: NDK version\n)ext\.ndkVersion = '[^']*'/, `$1${line}`)
+  }
+  const apply = 'apply plugin: "expo-root-project"'
+  if (!contents.includes(apply)) throw new Error(`root build.gradle has no ${apply}: cannot pin the NDK`)
+  return contents.replace(apply, `${NDK_MARKER}\n${line}\n\n${apply}`)
+}
+
+const withNdkVersion: ConfigPlugin = (config) =>
+  withProjectBuildGradle(config, (mod) => {
+    mod.modResults.contents = pinNdkVersion(mod.modResults.contents, ANDROID_NDK_VERSION)
+    return mod
+  })
+
 /** WorkManager of `react-native-android-widget`, which runs the widgets' headless task. */
 const WORK_MANAGER_VERSION = '2.8.1'
 
@@ -1081,7 +1113,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ),
     ),
   )
-  return firebase.ios || firebase.android ? withFirebase(expo) : expo
+  const pinned = withNdkVersion(expo)
+  return firebase.ios || firebase.android ? withFirebase(pinned) : pinned
 }
 
 const APP_VERSION = '1.5.1'
@@ -1298,11 +1331,11 @@ const appConfig = (config: ConfigContext['config']): ExpoConfig => ({
           enableMinifyInReleaseBuilds: true,
           enableShrinkResourcesInReleaseBuilds: true,
           extraProguardRules: ANDROID_PROGUARD_RULES,
-          // Same Android SDK/NDK baseline across every app on the machine (maarkn:setup-android-versions).
+          // Same Android SDK baseline across every app on the machine (maarkn:setup-android-versions);
+          // the NDK has no option here and is pinned by `withNdkVersion`.
           compileSdkVersion: 36,
           targetSdkVersion: 36,
           buildToolsVersion: '36.0.0',
-          ndkVersion: '29.0.14206865',
         },
         ios: {
           // The precompiled Expo modules are built with one Swift version and fail to import with a
