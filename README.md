@@ -4,9 +4,9 @@
 
 # Remote Harness
 
-**Follow and drive your coding agents — Claude Code, Codex CLI, Gemini CLI, Kimi CLI and Qwen Code — running on your Mac, Linux or Windows (WSL) machine, from your iPhone or Android phone.**
+**Follow and drive your coding agents — Claude Code, Codex CLI, Gemini CLI, Kimi CLI and Qwen Code — running on your Mac, Linux or Windows (WSL) computer, from your iPhone or Android phone.**
 
-A small daemon on your computer, a native app on your phone, an end-to-end encrypted link in between.<br/>A relay that can't read your sessions, no account-wide notifications, every profile in one list.
+Read the conversation as it happens, approve permission requests, send the next prompt and start new sessions, with a push notification when an agent needs you.<br/>Open source and self-hosted: a small daemon on your computer, a native app on your phone, an end-to-end encrypted link in between. No account, no VPN, no port to open.
 
 [![Release](https://img.shields.io/github/v/release/maarkN/remote-harness?include_prereleases&label=release&color=E8A33D)](https://github.com/maarkN/remote-harness/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-D97757.svg)](LICENSE)
@@ -33,6 +33,21 @@ A small daemon on your computer, a native app on your phone, an end-to-end encry
 
 ---
 
+## Quick start
+
+**1. On the computer** (macOS, Linux or WSL2), one line installs the daemon and opens a guided setup that finds your Claude Code accounts, asks the alias of each one, installs the hooks and the background service, and shows the pairing QR code:
+
+```bash
+curl -fsSL https://remoteharness.app/install | bash     # macOS and Linux
+irm https://remoteharness.app/install | iex             # Windows PowerShell (installs WSL2 if needed)
+```
+
+**2. On the phone**, install the app from [TestFlight](https://testflight.apple.com/join/Vkh3K19G) (iOS and iPadOS) or [Google Play testing](https://play.google.com/apps/test/com.alvyntech.remoteharness/10) (Android), and scan the code.
+
+**3. Run your alias** (for example `work`) instead of `claude`. The session shows up on the phone, fully controllable.
+
+Everything else is in the [documentation](#documentation).
+
 ## Why
 
 Coding agents are at their best on long, autonomous tasks — which is exactly when you walk away from the desk. Then the agent stops to ask for permission to run `pnpm test`, or finishes and waits for the next prompt, and the whole task sits there until you are back.
@@ -52,7 +67,7 @@ Remote Harness solves this with tools you already trust: sessions run inside **t
 
 - **Computer:** macOS, Linux and Windows (WSL2), installed with one command and updated with `remote-harness update` (or automatically, from the menu bar).
 - **Phone:** iOS/iPadOS and Android 10+. Install it from [TestFlight](https://testflight.apple.com/join/Vkh3K19G) or [Google Play (testing)](https://play.google.com/apps/test/com.alvyntech.remoteharness/10), take the Android APK from the releases, or build the app yourself ([getting started](https://remoteharness.app/docs/getting-started/#install-the-app)). Installed builds get JavaScript updates over the air.
-- **Agents:** Claude Code (any number of accounts, also through OpenRouter) Codex CLI, Gemini CLI, Kimi CLI and Qwen Code.
+- **Agents:** Claude Code (any number of accounts, also through OpenRouter), Codex CLI, Gemini CLI, Kimi CLI and Qwen Code.
 - **Languages:** the app, the CLI, notifications and the [site](https://remoteharness.app) in English, Brazilian Portuguese and Spanish.
 
 ## What it does
@@ -68,11 +83,17 @@ Remote Harness solves this with tools you already trust: sessions run inside **t
 | 🔎 **Autocomplete** | `@files` (git/ripgrep + fuzzy search) and every `/command` (built-ins, project, profile and plugins), with your recent ones first. |
 | 🖥️ **Raw terminal** | An xterm.js view of the tmux pane for TUI menus and anything the structured view does not cover. |
 | 🧩 **Subagents** | Follow subagents and background tasks of a session. |
+| 🔍 **Search** | Filter sessions by title and folder, and search inside the conversations themselves; results saved on the phone show at once, even offline. |
 | 🚀 **Start, resume, close** | Start a new session in any folder (with a folder picker and recents), resume a read-only one, and close it with a worktree clean-up that never discards work silently. |
 | 🌿 **Shared checkout warning** | Each session shows its git branch; sessions working in the same checkout are flagged, and a new one can start in its own git worktree. |
+| 🧾 **Review changes and ship** | See the files of a session's checkout that differ from `HEAD`, with their diffs, then commit (the message can be generated), push and open a pull request, all from the phone. |
+| ⏰ **Scheduled prompts** | The computer sends a prompt by its own clock, once or on the weekdays you pick, to an open session or a new one, with the app closed. |
+| ▶️ **Run a command** | Run a shell command in the session's folder and watch its output, like Claude Code's `!`. Off until you run `remote-harness commands on`, and confirmed every time. |
 | 🔔 **Private push** | Notifications only to *your* registered phone, carrying no session content. Mute globally, per profile or per session. |
 | ⏱️ **Live status** | While a session works, its state, step type, running tasks and elapsed time show on the lock screen and in the Dynamic Island (iOS Live Activity) or in a silent notification (Android). |
 | 🧩 **Widgets** | Home Screen and Lock Screen widgets (iOS) and home screen widgets (Android): sessions waiting for you, sessions working, usage limits, and Allow / Deny for the oldest pending permission with the app closed. |
+| 🎙️ **Hands-free and voice assistants** | Hands-free mode reads answers and permission requests aloud and takes "allow", "deny" or a dictated reply. Siri, Shortcuts and Google Assistant can reply to a session, answer the pending permission and tell you what is waiting. |
+| 💻 **Several computers** | Pair one phone with more than one computer and switch between them; notifications keep arriving from all of them. |
 | 📱 **Phone and iPad** | Five themes (dark, light, Dracula, Mocha, Latte), an iPad layout with a session sidebar and inspector, and hardware keyboard shortcuts. |
 | 🔄 **Menu bar and updates** | A menu bar / tray icon on the computer with the daemon's status and updates; the phone can update the computer too. |
 | 🧯 **Error reports** | Opt-in crash and error reports, scrubbed of anything from your sessions, and a "Report a problem" screen. |
@@ -114,16 +135,9 @@ Sessions started with plain `claude` (outside tmux) still show up — read-only 
 
 The daemon is effectively a remote shell, so it is locked down by default: only paired devices get anything from the WebSocket (or `127.0.0.1` alone with an explicit `--dev`): every connection is encrypted end to end with the Noise protocol, with keys of each paired phone (single-use pairing codes) and of the daemon (in the OS secret store); the hooks endpoint listens only on `127.0.0.1` with a local secret; push carries no session content; `bypassPermissions` is never offered; and every edit to your files is merged, backed up, written atomically and reverted by `remote-harness uninstall`. The details are in [Security & privacy](https://remoteharness.app/docs/security/); report a vulnerability through [SECURITY.md](SECURITY.md).
 
-## Getting started
+## Documentation
 
-On the computer (macOS, Linux or WSL2), one line installs the daemon and opens a guided setup that finds your Claude Code accounts, asks the alias of each one, installs the hooks and the background service, and shows the pairing QR code:
-
-```bash
-curl -fsSL https://remoteharness.app/install | bash     # macOS and Linux
-irm https://remoteharness.app/install | iex             # Windows PowerShell (installs WSL2 if needed)
-```
-
-Then install the app on the phone, scan the code, and run your alias instead of `claude`. Everything else is in the [documentation](https://remoteharness.app/docs/), in English, Portuguese and Spanish:
+The [quick start](#quick-start) above gets one computer and one phone talking. Everything else is in the [documentation](https://remoteharness.app/docs/), in English, Portuguese and Spanish:
 
 | Topic | Where |
 |---|---|
@@ -178,7 +192,7 @@ pnpm --filter @remote-harness/mobile ios               # app on the iOS simulato
 
 ## Limitations
 
-- The daemon runs on macOS, Linux and Windows through WSL2; the app runs on iOS and Android 10+ (built locally or with EAS, not published to the stores yet). On Android the Allow/Deny buttons are not shown on the notification: tap it to answer in the app.
+- The daemon runs on macOS, Linux and Windows through WSL2; the app runs on iOS and Android 10+, for now through TestFlight and Google Play testing (or your own build) until the public store listings are out. On Android the Allow/Deny buttons are not shown on the notification: tap it to answer in the app.
 - Sessions must run inside tmux to be controllable; others are read-only until resumed.
 - The computer must be awake. The service keeps it from idle-sleeping while sessions run (`remote-harness keep-awake`), but the app cannot wake a computer that already sleeps: Wake-on-LAN only works on the computer's own network, so it needs another always-on device there ([design notes](docs/design/remote-wake.md)).
 - Permission-mode switching reads the Claude Code status line, so a TUI change may need a label update (they live in one tested table).
