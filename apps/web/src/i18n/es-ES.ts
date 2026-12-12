@@ -311,7 +311,7 @@ export const esES: WebMessages = {
   faq: {
     eyebrow: 'Docs y FAQ',
     title: 'Las primeras preguntas',
-    lead: 'La guía completa está en [la documentación](/es/docs/): primeros pasos, uso de la app, la CLI del daemon, seguridad, resolución de problemas.',
+    lead: 'La guía completa está en [la documentación](/es/docs/): primeros pasos, uso de la app, la CLI del daemon, seguridad, resolución de problemas. Dos guías para empezar: [usar Claude Code desde el móvil](/es/docs/claude-code-on-your-phone/) y [aprobar sus peticiones de permiso](/es/docs/claude-code-permissions-on-your-phone/).',
     items: [
       {
         q: '¿Funciona fuera de casa?',
@@ -366,6 +366,7 @@ export const esES: WebMessages = {
     next: 'Siguiente',
     applies: 'Válido para {{version}}',
     fallback: 'Esta página aún no está traducida; aquí tienes la versión en inglés.',
+    groups: { start: 'Comienzo', guides: 'Guías', reference: 'Referencia' },
   },
   installPage: {
     title: 'Instalar Remote Harness',

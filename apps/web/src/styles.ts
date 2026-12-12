@@ -285,6 +285,11 @@ footer a:hover { color: var(--fg); }
 /* docs */
 .docs { display: grid; grid-template-columns: 220px minmax(0, 1fr) 200px; gap: 40px; padding-block: 36px 64px; align-items: start; }
 .docs .side { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 16px; }
+/* The list of pages: always open above 760 px, where its summary is hidden (see the media rule below). */
+.pages { border-top: 0; padding: 0; }
+.pages > summary { display: none; }
+.docgroups { display: flex; flex-direction: column; gap: 18px; }
+.navlabel { margin: 0 0 6px; padding: 0 10px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .docnav { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-family: var(--mono); font-size: 13px; }
 .docnav a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--muted); }
 .docnav a:hover { color: var(--fg); background: var(--surface); text-decoration: none; }
@@ -327,5 +332,9 @@ footer a:hover { color: var(--fg); }
 .pn .next { text-align: right; margin-left: auto; }
 .docs-foot { border-top: 1px solid var(--border); }
 @media (max-width: 1000px) { .docs { grid-template-columns: 220px minmax(0, 1fr); } .toc { display: none; } }
-@media (max-width: 760px) { .docs { grid-template-columns: 1fr; gap: 24px; } .docs .side { position: static; } }
+@media (max-width: 760px) {
+  .docs { grid-template-columns: 1fr; gap: 24px; } .docs .side { position: static; }
+  .pages > summary { display: flex; padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); font-size: 13px; font-weight: 400; }
+  .pages[open] > summary { margin-bottom: 14px; }
+}
 `

@@ -2,7 +2,15 @@ import { esc, jsonLd, scriptJson } from '../html.ts'
 import { LOCALE_PATHS, type Locale, messagesFor } from '../i18n/index.ts'
 import { docsPath, pageHead, siteFooter, siteHeader } from '../landing.ts'
 import { SITE_NAME, SITE_URL } from '../site.ts'
-import { DOC_SLUGS, DOCS, type DocRegistry, type DocSlug, docPath, negotiatedDocPath } from './content.ts'
+import {
+  DOC_GROUPS,
+  DOC_SLUGS,
+  DOCS,
+  type DocRegistry,
+  type DocSlug,
+  docPath,
+  negotiatedDocPath,
+} from './content.ts'
 import { parseFrontMatter, renderDocument } from './markdown.ts'
 
 export type SearchEntry = { page: string; url: string; heading: string; text: string }
@@ -66,6 +74,16 @@ function breadcrumb(registry: DocRegistry, locale: Locale, slug: DocSlug, title:
   })
 }
 
+/**
+ * Closes the list of pages where the sidebar is stacked above the text (the stylesheet's 760 px
+ * breakpoint), so the page's own title is on the first screen, and opens it again above that width,
+ * where its summary is hidden. Without the script the list is open everywhere, as the markup has it.
+ */
+const PAGES_SCRIPT = `(function(){
+var pages=document.getElementById('docpages'),narrow=matchMedia('(max-width: 760px)');if(!pages)return;
+function sync(){pages.open=!narrow.matches}
+sync();narrow.addEventListener('change',sync)})();`
+
 /** Filters the embedded index as the visitor types; two characters at least, twelve hits at most. */
 const SEARCH_SCRIPT = `(function(){
 var el=document.getElementById('docindex'),input=document.getElementById('docsearch'),list=document.getElementById('docresults');if(!el||!input||!list)return;
@@ -90,10 +108,17 @@ export function renderDoc(locale: Locale, slug: DocSlug, options: DocRenderOptio
   const position = DOC_SLUGS.indexOf(slug)
   const previous = DOC_SLUGS[position - 1]
   const next = DOC_SLUGS[position + 1]
-  const nav = DOC_SLUGS.map(
-    (s) =>
-      `<li><a href="${docPath(locale, s)}"${s === slug ? ' aria-current="page"' : ''}>${esc(titleOf(registry, locale, s))}</a></li>`,
-  ).join('')
+  // One labelled list per group; previous / next below keep walking the page order across them.
+  const nav = DOC_GROUPS.map((group) => {
+    const slugs: readonly DocSlug[] = group.slugs
+    const links = slugs
+      .map(
+        (s) =>
+          `<li><a href="${docPath(locale, s)}"${s === slug ? ' aria-current="page"' : ''}>${esc(titleOf(registry, locale, s))}</a></li>`,
+      )
+      .join('')
+    return `<div class="docgroup"><p class="navlabel" id="docgroup-${group.id}">${esc(d.groups[group.id])}</p><ul class="docnav" aria-labelledby="docgroup-${group.id}">${links}</ul></div>`
+  }).join('')
   const toc = doc.headings
     .filter((h) => h.level === 2)
     .map((h) => `<li><a href="#${h.id}">${esc(h.text)}</a></li>`)
@@ -134,7 +159,8 @@ ${siteHeader(locale, m, {
 <main class="gutter" id="main"><div class="in docs">
   <aside class="side">
     <form class="search" role="search" onsubmit="return false"><input type="search" id="docsearch" placeholder="${esc(d.search)}" aria-label="${esc(d.search)}" autocomplete="off"><ul class="results" id="docresults" data-empty="${esc(d.noResults)}" hidden></ul></form>
-    <nav aria-label="${esc(d.pages)}"><ul class="docnav">${nav}</ul></nav>
+    <details class="pages" id="docpages" open><summary>${esc(d.pages)}</summary><nav class="docgroups" aria-label="${esc(d.pages)}">${nav}</nav></details>
+    <script>${PAGES_SCRIPT}</script>
   </aside>
   <article>
     ${notice}

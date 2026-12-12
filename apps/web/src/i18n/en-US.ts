@@ -314,7 +314,7 @@ export const enUS = {
   faq: {
     eyebrow: 'Docs & FAQ',
     title: 'Questions people ask first',
-    lead: 'The full guide is in [the documentation](/en/docs/): getting started, using the app, the daemon CLI, security, troubleshooting.',
+    lead: 'The full guide is in [the documentation](/en/docs/): getting started, using the app, the daemon CLI, security, troubleshooting. Two guides to start with: [use Claude Code from your phone](/en/docs/claude-code-on-your-phone/) and [approve its permission requests](/en/docs/claude-code-permissions-on-your-phone/).',
     items: [
       {
         q: 'Does it work away from home?',
@@ -369,6 +369,7 @@ export const enUS = {
     next: 'Next',
     applies: 'Applies to {{version}}',
     fallback: 'This page is not translated yet; here is the English version.',
+    groups: { start: 'Start', guides: 'Guides', reference: 'Reference' },
   },
   installPage: {
     title: 'Install Remote Harness',
