@@ -6,6 +6,7 @@ import { ptBR } from './pt-BR.ts'
 export type { WebMessages } from './en-US.ts'
 export {
   DEFAULT_LOCALE,
+  LOCALE_LANGUAGES,
   LOCALE_PATHS,
   type Locale,
   localeFromPath,

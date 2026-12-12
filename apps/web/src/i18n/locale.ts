@@ -5,6 +5,12 @@ export const DEFAULT_LOCALE: Locale = 'en-US'
 /** Fixed path of each language's page; `/` negotiates from `Accept-Language`. */
 export const LOCALE_PATHS: Record<Locale, string> = { 'en-US': '/en/', 'pt-BR': '/pt-br/', 'es-ES': '/es/' }
 
+/**
+ * The language alone, for the `hreflang` of the alternates: a page is for every speaker of its
+ * language, as the negotiation serves it, and a tag with a country would name only the visitors there.
+ */
+export const LOCALE_LANGUAGES: Record<Locale, string> = { 'en-US': 'en', 'pt-BR': 'pt', 'es-ES': 'es' }
+
 /** The locale a fixed path names (`/pt-br`, `/pt-br/`, `/pt/`, `/es/`, `/en/`…), or `null` for other paths. */
 export function localeFromPath(pathname: string): Locale | null {
   const segment = pathname.replace(/^\/+|\/+$/g, '').toLowerCase()
