@@ -7,9 +7,14 @@ import type { MarkId } from '../agent-marks.ts'
 
 export const enUS = {
   meta: {
-    title: 'Remote Harness: follow and drive your coding agents from your phone',
+    /** The landing's `<title>`: Remote Harness, Claude Code and Codex in 60 characters at most (tested). */
+    title: 'Remote Harness: Claude Code and Codex from your phone',
+    /** The landing's meta description: 160 characters at most (tested). */
     description:
-      'Self-hosted: Claude Code, Codex, Gemini CLI, Kimi CLI or Qwen Code runs in tmux on your own machine, Remote Harness streams the conversation to your phone, encrypted end to end. Permissions, prompts and new sessions from anywhere.',
+      'Claude Code, Codex, Gemini CLI, Kimi CLI and Qwen Code from your phone: approve permissions, send prompts. Self-hosted, end-to-end encrypted, open source.',
+    /** What the link preview image (`docs/brand/og.png`) shows, for those who cannot see it. */
+    imageAlt:
+      'Remote Harness: follow and drive your coding agents from your phone. Claude Code, Codex, Gemini CLI, Kimi CLI and Qwen Code.',
   },
   nav: {
     skip: 'Skip to content',

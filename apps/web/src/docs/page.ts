@@ -1,6 +1,7 @@
-import { esc } from '../html.ts'
+import { esc, jsonLd, scriptJson } from '../html.ts'
 import { LOCALE_PATHS, type Locale, messagesFor } from '../i18n/index.ts'
 import { docsPath, pageHead, siteFooter, siteHeader } from '../landing.ts'
+import { SITE_NAME, SITE_URL } from '../site.ts'
 import { DOC_SLUGS, DOCS, type DocRegistry, type DocSlug, docPath, negotiatedDocPath } from './content.ts'
 import { parseFrontMatter, renderDocument } from './markdown.ts'
 
@@ -40,6 +41,29 @@ export function searchIndex(registry: DocRegistry, locale: Locale): SearchEntry[
     }
   }
   return entries
+}
+
+/**
+ * Where the page sits, for search engines: the site, the overview and the page, under the names the
+ * page shows at any width (the brand link, the first sidebar link, the heading). The first two link
+ * the language's own addresses whatever URL is being served; the last has no URL, so the page's own
+ * address stands for it. The overview is the second and last item of its own list.
+ */
+function breadcrumb(registry: DocRegistry, locale: Locale, slug: DocSlug, title: string): string {
+  const trail: { name: string; path?: string }[] = [{ name: SITE_NAME, path: LOCALE_PATHS[locale] }]
+  if (slug !== 'index')
+    trail.push({ name: titleOf(registry, locale, 'index'), path: docPath(locale, 'index') })
+  trail.push({ name: title })
+  return jsonLd({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: trail.map(({ name, path }, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name,
+      ...(path ? { item: `${SITE_URL}${path}` } : {}),
+    })),
+  })
 }
 
 /** Filters the embedded index as the visitor types; two characters at least, twelve hits at most. */
@@ -91,11 +115,12 @@ export function renderDoc(locale: Locale, slug: DocSlug, options: DocRenderOptio
     slug === 'index'
       ? `${doc.meta.title} · Remote Harness`
       : `${doc.meta.title} · ${d.title} · Remote Harness`
-  const index = JSON.stringify(searchIndex(registry, locale)).replace(/</g, '\\u003c')
+  const index = scriptJson(searchIndex(registry, locale))
   return `<!doctype html>
 <html lang="${locale}">
 <head>
 ${pageHead(locale, path, title, doc.meta.description, { pathFor: (l) => docPath(l, slug), xDefault: negotiatedDocPath(slug) })}
+${breadcrumb(registry, locale, slug, doc.meta.title)}
 </head>
 <body>
 <a class="skip" href="#main">${esc(m.nav.skip)}</a>

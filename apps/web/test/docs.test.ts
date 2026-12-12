@@ -3,9 +3,15 @@ import { DOC_SLUGS, DOCS, type DocRegistry, type DocSlug, docPath, isDocSlug } f
 import { parseFrontMatter, renderDocument, renderMarkdown, slugify } from '../src/docs/markdown.ts'
 import { renderDoc, resolveDoc, searchIndex } from '../src/docs/page.ts'
 import { esc } from '../src/html.ts'
-import { CATALOGS, WEB_LOCALES } from '../src/i18n/index.ts'
+import { CATALOGS, LOCALE_PATHS, WEB_LOCALES } from '../src/i18n/index.ts'
 import { route } from '../src/routes.ts'
 import { sitemapXml } from '../src/site.ts'
+import { structuredData, UNSHOWN_CLAIMS } from './structured-data.ts'
+
+/** One step of a breadcrumb; the last one has no URL (the page's own address stands for it). */
+function crumb(position: number, name: string, item?: string): Record<string, unknown> {
+  return { '@type': 'ListItem', position, name, ...(item ? { item } : {}) }
+}
 
 describe('markdown', () => {
   test('front matter: title, description, optional applies; the body follows', () => {
@@ -90,7 +96,9 @@ describe('renderDoc', () => {
     expect(html).toContain(`<html lang="${locale}">`)
     expect(html).toContain(`<title>${esc(doc.meta.title)}`)
     expect(html).toContain(`<link rel="canonical" href="https://remoteharness.app${docPath(locale, slug)}">`)
-    expect(html).toContain(`hreflang="es-ES" href="https://remoteharness.app${docPath('es-ES', slug)}"`)
+    expect(html).toContain(
+      `<link rel="alternate" hreflang="es" href="https://remoteharness.app${docPath('es-ES', slug)}">`,
+    )
     expect(html).toContain(`<a href="${docPath(locale, slug)}" aria-current="page">`)
     expect(html).toContain(`<h1>${esc(doc.meta.title)}</h1>`)
     expect(html).toContain(d.onThisPage)
@@ -101,6 +109,66 @@ describe('renderDoc', () => {
       /<script type="application\/json" id="docindex">([\s\S]*?)<\/script>/.exec(html)?.[1] ?? '[]',
     )
     expect(index.length).toBeGreaterThan(DOC_SLUGS.length)
+    // The breadcrumb names what the page shows: the site, the overview (two items there) and the page.
+    const site = `https://remoteharness.app${LOCALE_PATHS[locale]}`
+    const overview = renderDocument(DOCS[locale].index ?? '').meta.title
+    const trail =
+      slug === 'index'
+        ? [crumb(1, 'Remote Harness', site), crumb(2, overview)]
+        : [crumb(1, 'Remote Harness', site), crumb(2, overview, `${site}docs/`), crumb(3, doc.meta.title)]
+    const data = structuredData(html)
+    expect(data).toEqual([
+      { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail },
+    ])
+    expect(JSON.stringify(data)).not.toMatch(UNSHOWN_CLAIMS)
+  })
+
+  test('the breadcrumb of a page is the same at its negotiated and short addresses', () => {
+    const daemon = structuredData(renderDoc('pt-BR', 'daemon') ?? '')
+    expect(daemon).toEqual([
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          crumb(1, 'Remote Harness', 'https://remoteharness.app/pt-br/'),
+          crumb(2, 'Documentação', 'https://remoteharness.app/pt-br/docs/'),
+          crumb(3, 'O daemon'),
+        ],
+      },
+    ])
+    expect(structuredData(renderDoc('pt-BR', 'daemon', { path: '/docs/daemon/' }) ?? '')).toEqual(daemon)
+    const privacy = structuredData(renderDoc('pt-BR', 'privacy') ?? '')
+    expect(JSON.stringify(privacy)).toContain('https://remoteharness.app/pt-br/docs/')
+    expect(structuredData(renderDoc('pt-BR', 'privacy', { path: '/privacy' }) ?? '')).toEqual(privacy)
+  })
+
+  test('a title that looks like markup cannot end the structured data', () => {
+    const title = 'Tags </script><script>alert(1)</script>'
+    const registry: DocRegistry = {
+      'en-US': {
+        index: '---\ntitle: Docs\ndescription: d\n---\n\n## Hello\n',
+        daemon: `---\ntitle: ${title}\ndescription: d\n---\n\n## Hello\n`,
+      },
+      'pt-BR': {},
+      'es-ES': {},
+    }
+    const html = renderDoc('en-US', 'daemon', { registry }) ?? ''
+    expect(structuredData(html)).toEqual([
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          crumb(1, 'Remote Harness', 'https://remoteharness.app/en/'),
+          crumb(2, 'Docs', 'https://remoteharness.app/en/docs/'),
+          crumb(3, title),
+        ],
+      },
+    ])
+    // The title is text everywhere, and the page has its three script elements and no other:
+    // the structured data, the search index and the search script.
+    expect(html).toContain(`<h1>${esc(title)}</h1>`)
+    expect(html.match(/<script/g)).toHaveLength(3)
+    expect(html.match(/<\/script>/g)).toHaveLength(3)
   })
 
   /** Heading ids of every page in every language (links may cross languages), built once. */
