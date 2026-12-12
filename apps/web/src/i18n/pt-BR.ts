@@ -2,9 +2,11 @@ import type { WebMessages } from './en-US.ts'
 
 export const ptBR: WebMessages = {
   meta: {
-    title: 'Remote Harness: acompanhe e comande seus agentes de código pelo celular',
+    title: 'Remote Harness: Claude Code e Codex pelo celular',
     description:
-      'Self-hosted: o Claude Code, o Codex, o Gemini CLI, o Kimi CLI ou o Qwen Code roda no tmux da sua própria máquina e o Remote Harness transmite a conversa para o seu celular, com criptografia de ponta a ponta. Permissões, prompts e novas sessões de onde você estiver.',
+      'Claude Code, Codex, Gemini CLI, Kimi CLI e Qwen Code pelo celular: aprove permissões, mande prompts. Self-hosted, criptografia de ponta a ponta, código aberto.',
+    imageAlt:
+      'Remote Harness: acompanhe e comande seus agentes de código pelo celular. Claude Code, Codex, Gemini CLI, Kimi CLI e Qwen Code.',
   },
   nav: {
     skip: 'Ir para o conteúdo',
@@ -310,6 +312,10 @@ export const ptBR: WebMessages = {
       {
         q: 'Quais agentes são suportados?',
         a: 'Claude Code, Codex CLI, Gemini CLI, Kimi CLI e Qwen Code, com todos os perfis (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `~/.gemini`, `KIMI_SHARE_DIR`, `QWEN_HOME`) numa lista só, inclusive perfis do Claude Code roteados pelo OpenRouter.',
+      },
+      {
+        q: 'Qual é a diferença para o Remote Control do Claude Code?',
+        a: 'O Remote Control faz parte do Claude Code: precisa de um plano do claude.ai e leva a sessão pela API da Anthropic. O Remote Harness também comanda o Codex CLI, o Gemini CLI, o Kimi CLI e o Qwen Code, não precisa de conta própria e criptografa a sessão de ponta a ponta entre o seu celular e o seu computador: veja [como ele se compara](/pt-br/docs/compare/).',
       },
       {
         q: 'Ele roda meu agente sem supervisão?',

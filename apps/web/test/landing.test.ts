@@ -1,11 +1,22 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import { agentMark } from '../src/agent-marks.ts'
+import { docPath } from '../src/docs/content.ts'
 import { renderDoc } from '../src/docs/page.ts'
-import { esc, inline } from '../src/html.ts'
-import { CATALOGS, WEB_LOCALES } from '../src/i18n/index.ts'
+import { esc, inline, jsonLd } from '../src/html.ts'
+import { CATALOGS, type Locale, WEB_LOCALES } from '../src/i18n/index.ts'
 import { renderInstallPage } from '../src/install-page.ts'
 import { INSTALL_COMMANDS, LINKS, renderLanding, renderNotFound } from '../src/landing.ts'
-import { AUTHOR, CONTRIBUTORS, faviconSvg, robotsTxt, sitemapXml } from '../src/site.ts'
+import {
+  AUTHOR,
+  CONTRIBUTORS,
+  faviconSvg,
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_WIDTH,
+  robotsTxt,
+  sitemapXml,
+} from '../src/site.ts'
+import { structuredData, UNSHOWN_CLAIMS } from './structured-data.ts'
 
 /** Dotted paths of every leaf, with array lengths, so the three catalogs can be compared. */
 function shape(value: unknown, prefix = ''): string[] {
@@ -27,6 +38,16 @@ function leaves(value: unknown): string[] {
   return typeof value === 'string' ? [value] : []
 }
 
+/** One page of each kind that takes its `<head>` from `pageHead`. */
+function publicPages(locale: Locale): Record<string, string> {
+  return {
+    landing: renderLanding(locale),
+    docs: renderDoc(locale, 'daemon') ?? '',
+    install: renderInstallPage(locale, 'macos'),
+    notFound: renderNotFound(locale),
+  }
+}
+
 describe('html helpers', () => {
   test('escapes and renders the inline markup', () => {
     expect(esc('<a href="x">&\'')).toBe('&lt;a href=&quot;x&quot;&gt;&amp;&#39;')
@@ -35,6 +56,16 @@ describe('html helpers', () => {
       'Read <a href="https://example.com/S.md">SECURITY.md</a> or <a href="/">home</a> or <a href="#app">app</a>',
     )
     expect(inline('[x](javascript:alert(1))')).toBe('[x](javascript:alert(1))')
+  })
+
+  test('JSON-LD is one script element, whatever text it holds', () => {
+    const data = { '@type': 'Thing', name: 'a </script><script>alert(1)</script> <!-- b', n: 1 }
+    const html = jsonLd(data)
+    expect(html.startsWith('<script type="application/ld+json">')).toBe(true)
+    expect(html.match(/<script/g)).toHaveLength(1)
+    expect(html.match(/<\/script>/g)).toHaveLength(1)
+    expect(html).not.toContain('<!--')
+    expect(structuredData(html)).toEqual([data])
   })
 })
 
@@ -56,7 +87,7 @@ describe('renderLanding', () => {
     expect(html.startsWith('<!doctype html>')).toBe(true)
     expect(html).toContain(`<html lang="${locale}">`)
     expect(html).toContain(`<title>${m.meta.title}</title>`)
-    expect(html).toContain('<link rel="alternate" hreflang="pt-BR" href="https://remoteharness.app/pt-br/">')
+    expect(html).toContain('<link rel="alternate" hreflang="pt" href="https://remoteharness.app/pt-br/">')
     expect(html).toContain('<link rel="alternate" hreflang="x-default" href="https://remoteharness.app/">')
     expect(html).toContain('og:image" content="https://remoteharness.app/og.png"')
     for (const id of ['how', 'features', 'security', 'install', 'docs', 'app'])
@@ -167,6 +198,22 @@ describe('renderLanding', () => {
     expect(html).toContain(`<span>${agentMark('kimi', 14)}km → ~/.kimi</span>`)
   })
 
+  test.each(WEB_LOCALES)(
+    '%s: the FAQ answers the Remote Control question by linking the comparison page',
+    (locale) => {
+      const html = renderLanding(locale)
+      const items = CATALOGS[locale].faq.items
+      // Third: the first item stays the one shown open, and the second the one that lists the agents.
+      const item = items[2]
+      expect(item?.q).toContain('Remote Control')
+      expect(item?.a).toContain(`](${docPath(locale, 'compare')})`)
+      // The answer's only link is the page: the sources of what it says about Remote Control are there.
+      expect(item?.a.match(/\]\(/g)).toHaveLength(1)
+      expect(html).toContain(`<a href="${docPath(locale, 'compare')}">`)
+      expect(html.indexOf(esc(items[1]?.q ?? ''))).toBeLessThan(html.indexOf(esc(item?.q ?? '')))
+    },
+  )
+
   test.each(WEB_LOCALES)('%s: the iPhone & iPad card opens TestFlight', (locale) => {
     const ios = CATALOGS[locale].install.ios
     const html = renderLanding(locale)
@@ -238,6 +285,83 @@ describe('renderLanding', () => {
   })
 })
 
+describe('search and link-preview metadata', () => {
+  test.each(WEB_LOCALES)(
+    '%s: the landing title names the product and two agents, within the limits',
+    (locale) => {
+      const { title, description } = CATALOGS[locale].meta
+      for (const name of ['Remote Harness', 'Claude Code', 'Codex']) expect(title).toContain(name)
+      expect([...title].length, title).toBeLessThanOrEqual(60)
+      expect([...description].length, description).toBeLessThanOrEqual(160)
+    },
+  )
+
+  test.each(WEB_LOCALES)(
+    '%s: every public page declares the preview image, its size and what it shows',
+    (locale) => {
+      const alt = CATALOGS[locale].meta.imageAlt
+      for (const agent of ['Claude Code', 'Codex', 'Gemini CLI', 'Kimi CLI', 'Qwen Code'])
+        expect(alt).toContain(agent)
+      for (const [name, html] of Object.entries(publicPages(locale))) {
+        expect(html, name).toContain('<meta property="og:image" content="https://remoteharness.app/og.png">')
+        expect(html, name).toContain(`<meta property="og:image:width" content="${OG_IMAGE_WIDTH}">`)
+        expect(html, name).toContain(`<meta property="og:image:height" content="${OG_IMAGE_HEIGHT}">`)
+        expect(html, name).toContain('<meta property="og:image:type" content="image/png">')
+        expect(html, name).toContain(`<meta property="og:image:alt" content="${esc(alt)}">`)
+        // `og:image:alt` is what X falls back to, so the Twitter tag is not repeated.
+        expect(html, name).not.toContain('twitter:image:alt')
+      }
+    },
+  )
+
+  test('the declared size of the preview image is the size of the file', () => {
+    const png = readFileSync(new URL('../../../docs/brand/og.png', import.meta.url))
+    // A PNG starts with its signature and the IHDR chunk: width and height are the 32-bit integers at 16 and 20.
+    expect(png.subarray(1, 4).toString('latin1')).toBe('PNG')
+    expect(
+      `${OG_IMAGE_WIDTH} × ${OG_IMAGE_HEIGHT}`,
+      'declared size, then the size of docs/brand/og.png',
+    ).toBe(`${png.readUInt32BE(16)} × ${png.readUInt32BE(20)}`)
+  })
+
+  test.each(WEB_LOCALES)('%s: the alternates are labelled by language, never by country', (locale) => {
+    for (const [name, html] of Object.entries(publicPages(locale))) {
+      const labels = [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)"/g)].map((match) => match[1])
+      expect(labels, name).toEqual(['en', 'pt', 'es', 'x-default'])
+      // The page's own language, its Open Graph locale and the switcher keep the full tag: they describe the text.
+      expect(html, name).toContain(`<html lang="${locale}">`)
+      expect(html, name).toMatch(/<meta property="og:locale" content="(en_US|pt_BR|es_ES)">/)
+      expect(html, name).toContain('hreflang="es-ES" lang="es-ES" title="Español"')
+    }
+    expect(renderLanding(locale)).toContain(
+      '<link rel="alternate" hreflang="es" href="https://remoteharness.app/es/">',
+    )
+  })
+
+  test('the landing gives the site name as structured data, the same at every address', () => {
+    const site = {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'Remote Harness',
+      url: 'https://remoteharness.app/',
+    }
+    // `/` is the same page as a language path for a crawler, so all four carry the one item.
+    for (const locale of WEB_LOCALES) {
+      expect(structuredData(renderLanding(locale)), locale).toEqual([site])
+      expect(structuredData(renderLanding(locale, '/')), `${locale} at /`).toEqual([site])
+    }
+  })
+
+  test.each(WEB_LOCALES)('%s: no page declares a rating, a review or an offer', (locale) => {
+    const pages = publicPages(locale)
+    for (const [name, html] of Object.entries(pages))
+      expect(JSON.stringify(structuredData(html)), name).not.toMatch(UNSHOWN_CLAIMS)
+    // The install page and the 404 have nothing to say to a search engine beyond their head.
+    expect(structuredData(pages.install ?? '')).toEqual([])
+    expect(structuredData(pages.notFound ?? '')).toEqual([])
+  })
+})
+
 describe('site files', () => {
   test('sitemap, robots and favicon', () => {
     const sitemap = sitemapXml()
@@ -253,6 +377,26 @@ describe('site files', () => {
     )
     expect(faviconSvg()).toContain('A116 116 0 0 1 190.9 202.6')
     expect(faviconSvg()).not.toContain('<circle')
+  })
+
+  test('the sitemap dates the addresses it has a date for, and only those', () => {
+    const sitemap = sitemapXml({
+      '/en/': '2026-12-01T15:30:00-03:00',
+      '/pt-br/docs/daemon/': '2026-11-20T08:05:00+00:00',
+      '/not-a-page/': '2026-12-01T15:30:00-03:00',
+    })
+    expect(sitemap).toContain(
+      '<url><loc>https://remoteharness.app/en/</loc><lastmod>2026-12-01T15:30:00-03:00</lastmod></url>',
+    )
+    expect(sitemap).toContain(
+      '<url><loc>https://remoteharness.app/pt-br/docs/daemon/</loc><lastmod>2026-11-20T08:05:00+00:00</lastmod></url>',
+    )
+    expect(sitemap).toContain('<url><loc>https://remoteharness.app/es/</loc></url>')
+    expect(sitemap.match(/<lastmod>/g)).toHaveLength(2)
+    expect(sitemap).not.toContain('not-a-page')
+    // Without dates it is the list of addresses alone, never the time of the build.
+    expect(sitemapXml()).not.toContain('<lastmod>')
+    expect(sitemapXml({})).toBe(sitemapXml())
   })
 })
 

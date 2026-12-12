@@ -39,6 +39,17 @@ As opções remotas que vêm com as ferramentas não atendiam um uso real:
 
 O Remote Harness resolve isso com ferramentas em que você já confia: as sessões rodam no **tmux**, cada agente avisa o que acontece pelos seus próprios **hooks** (Claude Code, Codex CLI, Gemini CLI, Kimi CLI e Qwen Code) e um **daemon** local liga tudo ao celular — direto na sua rede ou por um **relay de conexão** que só repassa tráfego cifrado de ponta a ponta e não consegue ler nada dele.
 
+## Como ele se compara
+
+| | Remote Harness | Remote Control do Claude Code | Cliente SSH com tmux |
+|---|---|---|---|
+| **Agentes** | Claude Code, Codex CLI, Gemini CLI, Kimi CLI, Qwen Code | Claude Code | Qualquer coisa que rode num terminal |
+| **Conta** | Nenhuma própria | Um plano do claude.ai; chaves de API não são aceitas | Um login SSH no computador |
+| **Por onde a sessão passa** | Direto em casa, pelo relay de conexão fora dela, criptografada de ponta a ponta; nenhum servidor a guarda | A API da Anthropic, por TLS; a transcrição fica guardada nos servidores da Anthropic enquanto está conectado | SSH; o computador precisa estar acessível (mesma rede, VPN ou porta redirecionada) |
+| **Notificações** | Push para os celulares que você pareou, nunca com o conteúdo; responda a um pedido de permissão na própria notificação | Push pelo app Claude; dois interruptores de liga e desliga | Nenhuma |
+
+A [página de comparação](https://remoteharness.app/pt-br/docs/compare/) tem a fonte de cada afirmação sobre o Remote Control, o dia em que foi lida, e quando outra opção serve melhor.
+
 ## Status
 
 **1.x.** As versões ficam no [GitHub Releases](https://github.com/maarkN/remote-harness/releases); os apps instalados recebem o JavaScript pelo ar e o daemon se atualiza sozinho. Ele é usado todo dia pelos autores, mas espere arestas e mudanças incompatíveis entre versões menores.

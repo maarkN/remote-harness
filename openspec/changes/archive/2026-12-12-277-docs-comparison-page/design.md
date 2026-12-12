@@ -8,6 +8,20 @@ What we know about the alternatives, as of 2026-12-10:
 - An SSH client with tmux is not a product: what it needs (a reachable computer, so a VPN or a forwarded port away from home) does not change.
 - Of the 20 closest repositories on GitHub, 13 link an App Store app and 18 had a push in the previous three days (`.annotations/seo/landscape-research.md`, section 2.2; local notes, not in the repository). They change every week.
 
+## Sources read for the page
+
+https://code.claude.com/docs/en/remote-control, read again on 2026-12-12 (task 1.1). The sentence behind each statement the page makes about Remote Control, by the section the page links:
+
+- **Agents** (overview, `#requirements`). "Remote Control is a Claude Code feature." "Remote Control connects claude.ai/code or the Claude app for iOS and Android to a Claude Code session running on your machine." "API endpoint: not available in any of these configurations: You use Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry. You point `ANTHROPIC_BASE_URL` at a host other than `api.anthropic.com`, such as an LLM gateway or proxy."
+- **Account** (`#requirements`). "Subscription: available on Pro, Max, Ultra, Team, and Enterprise plans. API keys are not supported." "Authentication: run `claude` and use `/login` to sign in through claude.ai if you haven't already."
+- **What carries the session** (`#connection-and-security`). "All traffic travels through the Anthropic API over TLS, the same transport security as any Claude Code session." "While Remote Control is connected, the session transcript, including your messages, Claude's responses, and tool activity, is stored on Anthropic servers."
+- **Notifications** (`#mobile-push-notifications`). "A push can arrive when a long-running task finishes or when Claude needs a decision from you. […] Beyond the two on/off toggles below, there is no per-event configuration." Its first step is "Install the Claude mobile app".
+- **On the phone** (`#connect-from-another-device`, `#what-connected-devices-see`). "Open claude.ai/code or the Claude app and find the session by name in the session list." "A connected device shows the conversation in your terminal as it happens." "Diff of your changes: when the session's directory is in a git repository, a connected device's diff pane shows your changes."
+- **The computer stays on** (overview). "The web and mobile interfaces are a window into that local session, so your computer has to stay on and the `claude` process has to keep running."
+- **When it fits better** (`#start-a-remote-control-session`). "If you're already in a Claude Code session and want to continue it remotely, use the `/remote-control` (or `/rc`) command".
+
+The page has no word about several profiles on one computer, a license or a price, so the table has neither of those two rows; what Remote Harness does there is in the text under the table. The "On the phone" row is in, since both of its statements have a sentence above. Each anchor the page links was found as an `id` in the HTML of the page on the same day.
+
 ## Goals / Non-Goals
 
 **Goals:**

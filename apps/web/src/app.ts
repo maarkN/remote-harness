@@ -14,9 +14,10 @@ import {
 } from './install.ts'
 import { renderInstallPage } from './install-page.ts'
 import { renderLanding, renderNotFound } from './landing.ts'
+import type { PageDates } from './page-dates.ts'
 import { handleReport, type ReportDeps } from './reports.ts'
 import { route } from './routes.ts'
-import { faviconSvg, robotsTxt, sitemapXml } from './site.ts'
+import { faviconSvg, OG_IMAGE_TYPE, robotsTxt, sitemapXml } from './site.ts'
 import type { PublishTokens } from './updates/auth.ts'
 import { handleUpdates } from './updates/handler.ts'
 import type { UpdatesStore } from './updates/store.ts'
@@ -41,6 +42,8 @@ export type AppDeps = {
   tokens: PublishTokens
   /** Problem report uploads; the path answers 404 without it. */
   reports?: ReportDeps
+  /** When each page last changed, worked out when the bundle was built; the sitemap has no dates without it. */
+  pageDates?: PageDates
 }
 
 /** A build file of an install link, with the content type of its name. */
@@ -142,6 +145,7 @@ export function createApp({
   builds,
   tokens,
   reports,
+  pageDates,
 }: AppDeps): (request: Request) => Promise<Response> {
   return async (request) => {
     const url = new URL(request.url)
@@ -163,10 +167,10 @@ export function createApp({
       const client = classifyInstallClient(request.headers.get('user-agent'), request.headers.get('accept'))
       if (client !== 'browser') return script(request, scriptFor(client), target.ref, true)
     }
-    if (target.kind === 'sitemap') return file(sitemapXml(), 'application/xml; charset=utf-8')
+    if (target.kind === 'sitemap') return file(sitemapXml(pageDates), 'application/xml; charset=utf-8')
     if (target.kind === 'robots') return file(robotsTxt(), 'text/plain; charset=utf-8')
     if (target.kind === 'favicon') return file(faviconSvg(), 'image/svg+xml')
-    if (target.kind === 'og-image') return file(OG_IMAGE, 'image/png')
+    if (target.kind === 'og-image') return file(OG_IMAGE, OG_IMAGE_TYPE)
     const negotiated = pickLocale(request.headers.get('accept-language'))
     const notFound = () => page(renderNotFound(negotiated), 404, negotiated, true)
     if (target.kind === 'install') {

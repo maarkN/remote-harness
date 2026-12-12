@@ -7,6 +7,7 @@ Remote Harness lets you follow and drive Claude Code, Codex, Gemini CLI, Kimi CL
 
 ## Pages
 
+- [How it compares](/en/docs/compare/): Remote Harness next to Claude Code's Remote Control and to SSH with tmux, and when another option fits better.
 - [Getting started](/en/docs/getting-started/): requirements, the one-line install on macOS, Linux and Windows (WSL2), the app, pairing.
 - [Using the app](/en/docs/using-the-app/): session list, conversation, prompts, permissions, terminal, sessions and worktrees, live status, notifications, profiles and OpenRouter, settings.
 - [The daemon](/en/docs/daemon/): CLI commands, the configuration file, the background service, updates and channels, the tray icon, logs.

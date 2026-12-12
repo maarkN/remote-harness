@@ -18,3 +18,9 @@ declare module '*.png?inline' {
   const content: string
   export default content
 }
+
+/**
+ * When each page last changed (URL path → ISO 8601 time): `vite.config.ts` works it out from git and
+ * writes it into the bundle in place of this name (page-dates.ts). It does not exist outside a build.
+ */
+declare const __PAGE_DATES__: Readonly<Record<string, string>> | undefined
