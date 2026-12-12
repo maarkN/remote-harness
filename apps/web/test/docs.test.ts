@@ -1,12 +1,21 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
-import { DOC_SLUGS, DOCS, type DocRegistry, type DocSlug, docPath, isDocSlug } from '../src/docs/content.ts'
+import {
+  DOC_GROUPS,
+  DOC_SLUGS,
+  DOCS,
+  type DocRegistry,
+  type DocSlug,
+  docPath,
+  isDocSlug,
+} from '../src/docs/content.ts'
 import { parseFrontMatter, renderDocument, renderMarkdown, slugify } from '../src/docs/markdown.ts'
 import { renderDoc, resolveDoc, searchIndex } from '../src/docs/page.ts'
 import { esc } from '../src/html.ts'
 import { CATALOGS, LOCALE_PATHS, type Locale, WEB_LOCALES } from '../src/i18n/index.ts'
 import { route } from '../src/routes.ts'
 import { sitemapXml } from '../src/site.ts'
+import { STYLES } from '../src/styles.ts'
 import { structuredData, UNSHOWN_CLAIMS } from './structured-data.ts'
 
 /** One step of a breadcrumb; the last one has no URL (the page's own address stands for it). */
@@ -165,11 +174,11 @@ describe('renderDoc', () => {
         ],
       },
     ])
-    // The title is text everywhere, and the page has its three script elements and no other:
-    // the structured data, the search index and the search script.
+    // The title is text everywhere, and the page has its four script elements and no other:
+    // the structured data, the one that closes the page list, the search index and the search script.
     expect(html).toContain(`<h1>${esc(title)}</h1>`)
-    expect(html.match(/<script/g)).toHaveLength(3)
-    expect(html.match(/<\/script>/g)).toHaveLength(3)
+    expect(html.match(/<script/g)).toHaveLength(4)
+    expect(html.match(/<\/script>/g)).toHaveLength(4)
   })
 
   /** Heading ids of every page in every language (links may cross languages), built once. */
@@ -236,6 +245,148 @@ describe('renderDoc', () => {
       expect(sitemap).toContain(`<loc>https://remoteharness.app${docPath(locale, slug as DocSlug)}</loc>`)
     }
   })
+})
+
+describe('sidebar groups', () => {
+  test('every page is in exactly one group, and the groups give the page order', () => {
+    const grouped: DocSlug[] = DOC_GROUPS.flatMap((group) => [...group.slugs])
+    expect(grouped).toEqual([...DOC_SLUGS])
+    expect(new Set(grouped).size).toBe(grouped.length)
+    expect(DOC_GROUPS.map((group) => group.id)).toEqual(['start', 'guides', 'reference'])
+    // The pages that were there before the groups keep their order.
+    const before = [
+      'index',
+      'compare',
+      'getting-started',
+      'using-the-app',
+      'daemon',
+      'cloud-server',
+      'security',
+      'privacy',
+      'troubleshooting',
+      'contributing',
+    ]
+    expect(DOC_SLUGS.filter((slug) => before.includes(slug))).toEqual(before)
+  })
+
+  test.each(WEB_LOCALES)(
+    '%s: the sidebar lists the pages under the three labels and marks the current one',
+    (locale) => {
+      const current = 'claude-code-permissions-on-your-phone'
+      const html = renderDoc(locale, current) ?? ''
+      const side = html.slice(html.indexOf('<aside class="side">'), html.indexOf('</aside>'))
+      const groups = CATALOGS[locale].docs.groups
+      const labels = [...side.matchAll(/<p class="navlabel" id="docgroup-(\w+)">([^<]+)<\/p>/g)].map(
+        (match) => [match[1], match[2]],
+      )
+      expect(labels).toEqual([
+        ['start', esc(groups.start)],
+        ['guides', esc(groups.guides)],
+        ['reference', esc(groups.reference)],
+      ])
+      // Each list is named by its label and holds its own pages, in order.
+      const lists = [
+        ...side.matchAll(/<ul class="docnav" aria-labelledby="docgroup-(\w+)">([\s\S]*?)<\/ul>/g),
+      ]
+      expect(lists.map((match) => match[1])).toEqual(['start', 'guides', 'reference'])
+      expect(
+        lists.map((match) => [...(match[2] ?? '').matchAll(/href="([^"]+)"/g)].map((link) => link[1])),
+      ).toEqual(DOC_GROUPS.map((group) => group.slugs.map((slug) => docPath(locale, slug))))
+      expect(side).toContain(`<a href="${docPath(locale, current)}" aria-current="page">`)
+      expect(side.match(/aria-current="page"/g)).toHaveLength(1)
+    },
+  )
+
+  test.each(WEB_LOCALES)(
+    '%s: the list of pages can close on a narrow screen and is open without the script',
+    (locale) => {
+      const html = renderDoc(locale, 'codex-on-your-phone') ?? ''
+      const side = html.slice(html.indexOf('<aside class="side">'), html.indexOf('</aside>'))
+      // Open in the markup, so it is there without JavaScript; the summary names it.
+      expect(side).toContain(
+        `<details class="pages" id="docpages" open><summary>${esc(CATALOGS[locale].docs.pages)}</summary>`,
+      )
+      // The search field stays outside the list, and the groups inside it.
+      expect(side.indexOf('<form class="search"')).toBeLessThan(side.indexOf('<details class="pages"'))
+      expect(side.indexOf('<details class="pages"')).toBeLessThan(side.indexOf('<nav class="docgroups"'))
+      expect(side.indexOf('<nav class="docgroups"')).toBeLessThan(side.indexOf('</details>'))
+      // The script closes it at the width where the stylesheet stacks the sidebar above the text.
+      expect(html).toContain("matchMedia('(max-width: 760px)')")
+      expect(STYLES).toMatch(/@media \(max-width: 760px\) \{\s+\.docs \{ grid-template-columns: 1fr;/)
+    },
+  )
+
+  test('previous / next follow the page order across the groups', () => {
+    const lastOfStart = renderDoc('es-ES', 'using-the-app') ?? ''
+    expect(lastOfStart).toContain(`<a class="next" href="${docPath('es-ES', 'claude-code-on-your-phone')}">`)
+    const lastGuide = renderDoc('es-ES', 'codex-on-your-phone') ?? ''
+    expect(lastGuide).toContain(`<a class="next" href="${docPath('es-ES', 'daemon')}">`)
+    const firstReference = renderDoc('es-ES', 'daemon') ?? ''
+    expect(firstReference).toContain(`<a class="prev" href="${docPath('es-ES', 'codex-on-your-phone')}">`)
+  })
+})
+
+describe('task guides', () => {
+  const GUIDES = [
+    { slug: 'claude-code-on-your-phone', agent: 'Claude Code' },
+    { slug: 'claude-code-permissions-on-your-phone', agent: 'Claude Code' },
+    { slug: 'codex-on-your-phone', agent: 'Codex' },
+  ] as const
+  /** The word each language's pages use for the phone. */
+  const PHONE: Record<Locale, string> = { 'en-US': 'phone', 'pt-BR': 'celular', 'es-ES': 'móvil' }
+
+  test('the guides are the pages of the Guides group', () => {
+    expect(DOC_GROUPS.find((group) => group.id === 'guides')?.slugs).toEqual(
+      GUIDES.map((guide) => guide.slug),
+    )
+  })
+
+  test.each(WEB_LOCALES)(
+    '%s: every guide names its agent and the phone in its title and description',
+    (locale) => {
+      for (const { slug, agent } of GUIDES) {
+        const { title, description } = renderDocument(DOCS[locale][slug] ?? '').meta
+        for (const text of [title, description]) {
+          expect(text, slug).toContain(agent)
+          expect(text, slug).toContain(PHONE[locale])
+        }
+      }
+    },
+  )
+
+  test.each(WEB_LOCALES)('%s: the overview lists the three guides', (locale) => {
+    const overview = renderDoc(locale, 'index') ?? ''
+    const article = overview.slice(overview.indexOf('<article>'), overview.indexOf('</article>'))
+    for (const { slug } of GUIDES) expect(article, slug).toContain(`<a href="${docPath(locale, slug)}">`)
+  })
+
+  test.each(WEB_LOCALES)(
+    '%s: a guide shows commands for its own task only, and links the docs for the rest',
+    (locale) => {
+      // The install line, the pairing command and the alias; the profile entry and its install; nothing else.
+      const blocks = (slug: DocSlug) =>
+        [...(DOCS[locale][slug] ?? '').matchAll(/```\w*\n([\s\S]*?)```/g)].map((match) => match[1]?.trim())
+      expect(blocks('claude-code-on-your-phone')).toEqual([
+        'curl -fsSL https://remoteharness.app/install | bash',
+        'irm https://remoteharness.app/install | iex',
+        'work',
+      ])
+      expect(blocks('claude-code-permissions-on-your-phone')).toEqual([])
+      expect(blocks('codex-on-your-phone')).toEqual([
+        'remote-harness setup',
+        '{ "id": "cdx", "name": "Codex", "configDir": "~/.codex", "color": "#2FBF8F", "agent": "codex" }',
+        'remote-harness install',
+        'cdx',
+      ])
+      // Every guide sends the reader to the pages that document the details.
+      for (const { slug } of GUIDES) {
+        const html = renderDoc(locale, slug) ?? ''
+        const article = html.slice(html.indexOf('<article>'), html.indexOf('</article>'))
+        const links = [...article.matchAll(/<a href="(\/[^"#]+)/g)].map((match) => match[1])
+        expect(links.length, slug).toBeGreaterThanOrEqual(3)
+      }
+    },
+  )
 })
 
 describe('comparison page', () => {

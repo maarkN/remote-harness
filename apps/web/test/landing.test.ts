@@ -214,6 +214,17 @@ describe('renderLanding', () => {
     },
   )
 
+  test.each(WEB_LOCALES)('%s: the lead of "Docs & FAQ" links the first two guides', (locale) => {
+    const html = renderLanding(locale)
+    const lead = CATALOGS[locale].faq.lead
+    for (const slug of ['claude-code-on-your-phone', 'claude-code-permissions-on-your-phone'] as const) {
+      expect(lead).toContain(`](${docPath(locale, slug)})`)
+      expect(html).toContain(`<a href="${docPath(locale, slug)}">`)
+    }
+    // And still the documentation itself.
+    expect(lead).toContain(`](${docPath(locale, 'index')})`)
+  })
+
   test.each(WEB_LOCALES)('%s: the iPhone & iPad card opens TestFlight', (locale) => {
     const ios = CATALOGS[locale].install.ios
     const html = renderLanding(locale)
