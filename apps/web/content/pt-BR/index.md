@@ -7,6 +7,7 @@ O Remote Harness permite acompanhar e comandar, pelo celular, sessões do Claude
 
 ## Páginas
 
+- [Como ele se compara](/pt-br/docs/compare/): o Remote Harness ao lado do Remote Control do Claude Code e do SSH com tmux, e quando outra opção serve melhor.
 - [Primeiros passos](/pt-br/docs/getting-started/): requisitos, a instalação de uma linha no macOS, Linux e Windows (WSL2), o app, o pareamento.
 - [Usando o app](/pt-br/docs/using-the-app/): lista de sessões, conversa, prompts, permissões, terminal, sessões e worktrees, status ao vivo, notificações, perfis e OpenRouter, ajustes.
 - [O daemon](/pt-br/docs/daemon/): comandos da CLI, o arquivo de configuração, o serviço em segundo plano, atualizações e canais, o ícone na bandeja, logs.

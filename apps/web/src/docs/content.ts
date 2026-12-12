@@ -1,4 +1,5 @@
 import enCloudServer from '../../content/en-US/cloud-server.md?raw'
+import enCompare from '../../content/en-US/compare.md?raw'
 import enContributing from '../../content/en-US/contributing.md?raw'
 import enDaemon from '../../content/en-US/daemon.md?raw'
 import enGettingStarted from '../../content/en-US/getting-started.md?raw'
@@ -8,6 +9,7 @@ import enSecurity from '../../content/en-US/security.md?raw'
 import enTroubleshooting from '../../content/en-US/troubleshooting.md?raw'
 import enUsingTheApp from '../../content/en-US/using-the-app.md?raw'
 import esCloudServer from '../../content/es-ES/cloud-server.md?raw'
+import esCompare from '../../content/es-ES/compare.md?raw'
 import esContributing from '../../content/es-ES/contributing.md?raw'
 import esDaemon from '../../content/es-ES/daemon.md?raw'
 import esGettingStarted from '../../content/es-ES/getting-started.md?raw'
@@ -17,6 +19,7 @@ import esSecurity from '../../content/es-ES/security.md?raw'
 import esTroubleshooting from '../../content/es-ES/troubleshooting.md?raw'
 import esUsingTheApp from '../../content/es-ES/using-the-app.md?raw'
 import ptCloudServer from '../../content/pt-BR/cloud-server.md?raw'
+import ptCompare from '../../content/pt-BR/compare.md?raw'
 import ptContributing from '../../content/pt-BR/contributing.md?raw'
 import ptDaemon from '../../content/pt-BR/daemon.md?raw'
 import ptGettingStarted from '../../content/pt-BR/getting-started.md?raw'
@@ -30,6 +33,7 @@ import { LOCALE_PATHS, type Locale } from '../i18n/locale.ts'
 /** Navigation order; `index` is `/docs/` itself. The same in every language. */
 export const DOC_SLUGS = [
   'index',
+  'compare',
   'getting-started',
   'using-the-app',
   'daemon',
@@ -51,6 +55,7 @@ export type DocRegistry = Record<Locale, Partial<Record<DocSlug, string>>>
 export const DOCS: DocRegistry = {
   'en-US': {
     index: enIndex,
+    compare: enCompare,
     'getting-started': enGettingStarted,
     'using-the-app': enUsingTheApp,
     daemon: enDaemon,
@@ -62,6 +67,7 @@ export const DOCS: DocRegistry = {
   },
   'pt-BR': {
     index: ptIndex,
+    compare: ptCompare,
     'getting-started': ptGettingStarted,
     'using-the-app': ptUsingTheApp,
     daemon: ptDaemon,
@@ -73,6 +79,7 @@ export const DOCS: DocRegistry = {
   },
   'es-ES': {
     index: esIndex,
+    compare: esCompare,
     'getting-started': esGettingStarted,
     'using-the-app': esUsingTheApp,
     daemon: esDaemon,
