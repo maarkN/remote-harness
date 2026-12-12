@@ -46,6 +46,17 @@ The remote options that come with the tools did not fit a real setup:
 
 Remote Harness solves this with tools you already trust: sessions run inside **tmux**, each agent reports what happens through its own **hooks** (Claude Code, Codex CLI, Gemini CLI, Kimi CLI and Qwen Code), and a local **daemon** bridges both to the phone — directly on your network, or through a **connection relay** that only forwards traffic encrypted end to end, so it cannot read a word of it.
 
+## How it compares
+
+| | Remote Harness | Claude Code's Remote Control | SSH client with tmux |
+|---|---|---|---|
+| **Agents** | Claude Code, Codex CLI, Gemini CLI, Kimi CLI, Qwen Code | Claude Code | Anything that runs in a terminal |
+| **Account** | None of its own | A claude.ai plan; API keys are not supported | An SSH login on the computer |
+| **What carries the session** | Direct at home, the connection relay elsewhere, encrypted end to end; no server stores it | The Anthropic API over TLS; the transcript is stored on Anthropic's servers while connected | SSH; the computer has to be reachable (same network, VPN or a forwarded port) |
+| **Notifications** | Push to the phones you paired, never with the content; answer a permission request on the notification | Push through the Claude app; two on/off switches | None |
+
+The [comparison page](https://remoteharness.app/docs/compare/) has the source of each statement about Remote Control, the day it was read, and when another option fits better.
+
 ## Status
 
 **1.x.** Releases are on [GitHub Releases](https://github.com/maarkN/remote-harness/releases); installed apps get their JavaScript over the air and the daemon updates itself. It is used every day by its authors, but expect rough edges and breaking changes between minor versions.

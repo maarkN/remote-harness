@@ -1,9 +1,10 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import { DOC_SLUGS, DOCS, type DocRegistry, type DocSlug, docPath, isDocSlug } from '../src/docs/content.ts'
 import { parseFrontMatter, renderDocument, renderMarkdown, slugify } from '../src/docs/markdown.ts'
 import { renderDoc, resolveDoc, searchIndex } from '../src/docs/page.ts'
 import { esc } from '../src/html.ts'
-import { CATALOGS, LOCALE_PATHS, WEB_LOCALES } from '../src/i18n/index.ts'
+import { CATALOGS, LOCALE_PATHS, type Locale, WEB_LOCALES } from '../src/i18n/index.ts'
 import { route } from '../src/routes.ts'
 import { sitemapXml } from '../src/site.ts'
 import { structuredData, UNSHOWN_CLAIMS } from './structured-data.ts'
@@ -212,8 +213,12 @@ describe('renderDoc', () => {
 
   test('previous / next follow the slug order; the index has no previous page', () => {
     const first = renderDoc('en-US', 'index') ?? ''
-    expect(first).toContain(`<a class="next" href="${docPath('en-US', 'getting-started')}">`)
+    expect(first).toContain(`<a class="next" href="${docPath('en-US', 'compare')}">`)
     expect(first).not.toContain('class="prev"')
+    // The comparison page sits between the overview and getting started.
+    const compare = renderDoc('en-US', 'compare') ?? ''
+    expect(compare).toContain(`<a class="prev" href="${docPath('en-US', 'index')}">`)
+    expect(compare).toContain(`<a class="next" href="${docPath('en-US', 'getting-started')}">`)
     const last = renderDoc('en-US', 'contributing') ?? ''
     expect(last).toContain(`<a class="prev" href="${docPath('en-US', 'troubleshooting')}">`)
     expect(last).not.toContain('class="next"')
@@ -229,6 +234,75 @@ describe('renderDoc', () => {
     const sitemap = sitemapXml()
     for (const { locale, slug } of pages) {
       expect(sitemap).toContain(`<loc>https://remoteharness.app${docPath(locale, slug as DocSlug)}</loc>`)
+    }
+  })
+})
+
+describe('comparison page', () => {
+  const REMOTE_CONTROL = 'https://code.claude.com/docs/en/remote-control'
+  const markdown = (locale: Locale) => DOCS[locale].compare ?? ''
+
+  /** The links to other sites in a page's Markdown, each as many times as it appears. */
+  function sources(locale: Locale): string[] {
+    return [...markdown(locale).matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)].map((match) => match[1] ?? '').sort()
+  }
+
+  /** The cells of each row of the page's table, header and separator left out. */
+  function rows(locale: Locale): string[][] {
+    return markdown(locale)
+      .split('\n')
+      .filter((line) => line.startsWith('|'))
+      .slice(2)
+      .map((line) => line.split('|').slice(1, -1))
+  }
+
+  test('the three languages cite the same sources, as many times, read on the same day', () => {
+    const english = sources('en-US')
+    expect(english.length).toBeGreaterThan(0)
+    // A translation that drops a source from a row, or keeps an older date, fails here by name.
+    expect(sources('pt-BR')).toEqual(english)
+    expect(sources('es-ES')).toEqual(english)
+    const dates = (locale: Locale) => [...new Set(markdown(locale).match(/\b\d{4}-\d{2}-\d{2}\b/g))]
+    expect(dates('en-US')).toHaveLength(1)
+    expect(dates('pt-BR')).toEqual(dates('en-US'))
+    expect(dates('es-ES')).toEqual(dates('en-US'))
+  })
+
+  test.each(WEB_LOCALES)(
+    '%s: every row says where its statement about Remote Control comes from',
+    (locale) => {
+      const table = rows(locale)
+      // Agents, account, what carries the session and notifications are always there.
+      expect(table.length).toBeGreaterThanOrEqual(4)
+      expect(table.length).toBe(rows('en-US').length)
+      for (const cells of table) {
+        // The label, then Remote Harness, Remote Control and SSH with tmux.
+        expect(cells).toHaveLength(4)
+        expect(cells[2], cells[0]).toContain(`](${REMOTE_CONTROL}`)
+      }
+      const header =
+        markdown(locale)
+          .split('\n')
+          .find((line) => line.startsWith('|')) ?? ''
+      expect(header).toMatch(/Remote Harness.*Remote Control.*SSH/)
+      // The same sections in every language: the table, the other apps, when another option fits, the sources.
+      const sections = (l: Locale) => renderDocument(markdown(l)).headings.filter((h) => h.level === 2).length
+      expect(sections(locale)).toBe(sections('en-US'))
+      expect(sections(locale)).toBeGreaterThanOrEqual(4)
+    },
+  )
+
+  test.each(WEB_LOCALES)('%s: the overview and the README of the language link the page', (locale) => {
+    const overview = renderDoc(locale, 'index') ?? ''
+    const article = overview.slice(overview.indexOf('<article>'), overview.indexOf('</article>'))
+    expect(article).toContain(`<a href="${docPath(locale, 'compare')}">`)
+    // The English README links the negotiated address, the Portuguese one its own; there is no Spanish README.
+    const readme = { 'en-US': 'README.md', 'pt-BR': 'README.pt-BR.md', 'es-ES': null }[locale]
+    if (readme) {
+      const text = readFileSync(new URL(`../../../${readme}`, import.meta.url), 'utf8')
+      const address = locale === 'en-US' ? '/docs/compare/' : docPath(locale, 'compare')
+      expect(text).toContain(`(https://remoteharness.app${address})`)
+      expect(route(address)).toMatchObject({ kind: 'doc', slug: 'compare' })
     }
   })
 })

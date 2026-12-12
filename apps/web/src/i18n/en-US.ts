@@ -325,6 +325,10 @@ export const enUS = {
         a: 'Claude Code, Codex CLI, Gemini CLI, Kimi CLI and Qwen Code, with every profile (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `~/.gemini`, `KIMI_SHARE_DIR`, `QWEN_HOME`) in one list, including Claude Code profiles routed through OpenRouter.',
       },
       {
+        q: 'How is it different from Claude Code’s Remote Control?',
+        a: 'Remote Control is part of Claude Code: it needs a claude.ai plan and carries the session through the Anthropic API. Remote Harness also drives Codex CLI, Gemini CLI, Kimi CLI and Qwen Code, needs no account of its own and encrypts the session end to end between your phone and your computer: see [how it compares](/en/docs/compare/).',
+      },
+      {
         q: 'Can it run my agent unsupervised?',
         a: 'Only as far as the agent’s own permission modes allow. The app offers default, accept edits, plan and auto; it never offers bypass. Every permission still goes through you, from the phone or the machine.',
       },

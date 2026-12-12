@@ -52,6 +52,8 @@ describe('route', () => {
     expect(route('/docs/getting-started/')).toEqual({ kind: 'doc', locale: null, slug: 'getting-started' })
     expect(route('/pt-br/docs/')).toEqual({ kind: 'doc', locale: 'pt-BR', slug: 'index' })
     expect(route('/es/docs/daemon/')).toEqual({ kind: 'doc', locale: 'es-ES', slug: 'daemon' })
+    expect(route('/docs/compare/')).toEqual({ kind: 'doc', locale: null, slug: 'compare' })
+    expect(route('/pt-br/docs/compare/')).toEqual({ kind: 'doc', locale: 'pt-BR', slug: 'compare' })
     expect(route('/en/docs/whatever/')).toEqual({ kind: 'doc', locale: 'en-US', slug: 'whatever' })
     expect(route('/docs/index/')).toEqual({ kind: 'not-found' })
     expect(route('/fr/docs/')).toEqual({ kind: 'not-found' })

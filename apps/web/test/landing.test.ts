@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import { agentMark } from '../src/agent-marks.ts'
+import { docPath } from '../src/docs/content.ts'
 import { renderDoc } from '../src/docs/page.ts'
 import { esc, inline, jsonLd } from '../src/html.ts'
 import { CATALOGS, type Locale, WEB_LOCALES } from '../src/i18n/index.ts'
@@ -196,6 +197,22 @@ describe('renderLanding', () => {
     expect(html).toContain(`<span>${agentMark('qwen', 14)}qw → ~/.qwen</span>`)
     expect(html).toContain(`<span>${agentMark('kimi', 14)}km → ~/.kimi</span>`)
   })
+
+  test.each(WEB_LOCALES)(
+    '%s: the FAQ answers the Remote Control question by linking the comparison page',
+    (locale) => {
+      const html = renderLanding(locale)
+      const items = CATALOGS[locale].faq.items
+      // Third: the first item stays the one shown open, and the second the one that lists the agents.
+      const item = items[2]
+      expect(item?.q).toContain('Remote Control')
+      expect(item?.a).toContain(`](${docPath(locale, 'compare')})`)
+      // The answer's only link is the page: the sources of what it says about Remote Control are there.
+      expect(item?.a.match(/\]\(/g)).toHaveLength(1)
+      expect(html).toContain(`<a href="${docPath(locale, 'compare')}">`)
+      expect(html.indexOf(esc(items[1]?.q ?? ''))).toBeLessThan(html.indexOf(esc(item?.q ?? '')))
+    },
+  )
 
   test.each(WEB_LOCALES)('%s: the iPhone & iPad card opens TestFlight', (locale) => {
     const ios = CATALOGS[locale].install.ios
