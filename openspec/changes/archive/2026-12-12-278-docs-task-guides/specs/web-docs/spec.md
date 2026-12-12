@@ -26,7 +26,7 @@ The docs SHALL have a "Guides" group with one page per task, in en-US, pt-BR and
 ## MODIFIED Requirements
 
 ### Requirement: Documentation pages
-The `apps/web` Worker SHALL serve user documentation under `/docs/`, rendered from Markdown pages kept in the repository (`apps/web/content/<locale>/<slug>.md`) with a front matter of `title`, `description` and an optional `applies` version note. The pages SHALL be, in this order and under these sidebar groups: Start (overview at `/docs/`, how it compares, getting started, using the app), Guides (Claude Code from your phone, Claude Code permission requests from your phone, Codex CLI from your phone) and Reference (the daemon, cloud server, security & privacy, privacy policy, troubleshooting, contributing). Each page SHALL show a sidebar with the pages under their translated group labels, the current page's headings as anchors, previous / next links that follow the page order across the groups, and SHALL use the landing's tokens and fonts (dark first, light by system preference). Headings MUST have stable ids so anchors can be linked.
+The `apps/web` Worker SHALL serve user documentation under `/docs/`, rendered from Markdown pages kept in the repository (`apps/web/content/<locale>/<slug>.md`) with a front matter of `title`, `description` and an optional `applies` version note. The pages SHALL be, in this order and under these sidebar groups: Start (overview at `/docs/`, how it compares, getting started, using the app), Guides (Claude Code from your phone, Claude Code permission requests from your phone, Codex CLI from your phone) and Reference (the daemon, cloud server, security & privacy, privacy policy, troubleshooting, contributing). Each page SHALL show a sidebar with the pages under their translated group labels, the current page's headings as anchors, previous / next links that follow the page order across the groups, and SHALL use the landing's tokens and fonts (dark first, light by system preference). In a window of 760 px or less, where the sidebar sits above the text, the list of pages SHALL start closed under a control that opens it, so that the page's own title is on the first screen; the search field stays visible, and without JavaScript the list stays open. Headings MUST have stable ids so anchors can be linked.
 
 #### Scenario: Open a page
 - **WHEN** a visitor opens `/en/docs/getting-started/`
@@ -47,3 +47,7 @@ The `apps/web` Worker SHALL serve user documentation under `/docs/`, rendered fr
 #### Scenario: Sidebar groups
 - **WHEN** a visitor opens any docs page in Spanish
 - **THEN** the sidebar shows the pages under the Start, Guides and Reference labels in Spanish, and "next" on "Using the app" opens the first guide
+
+#### Scenario: Phone-width window
+- **WHEN** a visitor opens a guide on a phone
+- **THEN** the page's title and first lines are on the first screen, under the search field and a closed "Pages" control that opens the grouped list

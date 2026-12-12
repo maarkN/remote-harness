@@ -10,6 +10,7 @@ The docs are organized by component (the app, the daemon, cloud server), so no p
   - "Use Codex CLI from your phone" (`/docs/codex-on-your-phone/`).
 - Each guide starts from the task and takes the reader to its end on one page: it shows the few commands the task needs, and links the section of the docs that documents every alternative, further option and limit instead of repeating it.
 - The sidebar shows the pages under three translated labels (Start, Guides, Reference); previous / next keep walking every page in order.
+- In a window of 760 px or less, where the sidebar sits above the text, the list of pages starts closed under a "Pages" control, so a guide opened on a phone shows its title first.
 - The docs overview lists the guides, and the lead of the landing's "Docs & FAQ" section links the first two.
 
 ## Capabilities
