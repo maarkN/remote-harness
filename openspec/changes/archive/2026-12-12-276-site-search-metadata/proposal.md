@@ -29,6 +29,6 @@ _None._
 
 ## Impact
 
-- `apps/web`: `src/landing.ts` (`pageHead` and the landing), `src/docs/page.ts`, `src/html.ts`, `src/site.ts` (the sitemap), `src/app.ts` and `src/main.ts` (the page dates reach the sitemap through the app's dependencies), `src/modules.d.ts`, a new module that works out the page dates with its test, `vite.config.ts` (it runs that module at build time), the `meta` texts of the three catalogs, and the tests in `test/landing.test.ts` and `test/docs.test.ts`.
+- `apps/web`: `src/landing.ts` (`pageHead` and the landing), `src/docs/page.ts`, `src/html.ts`, `src/site.ts` (the sitemap), `src/app.ts` and `src/main.ts` (the page dates reach the sitemap through the app's dependencies), `src/modules.d.ts`, a new module that works out the page dates with its test, `vite.config.ts` (it runs that module at build time), the `meta` texts of the three catalogs, and the tests in `test/landing.test.ts`, `test/docs.test.ts` and `test/server.test.ts`. `CONTRIBUTING.md` (Website) says what the dates need from a deploy.
 - No daemon, protocol or app change, and no new dependency. Deploy with `make deploy-web` after merging.
 - Search results change only as the engines crawl the site again, and the effect can be read only after the Search Console issue (#742) is done.
