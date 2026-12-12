@@ -1,9 +1,27 @@
 import { agentMark } from './agent-marks.ts'
-import { esc, inline } from './html.ts'
-import { LOCALE_PATHS, type Locale, messagesFor, WEB_LOCALES, type WebMessages } from './i18n/index.ts'
+import { esc, inline, jsonLd } from './html.ts'
+import {
+  LOCALE_LANGUAGES,
+  LOCALE_PATHS,
+  type Locale,
+  messagesFor,
+  WEB_LOCALES,
+  type WebMessages,
+} from './i18n/index.ts'
 import { INSTALL_COMMANDS } from './install.ts'
 import { platformMark } from './platform-marks.ts'
-import { AUTHOR, CONTRIBUTORS, MARK_REGULAR, OG_IMAGE_URL, REPO_URL, SITE_URL } from './site.ts'
+import {
+  AUTHOR,
+  CONTRIBUTORS,
+  MARK_REGULAR,
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_TYPE,
+  OG_IMAGE_URL,
+  OG_IMAGE_WIDTH,
+  REPO_URL,
+  SITE_NAME,
+  SITE_URL,
+} from './site.ts'
 import { STYLES } from './styles.ts'
 
 const OG_LOCALES: Record<Locale, string> = { 'en-US': 'en_US', 'pt-BR': 'pt_BR', 'es-ES': 'es_ES' }
@@ -39,7 +57,10 @@ export function mark(size: number): string {
 export type PathFor = (locale: Locale) => string
 const landingPath: PathFor = (locale) => LOCALE_PATHS[locale]
 
-/** `<head>` of every page: metadata, alternates of this page in each language, fonts, styles. */
+/**
+ * `<head>` of every page: metadata, alternates of this page in each language, fonts, styles. The
+ * alternates are labelled by language alone (`LOCALE_LANGUAGES`); the page's own tags keep the locale.
+ */
 export function pageHead(
   locale: Locale,
   path: string,
@@ -49,7 +70,7 @@ export function pageHead(
 ): string {
   const url = `${SITE_URL}${path}`
   const alternates = WEB_LOCALES.map(
-    (l) => `<link rel="alternate" hreflang="${l}" href="${SITE_URL}${pathFor(l)}">`,
+    (l) => `<link rel="alternate" hreflang="${LOCALE_LANGUAGES[l]}" href="${SITE_URL}${pathFor(l)}">`,
   ).join('\n')
   return `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -59,11 +80,15 @@ export function pageHead(
 ${alternates}
 <link rel="alternate" hreflang="x-default" href="${SITE_URL}${xDefault}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Remote Harness">
+<meta property="og:site_name" content="${SITE_NAME}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${OG_IMAGE_URL}">
+<meta property="og:image:type" content="${OG_IMAGE_TYPE}">
+<meta property="og:image:width" content="${OG_IMAGE_WIDTH}">
+<meta property="og:image:height" content="${OG_IMAGE_HEIGHT}">
+<meta property="og:image:alt" content="${esc(messagesFor(locale).meta.imageAlt)}">
 <meta property="og:locale" content="${OG_LOCALES[locale]}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
@@ -390,6 +415,17 @@ document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener(
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,done);else done()})});
 })();`
 
+/**
+ * The site's name for search engines, which read it from the home page. The same item at `/` and at
+ * each language path: they are one page to a crawler, and it holds nothing a language could change.
+ */
+const WEBSITE = jsonLd({
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE_NAME,
+  url: `${SITE_URL}/`,
+})
+
 /** The landing page in `locale`; `path` is the URL being served (`/` or the language's own path). */
 export function renderLanding(locale: Locale, path: string = LOCALE_PATHS[locale]): string {
   const m = messagesFor(locale)
@@ -397,6 +433,7 @@ export function renderLanding(locale: Locale, path: string = LOCALE_PATHS[locale
 <html lang="${locale}">
 <head>
 ${pageHead(locale, path, m.meta.title, m.meta.description)}
+${WEBSITE}
 </head>
 <body>
 <a class="skip" href="#main">${esc(m.nav.skip)}</a>

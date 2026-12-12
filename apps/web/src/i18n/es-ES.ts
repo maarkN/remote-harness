@@ -2,9 +2,11 @@ import type { WebMessages } from './en-US.ts'
 
 export const esES: WebMessages = {
   meta: {
-    title: 'Remote Harness: sigue y dirige tus agentes de código desde el móvil',
+    title: 'Remote Harness: Claude Code y Codex desde el móvil',
     description:
-      'Autoalojado: Claude Code, Codex, Gemini CLI, Kimi CLI o Qwen Code se ejecuta en tmux en tu propia máquina y Remote Harness transmite la conversación a tu móvil con cifrado de extremo a extremo. Permisos, prompts y sesiones nuevas desde cualquier lugar.',
+      'Claude Code, Codex, Gemini CLI, Kimi CLI y Qwen Code desde el móvil: aprueba permisos, envía prompts. Autoalojado, cifrado de extremo a extremo, código abierto.',
+    imageAlt:
+      'Remote Harness: sigue y dirige tus agentes de código desde el móvil. Claude Code, Codex, Gemini CLI, Kimi CLI y Qwen Code.',
   },
   nav: {
     skip: 'Ir al contenido',

@@ -28,6 +28,8 @@ const server = createSiteServer({
     token: process.env.UPDATES_TOKEN || undefined,
     devToken: process.env.UPDATES_DEV_TOKEN || undefined,
   },
+  // Written in by the build; a bundle made any other way serves the sitemap without dates.
+  pageDates: typeof __PAGE_DATES__ === 'undefined' ? {} : __PAGE_DATES__,
 })
 server.listen(port, () => console.log(`remoteharness.app on :${port}, data in ${dataDir}`))
 

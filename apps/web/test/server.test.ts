@@ -4,6 +4,7 @@ import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
+import { createApp } from '../src/app.ts'
 import { fsStores, writeAtomic } from '../src/fs-stores.ts'
 import { closeServer, createSiteServer, requestUrl } from '../src/server.ts'
 import { sha256Base64Url } from '../src/updates/protocol.ts'
@@ -65,6 +66,24 @@ describe('site server', () => {
     const en = await fetch(`${base}/privacy/`)
     expect(en.headers.get('content-language')).toBe('en-US')
     expect(await en.text()).toContain('<title>Privacy policy')
+  })
+
+  test('the sitemap carries the page dates the host was built with, and none without them', async () => {
+    const plain = await (await fetch(`${base}/sitemap.xml`)).text()
+    expect(plain).toContain('<url><loc>https://remoteharness.app/en/docs/daemon/</loc></url>')
+    expect(plain).not.toContain('<lastmod>')
+    const app = createApp({
+      ...fsStores(dir),
+      tokens: {},
+      pageDates: { '/en/docs/daemon/': '2026-12-01T15:30:00-03:00' },
+    })
+    const response = await app(new Request('https://remoteharness.app/sitemap.xml'))
+    expect(response.headers.get('content-type')).toBe('application/xml; charset=utf-8')
+    const dated = await response.text()
+    expect(dated).toContain(
+      '<url><loc>https://remoteharness.app/en/docs/daemon/</loc><lastmod>2026-12-01T15:30:00-03:00</lastmod></url>',
+    )
+    expect(dated.match(/<lastmod>/g)).toHaveLength(1)
   })
 
   test('updates round trip: upload, publish, manifest, asset', async () => {

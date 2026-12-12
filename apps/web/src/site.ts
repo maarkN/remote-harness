@@ -1,7 +1,10 @@
 import { DOC_SLUGS, docPath } from './docs/content.ts'
 import { LOCALE_PATHS, WEB_LOCALES } from './i18n/locale.ts'
+import type { PageDates } from './page-dates.ts'
 
 export const SITE_URL = 'https://remoteharness.app'
+/** The name search engines and link previews are given for the site. */
+export const SITE_NAME = 'Remote Harness'
 export const REPO_URL = 'https://github.com/maarkN/remote-harness'
 /** The author, credited at the bottom of every page. */
 export const AUTHOR = { name: 'maarkn', url: 'https://maarkn.dev' } as const
@@ -10,6 +13,10 @@ export const CONTRIBUTORS = ['maarkN', 'hannadev-uiux'] as const
 /** Brand image for link previews (`docs/brand/og.png`), bundled into the Worker and served here. */
 export const OG_IMAGE_PATH = '/og.png'
 export const OG_IMAGE_URL = `${SITE_URL}${OG_IMAGE_PATH}`
+/** Its size in pixels and media type, as every page declares them; a test compares the size with the file's. */
+export const OG_IMAGE_WIDTH = 1200
+export const OG_IMAGE_HEIGHT = 630
+export const OG_IMAGE_TYPE = 'image/png'
 
 /**
  * The mark ("Cursor Signal": a terminal cursor block with the `>` prompt cut out of it and three
@@ -42,10 +49,19 @@ export function faviconSvg(): string {
   )
 }
 
-export function sitemapXml(): string {
+/**
+ * Every public address; `dates` adds a `lastmod` to the ones it knows (page-dates.ts). An address
+ * without a date goes without `lastmod`: search engines stop trusting dates that are not the page's.
+ */
+export function sitemapXml(dates: PageDates = {}): string {
   const docs = WEB_LOCALES.flatMap((locale) => DOC_SLUGS.map((slug) => docPath(locale, slug)))
   const paths = ['/', ...Object.values(LOCALE_PATHS), ...docs]
-  const urls = paths.map((path) => `  <url><loc>${SITE_URL}${path}</loc></url>`).join('\n')
+  const urls = paths
+    .map((path) => {
+      const date = dates[path]
+      return `  <url><loc>${SITE_URL}${path}</loc>${date ? `<lastmod>${date}</lastmod>` : ''}</url>`
+    })
+    .join('\n')
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
 }
 
